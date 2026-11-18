@@ -43,6 +43,10 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/profile', [ProfileController::class, 'admin'])->name('admin.profile');
     Route::put('/users/{id}', [UserController::class, 'update'])->name('users.update');
+
+    Route::get('/holidays', [HolidayController::class, 'index'])->name('holidays.index');
+    Route::get('/payrolls', [PayrollController::class, 'index'])->name('payrolls.index');
+
 });
 
 
@@ -67,7 +71,6 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::put('/employees/{id}', [EmployeeController::class, 'update'])->name('employees.update');
     Route::delete('/employees/{id}', [EmployeeController::class, 'destroy'])->name('employees.destroy');
 
-    Route::get('/holidays', [HolidayController::class, 'index'])->name('holidays.index');
     Route::post('/holidays', [HolidayController::class, 'store'])->name('holidays.store');
     Route::put('/holidays/{id}', [HolidayController::class, 'update'])->name('holidays.update');
     Route::delete('/holidays/{id}', [HolidayController::class, 'destroy'])->name('holidays.destroy');
@@ -81,7 +84,6 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::delete('leaves/{id}', [LeaveController::class, 'destroy'])->name('leaves.destroy');
     Route::post('leaves/approval', [LeaveController::class, 'LeaveAuthorizer'])->name('leave-approval.store');
 
-    Route::get('/payrolls', [PayrollController::class, 'index'])->name('payrolls.index');
     Route::post('/payrolls/store', [PayrollController::class, 'store'])->name('payrolls.store');
     Route::Post('/Payrolls/genarate', [PayrollController::class, 'generatePayroll'])->name('payrolls.generate');
 

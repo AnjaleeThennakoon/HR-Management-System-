@@ -68,6 +68,7 @@
             </div>
 
             {{-- Action Buttons --}}
+            @if (auth()->user()->hasApplicationRole('admin'))
             <div class="flex items-center gap-2">
                 <button type="button" onclick="openGenerateModal()"
                         class="inline-flex items-center gap-1.5 px-4 py-2.5 bg-gray-900 text-white text-sm font-semibold rounded-lg shadow-sm hover:bg-gray-800 active:scale-[0.98] transition-all whitespace-nowrap">
@@ -77,6 +78,7 @@
                     Process Payment
                 </button>
             </div>
+            @endif
         </div>
 
         {{-- Clean Table --}}

@@ -13,9 +13,14 @@ class PayrollController extends Controller
 {
     public function index(ListPayrollInteractor $listPayrollInteractor): View
     {
+        $user = auth()->user();
+
+        $userEmployeeId = $user->hasApplicationRole('admin') ? null : $user->id;
+
         $payrolls = $listPayrollInteractor->execute(
-            request('search'),
-            request('per_page')
+            search: request('search'),
+            perPage: request('per_page') ?? 10,
+            userEmployeeId: $userEmployeeId
         );
 
         return view('Payrolls.PayrollDashBord', compact('payrolls'));
