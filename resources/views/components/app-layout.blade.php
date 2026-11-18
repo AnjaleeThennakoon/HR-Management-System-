@@ -2,7 +2,7 @@
 
 @php
     $user = auth()->user();
-    $isAdmin = $user && $user->hasApplicationRole('admin');
+    $isAdmin = $user?->hasApplicationRole('admin') ?? false;
 @endphp
 
     <!DOCTYPE html>
@@ -44,7 +44,6 @@
         </div>
     </div>
 
-
     {{-- Navigation --}}
     <nav class="flex-1 overflow-y-auto py-4 px-3">
 
@@ -53,15 +52,11 @@
            class="flex items-center gap-3 px-3 py-2 rounded-md mb-1 text-sm font-medium
                {{ request()->routeIs('dashboard') ? 'bg-gray-900 text-white' : 'text-gray-700 hover:bg-gray-100' }}">
 
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24"
-                 stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                      d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3"/>
-            </svg>
-
             Dashboard
         </a>
 
+
+        {{-- Admin Only: People --}}
         @if($isAdmin)
 
             <div class="mt-4 mb-1 px-3">
@@ -95,59 +90,57 @@
             </a>
 
         @endif
-
-
+        {{-- Shared: Time & Leave --}}
         <div class="mt-4 mb-1 px-3">
-                <span class="text-[10px] font-semibold uppercase tracking-widest text-gray-400">
-                    Time & Leave
-                </span>
+    <span class="text-[10px] font-semibold uppercase tracking-widest text-gray-400">
+        Time & Leave
+    </span>
         </div>
 
         <a href="{{ route('attendance.index') }}"
            class="flex items-center gap-3 px-3 py-2 rounded-md mb-1 text-sm font-medium
-               {{ request()->routeIs('attendance.*') ? 'bg-gray-900 text-white' : 'text-gray-700 hover:bg-gray-100' }}">
+   {{ request()->routeIs('attendance.*') ? 'bg-gray-900 text-white' : 'text-gray-700 hover:bg-gray-100' }}">
             Attendance
         </a>
 
         <a href="{{ route('leaves.index') }}"
            class="flex items-center gap-3 px-3 py-2 rounded-md mb-1 text-sm font-medium
-               {{ request()->routeIs('leaves.*') ? 'bg-gray-900 text-white' : 'text-gray-700 hover:bg-gray-100' }}">
+   {{ request()->routeIs('leaves.*') ? 'bg-gray-900 text-white' : 'text-gray-700 hover:bg-gray-100' }}">
             Leaves
         </a>
 
+        {{-- Shared: Holidays --}}
+        <a href="{{ route('holidays.index') }}"
+           class="flex items-center gap-3 px-3 py-2 rounded-md mb-1 text-sm font-medium
+   {{ request()->routeIs('holidays.*') ? 'bg-gray-900 text-white' : 'text-gray-700 hover:bg-gray-100' }}">
+            Holidays
+        </a>
 
+        {{-- Shared: Finance --}}
+        <div class="mt-4 mb-1 px-3">
+    <span class="text-[10px] font-semibold uppercase tracking-widest text-gray-400">
+        Finance
+    </span>
+        </div>
 
-            <a href="{{ route('holidays.index') }}"
-               class="flex items-center gap-3 px-3 py-2 rounded-md mb-1 text-sm font-medium
-                   {{ request()->routeIs('holidays.*') ? 'bg-gray-900 text-white' : 'text-gray-700 hover:bg-gray-100' }}">
-                Holidays
-            </a>
+        <a href="{{ route('payrolls.index') }}"
+           class="flex items-center gap-3 px-3 py-2 rounded-md mb-1 text-sm font-medium
+   {{ request()->routeIs('payrolls.*') ? 'bg-gray-900 text-white' : 'text-gray-700 hover:bg-gray-100' }}">
+            Payroll
+        </a>
 
-
-            {{-- Finance --}}
-            <div class="mt-4 mb-1 px-3">
-                    <span class="text-[10px] font-semibold uppercase tracking-widest text-gray-400">
-                        Finance
-                    </span>
-            </div>
-
-            <a href="{{ route('payrolls.index') }}"
-               class="flex items-center gap-3 px-3 py-2 rounded-md mb-1 text-sm font-medium
-                   {{ request()->routeIs('payrolls.*') ? 'bg-gray-900 text-white' : 'text-gray-700 hover:bg-gray-100' }}">
-                Payroll
-            </a>
-
+        {{-- Admin Only: Reports --}}
         @if($isAdmin)
-            {{-- Reports --}}
+
             <div class="mt-4 mb-1 px-3">
-                    <span class="text-[10px] font-semibold uppercase tracking-widest text-gray-400">
-                        Analytics
-                    </span>
+        <span class="text-[10px] font-semibold uppercase tracking-widest text-gray-400">
+            Analytics
+        </span>
             </div>
 
             <a href="{{ route('report.index') }}"
                class="flex items-center gap-3 px-3 py-2 rounded-md mb-1 text-sm font-medium
-                   {{ request()->routeIs('report.*') ? 'bg-gray-900 text-white' : 'text-gray-700 hover:bg-gray-100' }}">
+       {{ request()->routeIs('report.*') ? 'bg-gray-900 text-white' : 'text-gray-700 hover:bg-gray-100' }}">
                 Reports
             </a>
 
@@ -156,10 +149,11 @@
     </nav>
 
 
+    {{-- User Profile + Logout --}}
     <div class="border-t border-gray-200 p-3">
 
-        {{-- Profile --}}
-        <a href="{{ $isAdmin ? route('admin.profile') : (Illuminate\Support\Facades\Route::has('employee.profile') ? route('employee.profile') : route('dashboard')) }}"
+        {{-- Profile: Admin + Employee --}}
+        <a href="{{ route('admin.profile') }}"
            class="flex items-center gap-2.5 px-2 py-2 mb-1 rounded-md hover:bg-gray-100">
 
             <div class="w-7 h-7 bg-gray-200 rounded-full flex items-center justify-center">
@@ -183,7 +177,7 @@
         </a>
 
 
-        {{-- Logout --}}
+        {{-- Logout: Admin + Employee --}}
         <form method="POST" action="{{ route('logout') }}">
             @csrf
 
