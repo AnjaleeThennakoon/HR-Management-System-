@@ -1,5 +1,6 @@
 <x-app-layout title="Leaves - HR System">
-    <div class="p-6"><div class="bg-white border border-gray-200 rounded-xl p-6">
+    <div class="p-6 sm:p-8 max-w-7xl mx-auto space-y-6">
+        <div class="bg-white border border-gray-200/80 rounded-2xl p-6 sm:p-8 shadow-xs">
 
             <x-page-header title="Leaves" description="Manage employee leave requests">
                 <x-slot:icon>
