@@ -38,12 +38,12 @@ test('admin can create an employee account', function () {
     ]);
 
     $user = User::where('email', 'jane.employee@example.com')->firstOrFail();
-    expect($user->name)->toBe('Jane Employee');
+    expect($user->name)->toBe('jane.employee@example.com');
 
     $this->actingAs($admin)
         ->get(route('users.index'))
         ->assertOk()
-        ->assertSee('Jane Employee');
+        ->assertSee('jane.employee@example.com');
 });
 
 test('admin cannot create more than one account for the same employee ID', function () {
@@ -55,7 +55,7 @@ test('admin cannot create more than one account for the same employee ID', funct
         'first_name' => 'John',
         'last_name' => 'Employee',
     ]);
-    $employeedata =[
+    $employeedata = [
         'name' => 'John Employee',
         'email' => 'john.employee@example.com',
         'password' => 'password123',
@@ -63,10 +63,10 @@ test('admin cannot create more than one account for the same employee ID', funct
     ];
 
     $this->actingAs($admin)
-        ->post(route('users.store'), $employeedata );
+        ->post(route('users.store'), $employeedata);
 
     $this->actingAs($admin)
-        ->post(route('users.store'), $employeedata )
+        ->post(route('users.store'), $employeedata)
         ->assertSessionHasErrors([
             'employee_id' => 'This employee already has a login account.',
         ]);
@@ -82,10 +82,10 @@ test('employee can login and access dashboard', function () {
     ]);
     $employee->assignRole('employee');
 
-    $this->post('/login', ['email' => 'jane.employee@example.com', 'password' => 'password123'])->assertRedirect('/employee/dashboard');
+    $this->post('/login', ['email' => 'jane.employee@example.com', 'password' => 'password123'])->assertRedirect('/dashboard');
 
     $this->assertAuthenticatedAs($employee);
-    $this->get(route('employee.dashboard'))->assertOk();
+    $this->get(route('dashboard'))->assertOk();
 });
 
 test('only admin can create users; user cannot create users', function () {

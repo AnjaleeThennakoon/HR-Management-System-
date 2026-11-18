@@ -16,8 +16,8 @@ test('guest cannot access admin dashboard', function () {
     $response->assertRedirect('/login');
 });
 
-test('guest cannot access employee dashboard', function () {
-    $response = $this->get('/employee/dashboard');
+test('guest cannot access the dashboard', function () {
+    $response = $this->get('/dashboard');
     $response->assertRedirect('/login');
 });
 
@@ -57,15 +57,15 @@ test('admin with legacy role can access admin dashboard and routes', function ()
         ->assertOk();
 });
 
-test('admin cannot access employee dashboard', function () {
+test('the employee dashboard path is not registered', function () {
     $admin = User::factory()->create();
     $admin->assignRole('admin');
 
     $response = $this->actingAs($admin)->get('/employee/dashboard');
-    $response->assertStatus(403);
+    $response->assertNotFound();
 });
 
-test('employee can login and redirect to employee dashboard', function () {
+test('employee can login and redirect to the dashboard', function () {
     $employee = User::factory()->create([
         'email' => 'employee@hr.com',
         'password' => bcrypt('password123'),
@@ -78,34 +78,34 @@ test('employee can login and redirect to employee dashboard', function () {
     ]);
 
     $this->assertAuthenticatedAs($employee);
-    $response->assertRedirect('/employee/dashboard');
+    $response->assertRedirect('/dashboard');
 });
 
-test('employee can access employee dashboard', function () {
+test('employee can access the dashboard', function () {
     $employee = User::factory()->create();
     $employee->assignRole('employee');
 
-    $response = $this->actingAs($employee)->get('/employee/dashboard');
+    $response = $this->actingAs($employee)->get('/dashboard');
     $response
         ->assertOk()
         ->assertSee(route('attendance.index'))
         ->assertDontSee(route('employees.index'));
 });
 
-test('employee visiting dashboard is redirected to employee dashboard', function () {
+test('employee can access the dashboard without a role-specific redirect', function () {
     $employee = User::factory()->create();
     $employee->assignRole('employee');
 
     $response = $this->actingAs($employee)->get('/dashboard');
-    $response->assertRedirect('/employee/dashboard');
+    $response->assertOk();
 });
 
-test('employee with legacy role is redirected to employee dashboard', function () {
+test('employee with legacy role can access the dashboard', function () {
     $employee = User::factory()->create(['role' => 'employee']);
 
     $this->actingAs($employee)
         ->get('/dashboard')
-        ->assertRedirect('/employee/dashboard');
+        ->assertOk();
 
     $this->actingAs($employee)
         ->get('/departments')
