@@ -1,177 +1,190 @@
 <x-app-layout title="Leaves - HR System">
     <div class="p-6"><div class="bg-white border border-gray-200 rounded-xl p-6">
 
-        <x-page-header title="Leaves" description="Manage employee leave requests">
-            <x-slot:icon>
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-indigo-600" fill="none"
-                     viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round"
-                          d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/>
-                </svg>
-            </x-slot:icon>
-        </x-page-header>
-        <x-alert.success />
+            <x-page-header title="Leaves" description="Manage employee leave requests">
+                <x-slot:icon>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-indigo-600" fill="none"
+                         viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                              d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/>
+                    </svg>
+                </x-slot:icon>
+            </x-page-header>
+            <x-alert.success />
 
-        <x-page-toolbar filter-function="filterLeaves()" placeholder="Search by employee or type..."
-                        add-label="Add Leave" />
+            <x-page-toolbar filter-function="filterLeaves()" placeholder="Search by employee or type..."
+                            add-label="Add Leave" />
 
-        {{-- Table --}}
-        <div class="overflow-x-auto rounded-xl ring-1 ring-gray-100">
-            <table class="w-full text-sm">
-                <thead>
-                <tr class="bg-gray-50 text-left text-gray-500 text-xs uppercase tracking-wide">
-                    <th class="py-3 px-4 font-semibold">#</th>
-                    <th class="py-3 px-4 font-semibold">Employee</th>
-                    <th class="py-3 px-4 font-semibold">Type</th>
-                    <th class="py-3 px-4 font-semibold">Reason</th>
-                    <th class="py-3 px-4 font-semibold">Start Date</th>
-                    <th class="py-3 px-4 font-semibold">End Date</th>
-                    <th class="py-3 px-4 font-semibold">Status</th>
-                    <th class="py-3 px-4 font-semibold">Approved At</th>
-                    <th class="py-3 px-4 font-semibold">Approved User</th>
-                    <th class="py-3 px-4 font-semibold text-right">Actions</th>
-                </tr>
-                </thead>
-                <tbody id="leavesTable" class="divide-y divide-gray-100">
-                @forelse($leaves as $leave)
-                    <tr class="leave-row hover:bg-gray-50/80 transition-colors">
-                        <td class="py-3.5 px-4 text-gray-400 font-medium">{{ $leave->id }}</td>
-                        <td class="py-3.5 px-4">
-                            <div class="flex items-center gap-3">
-                                <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 font-semibold text-xs flex-shrink-0">
-                                    {{ strtoupper(substr($leave->employee->first_name ?? '', 0, 1).substr($leave->employee->last_name ?? '', 0, 1)) ?: 'NA' }}
-                                </div>
-                                <div>
+            {{-- Table --}}
+            <div class="overflow-x-auto rounded-xl ring-1 ring-gray-100">
+                <table class="w-full text-sm">
+                    <thead>
+                    <tr class="bg-gray-50 text-left text-gray-500 text-xs uppercase tracking-wide">
+                        <th class="py-3 px-4 font-semibold">#</th>
+                        <th class="py-3 px-4 font-semibold">Employee</th>
+                        <th class="py-3 px-4 font-semibold">Type</th>
+                        <th class="py-3 px-4 font-semibold">Reason</th>
+                        <th class="py-3 px-4 font-semibold">Start Date</th>
+                        <th class="py-3 px-4 font-semibold">End Date</th>
+                        <th class="py-3 px-4 font-semibold">Status</th>
+                        <th class="py-3 px-4 font-semibold">Approved At</th>
+                        <th class="py-3 px-4 font-semibold">Approved User</th>
+                        @if(auth()->user()->hasApplicationRole('admin'))
+                            <th class="py-3 px-4 font-semibold text-right">Actions</th>
+                        @endif
+                    </tr>
+                    </thead>
+                    <tbody id="leavesTable" class="divide-y divide-gray-100">
+                    @forelse($leaves as $leave)
+                        <tr class="leave-row hover:bg-gray-50/80 transition-colors">
+                            <td class="py-3.5 px-4 text-gray-400 font-medium">{{ $leave->id }}</td>
+                            <td class="py-3.5 px-4">
+                                <div class="flex items-center gap-3">
+                                    <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 font-semibold text-xs flex-shrink-0">
+                                        {{ strtoupper(substr($leave->employee->first_name ?? '', 0, 1).substr($leave->employee->last_name ?? '', 0, 1)) ?: 'NA' }}
+                                    </div>
+                                    <div>
                                     <span class="leave-employee text-gray-800 font-medium">
                                         {{ $leave->employee ? $leave->employee->first_name.' '.$leave->employee->last_name : 'N/A' }}
                                     </span>
-                                    <p class="text-xs text-gray-400">ID: {{ $leave->employee_id }}</p>
+                                        <p class="text-xs text-gray-400">ID: {{ $leave->employee_id }}</p>
+                                    </div>
                                 </div>
-                            </div>
-                        </td>
-                        <td class="py-3.5 px-4">
+                            </td>
+                            <td class="py-3.5 px-4">
                             <span class="leave-type inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700">
                                 {{ $leave->leave_type }}
                             </span>
-                        </td>
-                        <td class="py-3.5 px-4 max-w-xs">
+                            </td>
+                            <td class="py-3.5 px-4 max-w-xs">
                             <span class="leave-reason text-gray-600 text-xs" title="{{ $leave->reason }}">
                                 {{ \Illuminate\Support\Str::limit($leave->reason, 40) }}
                             </span>
-                        </td>
-                        <td class="py-3.5 px-4">
+                            </td>
+                            <td class="py-3.5 px-4">
                             <span class="leave-start inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700">
                                 {{ \Carbon\Carbon::parse($leave->start_date)->format('d M Y') }}
                             </span>
-                        </td>
-                        <td class="py-3.5 px-4">
+                            </td>
+                            <td class="py-3.5 px-4">
                             <span class="leave-end inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700">
                                 {{ \Carbon\Carbon::parse($leave->end_date)->format('d M Y') }}
                             </span>
-                        </td>
-                        <td class="py-3.5 px-4">
-                            @php
-                                $statusColors = [
-                                    'pending'  => 'bg-yellow-50 text-yellow-700 hover:bg-yellow-100',
-                                    'approved' => 'bg-green-50 text-green-700 hover:bg-green-100',
-                                    'rejected' => 'bg-red-50 text-red-700 hover:bg-red-100',
-                                ];
-                            @endphp
-                            <button type="button"
-                                    onclick="openApprovalModal(
-                                        {{ $leave->id }},
-                                        {{ $leave->employee_id }},
-                                        '{{ $leave->status }}',
-                                        '{{ addslashes($leave->remarks ?? '') }}',
-                                        '{{ $leave->approved_at ? \Carbon\Carbon::parse($leave->approved_at)->format('d M Y, h:i A') : '-' }}',
-                                        '{{ addslashes($leave->user?->name ?? '-') }}'
-                                    )"
-                                    class="leave-status inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium cursor-pointer transition {{ $statusColors[$leave->status] ?? 'bg-gray-100 text-gray-700' }}"
-                                    title="Click to update approval status">
-                                {{ ucfirst($leave->status) }}
-                            </button>
-                        </td>
-                        <td class="py-3.5 px-4 text-xs text-gray-500">
-                            {{ $leave->approved_at ? \Carbon\Carbon::parse($leave->approved_at)->format('d M Y, h:i A') : '-' }}
-                        </td>
-                        <td class="py-3.5 px-4 text-xs text-gray-500">
-                            {{ $leave->user?->name ?? '-' }}
-                        </td>
-                        <td class="py-3.5 px-4 text-right">
-                            <div class="inline-flex items-center gap-1">
-                                {{-- Update Leave Approval --}}
-                                <button type="button"
-                                        onclick="openApprovalModal(
-                                        {{ $leave->id }},
-                                        {{ $leave->employee_id }},
-                                        '{{ $leave->status }}',
-                                        '{{ addslashes($leave->remarks ?? '') }}',
-                                        '{{ $leave->approved_at ? \Carbon\Carbon::parse($leave->approved_at)->format('d M Y, h:i A') : '-' }}',
-                                        '{{ addslashes($leave->user?->name ?? '-') }}'
-                                    )"
-                                        class="p-1.5 text-gray-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition"
-                                        title="Update Leave Approval">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
-                                         stroke="currentColor" stroke-width="2">
-                                        <path stroke-linecap="round" stroke-linejoin="round"
-                                              d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/>
-                                    </svg>
-                                </button>
+                            </td>
+                            <td class="py-3.5 px-4">
+                                @php
+                                    $statusColors = [
+                                        'pending'  => 'bg-yellow-50 text-yellow-700 hover:bg-yellow-100',
+                                        'approved' => 'bg-green-50 text-green-700 hover:bg-green-100',
+                                        'rejected' => 'bg-red-50 text-red-700 hover:bg-red-100',
+                                    ];
+                                @endphp
 
-                                {{-- Edit Leave --}}
-                                <button type="button"
-                                        onclick="openEditModal(
+                                @if(auth()->user()->hasApplicationRole('admin'))
+                                    <button type="button"
+                                            onclick="openApprovalModal(
                                             {{ $leave->id }},
                                             {{ $leave->employee_id }},
-                                            '{{ $leave->leave_type }}',
-                                            '{{ $leave->start_date }}',
-                                            '{{ $leave->end_date }}',
-                                            '{{ addslashes($leave->reason) }}',
+                                            '{{ $leave->status }}',
+                                            '{{ addslashes($leave->remarks ?? '') }}',
                                             '{{ $leave->approved_at ? \Carbon\Carbon::parse($leave->approved_at)->format('d M Y, h:i A') : '-' }}',
-                                            '{{ addslashes($leave->user?->name ?? '-') }}',
-                                            '{{ $leave->status }}'
+                                            '{{ addslashes($leave->user?->name ?? '-') }}'
                                         )"
-                                        class="p-1.5 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition"
-                                        title="Edit Leave">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
-                                         stroke="currentColor" stroke-width="2">
+                                            class="leave-status inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium cursor-pointer transition {{ $statusColors[$leave->status] ?? 'bg-gray-100 text-gray-700' }}"
+                                            title="Click to update approval status">
+                                        {{ ucfirst($leave->status) }}
+                                    </button>
+                                @else
+                                    <span class="leave-status inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium {{ $statusColors[$leave->status] ?? 'bg-gray-100 text-gray-700' }}">
+                                    {{ ucfirst($leave->status) }}
+                                </span>
+                                @endif
+                            </td>
+                            <td class="py-3.5 px-4 text-xs text-gray-500">
+                                {{ $leave->approved_at ? \Carbon\Carbon::parse($leave->approved_at)->format('d M Y, h:i A') : '-' }}
+                            </td>
+                            <td class="py-3.5 px-4 text-xs text-gray-500">
+                                {{ $leave->user?->name ?? '-' }}
+                            </td>
+                            <td class="py-3.5 px-4 text-right">
+                                @if(auth()->user()->hasApplicationRole('admin'))
+                                    <div class="inline-flex items-center gap-1">
+                                        {{-- Update Leave Approval --}}
+                                        <button type="button"
+                                                onclick="openApprovalModal(
+                                            {{ $leave->id }},
+                                            {{ $leave->employee_id }},
+                                            '{{ $leave->status }}',
+                                            '{{ addslashes($leave->remarks ?? '') }}',
+                                            '{{ $leave->approved_at ? \Carbon\Carbon::parse($leave->approved_at)->format('d M Y, h:i A') : '-' }}',
+                                            '{{ addslashes($leave->user?->name ?? '-') }}'
+                                        )"
+                                                class="p-1.5 text-gray-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition"
+                                                title="Update Leave Approval">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
+                                                 stroke="currentColor" stroke-width="2">
+                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                      d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/>
+                                            </svg>
+                                        </button>
+
+                                        {{-- Edit Leave --}}
+                                        <button type="button"
+                                                onclick="openEditModal(
+                                                {{ $leave->id }},
+                                                {{ $leave->employee_id }},
+                                                '{{ $leave->leave_type }}',
+                                                '{{ $leave->start_date }}',
+                                                '{{ $leave->end_date }}',
+                                                '{{ addslashes($leave->reason) }}',
+                                                '{{ $leave->approved_at ? \Carbon\Carbon::parse($leave->approved_at)->format('d M Y, h:i A') : '-' }}',
+                                                '{{ addslashes($leave->user?->name ?? '-') }}',
+                                                '{{ $leave->status }}'
+                                            )"
+                                                class="p-1.5 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition"
+                                                title="Edit Leave">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
+                                                 stroke="currentColor" stroke-width="2">
+                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                      d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/>
+                                            </svg>
+                                        </button>
+
+                                        {{-- Delete Leave --}}
+                                        <x-Form.deletebutton
+                                            :action="route('leaves.destroy', $leave->id)"
+                                            confirmation-message="Are you sure you want to delete this leave record?"
+                                        />
+                                    </div>
+                                @else
+                                    <span class="text-gray-300 text-xs">-</span>
+                                @endif
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="10" class="py-12 text-center">
+                                <div class="flex flex-col items-center gap-2 text-gray-400">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" fill="none"
+                                         viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
                                         <path stroke-linecap="round" stroke-linejoin="round"
-                                              d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/>
+                                              d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/>
                                     </svg>
-                                </button>
+                                    <p class="text-sm font-medium">No leave records yet</p>
+                                    <p class="text-xs">Click "Add Leave" to create your first one.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    @endforelse
+                    </tbody>
+                </table>
+            </div>
 
-                                {{-- Delete Leave --}}
-                                <x-Form.deletebutton
-                                    :action="route('leaves.destroy', $leave->id)"
-                                    confirmation-message="Are you sure you want to delete this leave record?"
-                                />
-                            </div>
-                        </td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="10" class="py-12 text-center">
-                            <div class="flex flex-col items-center gap-2 text-gray-400">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" fill="none"
-                                     viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                          d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/>
-                                </svg>
-                                <p class="text-sm font-medium">No leave records yet</p>
-                                <p class="text-xs">Click "Add Leave" to create your first one.</p>
-                            </div>
-                        </td>
-                    </tr>
-                @endforelse
-                </tbody>
-            </table>
-        </div>
+            <p id="noResults" class="hidden text-center text-sm text-gray-400 py-8">
+                No leave records match your search.
+            </p>
 
-        <p id="noResults" class="hidden text-center text-sm text-gray-400 py-8">
-            No leave records match your search.
-        </p>
-
-        <input type="hidden" id="edit_leave_id">
+            <input type="hidden" id="edit_leave_id">
         </div>
     </div>
 
