@@ -42,15 +42,24 @@
                 <label for="leaveEmployee" class="block text-sm font-medium text-gray-700 mb-1.5">
                     Employee <span class="text-red-500">*</span>
                 </label>
-                <select id="leaveEmployee" name="employee_id" required
-                        class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
-                    <option value="">Select Employee</option>
-                    @foreach($employees as $employee)
-                        <option value="{{ $employee->id }}" @selected(old('employee_id') == $employee->id)>
-                            {{ $employee->first_name }} {{ $employee->last_name }} (ID: {{ $employee->id }})
+                @if(auth()->user()->hasApplicationRole('admin'))
+                    <select id="leaveEmployee" name="employee_id" required
+                            class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                        <option value="">Select Employee</option>
+                        @foreach($employees as $employee)
+                            <option value="{{ $employee->id }}" @selected(old('employee_id') == $employee->id)>
+                                {{ $employee->first_name }} {{ $employee->last_name }} (ID: {{ $employee->id }})
+                            </option>
+                        @endforeach
+                    </select>
+                @else
+                    <select id="leaveEmployee" name="employee_id" required
+                            class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-gray-100 cursor-not-allowed focus:outline-none transition">
+                        <option value="{{ auth()->user()->id }}" selected>
+                            {{ auth()->user()->employee->first_name ?? '' }} {{ auth()->user()->employee->last_name ?? '' }} (You)
                         </option>
-                    @endforeach
-                </select>
+                    </select>
+                @endif
                 @error('employee_id')<p class="mt-1 text-xs text-red-500">{{ $message }}</p>@enderror
             </div>
 

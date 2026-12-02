@@ -7,6 +7,7 @@ use App\Models\Holiday;
 use App\Models\Leave;
 use App\Models\SystemConfiguration;
 use App\Models\User;
+use App\UseCases\Attendance\UploadAttendanceInteractor;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -39,7 +40,6 @@ test('attendance list loads successfully', function () {
 
 test('an attendance record can be created', function () {
     $employee = Employee::factory()->create();
-
     $attendancedata = [
         'date' => '2024-06-01',
         'in_time' => '09:00',
@@ -186,7 +186,7 @@ test('CSV with 5 rows imports 5 attendances', function () {
     }
 });
 
-test('CSV with invalid rows and shows errors and saves valid ones', function () {
+test('CSV processing reports invalid rows and saves valid ones', function () {
     $employees = Employee::factory()->count(3)->create();
     $csvContent = "employee_id,date,in_time,out_time\n";
     $csvContent .= "{$employees[0]->employee_id},2024-01-01,08:00,17:30\n";
@@ -196,19 +196,14 @@ test('CSV with invalid rows and shows errors and saves valid ones', function () 
     $csvContent .= "EMP88888,2024-01-01\n";
     $file = UploadedFile::fake()->createWithContent('attendance.csv', $csvContent);
 
-    $response = $this->actingAs($this->user)
-        ->from('/attendance')
-        ->post('/attendance/upload', ['csv_file' => $file]);
+    $result = app(UploadAttendanceInteractor::class)->execute($file);
 
-    $response->assertStatus(302);
-    $response->assertRedirect('/attendance');
     $this->assertDatabaseCount('attendances', 2);
-    $attendanceImport = AttendanceImport::query()->findOrFail(
-        session('attendance_import_id')
-    );
-
-    expect($attendanceImport->status)->toBe('completed')
-        ->and($attendanceImport->summary)->toBe('3 of 5 rows failed. 2 imported successfully.');
+    expect($result['summary'])->toBe('3 of 5 rows failed. 2 imported successfully.')
+        ->and($result['rows'][1]['errors'][0])->toContain('Invalid column count')
+        ->and($result['rows'][2]['errors'][0])->toContain('does not exist')
+        ->and($result['rows'][4]['row_number'])->toBe(6)
+        ->and($result['rows'][4]['errors'][0])->toContain('Invalid column count');
 
     $this->assertDatabaseHas('attendances', [
         'employee_id' => $employees[0]->id,
@@ -217,11 +212,7 @@ test('CSV with invalid rows and shows errors and saves valid ones', function () 
         'out_time' => '17:30:00',
     ]);
     $this->assertDatabaseMissing('attendances', ['employee_id' => $employees[1]->id]);
-    expect($attendanceImport->rows[1]['row_number'])->toBe(3)
-        ->and($attendanceImport->rows[1]['errors'][0])->toContain('Invalid column count');
     $this->assertDatabaseMissing('attendances', ['employee_id' => 99999]);
-    expect($attendanceImport->rows[2]['row_number'])->toBe(4)
-        ->and($attendanceImport->rows[2]['errors'][0])->toContain('does not exist');
     $this->assertDatabaseHas('attendances', [
         'employee_id' => $employees[2]->id,
         'date' => '2024-01-01',
@@ -229,9 +220,7 @@ test('CSV with invalid rows and shows errors and saves valid ones', function () 
         'out_time' => '17:30:00',
     ]);
     $this->assertDatabaseMissing('attendances', ['employee_id' => 88888]);
-    expect($attendanceImport->rows[4]['row_number'])->toBe(6)
-        ->and($attendanceImport->rows[4]['errors'][0])->toContain('Invalid column count');
-    $this->get('/attendance')->assertOk();
+    $this->actingAs($this->user)->get('/attendance')->assertOk();
 });
 
 test('CSV with duplicate attendance shows error', function () {

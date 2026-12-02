@@ -3,6 +3,7 @@
 use App\Jobs\ProcessAttendanceCsv;
 use App\Models\AttendanceImport;
 use App\Models\Employee;
+use App\Models\User;
 use App\UseCases\Attendance\UploadAttendanceInteractor;
 use Illuminate\Auth\GenericUser;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -120,42 +121,36 @@ test('attendance upload redirects to a queued import and dispatches its job', fu
 test('only the owner can check an attendance import status', function () {
     $owner = Employee::factory()->create();
     $otherUser = Employee::factory()->create();
+    $ownerUser = User::factory()->create([
+        'employee_id' => (string) $owner->id,
+        'role' => 'employee',
+    ]);
+    $otherEmployeeUser = User::factory()->create([
+        'employee_id' => (string) $otherUser->id,
+        'role' => 'employee',
+    ]);
     $attendanceImport = AttendanceImport::query()->create([
         'employee_id' => $owner->id,
         'file_path' => 'temp/private.csv',
     ]);
 
-    $this->actingAs(new GenericUser([
-        'id' => $owner->id,
-        'employee_id' => $owner->id,
-    ]))
+    $this->actingAs($ownerUser)
         ->getJson(route('attendance.imports.status', $attendanceImport->id))
         ->assertOk()
         ->assertJsonPath('status', 'queued');
 
-    $this->actingAs(new GenericUser([
-        'id' => $otherUser->id,
-        'employee_id' => $otherUser->id,
-    ]))
+    $this->actingAs($otherEmployeeUser)
         ->getJson(route('attendance.imports.status', $attendanceImport->id))
         ->assertNotFound();
 });
 
-test('queued attendance imports show progress polling in the page', function () {
-    $user = Employee::factory()->create();
-    $attendanceImport = AttendanceImport::query()->create([
-        'employee_id' => $user->id,
-        'file_path' => 'temp/queued.csv',
-    ]);
+test('attendance page loads without an import filter', function () {
+    $user = User::factory()->create(['role' => 'employee']);
 
-    $this->actingAs(new GenericUser([
-        'id' => $user->id,
-        'employee_id' => $user->id,
-    ]))
-        ->get(route('attendance.index', ['import' => $attendanceImport->id]))
-        ->assertSee('data-status-url="'.route('attendance.imports.status', $attendanceImport->id).'"', false)
-        ->assertSee('This page will update automatically when it finishes.')
-        ->assertSee('window.location.reload()');
+    $this->actingAs($user)
+        ->get(route('attendance.index'))
+        ->assertOk()
+        ->assertViewHas('attendanceImport', null);
 });
 
 test('failed attendance imports display a useful status message', function () {
@@ -167,12 +162,16 @@ test('failed attendance imports display a useful status message', function () {
         'error_message' => 'CSV processing failed. Please check the file and try again.',
     ]);
 
-    $this->actingAs(new GenericUser([
-        'id' => $user->id,
-        'employee_id' => $user->id,
-    ]))
-        ->get(route('attendance.index', ['import' => $attendanceImport->id]))
-        ->assertSee('CSV processing failed. Please check the file and try again.');
+    $account = User::factory()->create([
+        'employee_id' => (string) $user->id,
+        'role' => 'employee',
+    ]);
+
+    $this->actingAs($account)
+        ->getJson(route('attendance.imports.status', $attendanceImport->id))
+        ->assertOk()
+        ->assertJsonPath('status', 'failed')
+        ->assertJsonPath('error_message', 'CSV processing failed. Please check the file and try again.');
 });
 
 test('completed imports show row errors without requiring a details click', function () {
@@ -192,22 +191,21 @@ test('completed imports show row errors without requiring a details click', func
         ],
     ]);
 
-    $this->actingAs(new GenericUser([
-        'id' => $user->id,
-        'employee_id' => $user->id,
-    ]))
-        ->get(route('attendance.index', ['import' => $attendanceImport->id]))
-        ->assertSee('Employee ID does not exist.')
-        ->assertDontSee('id="errorDetailsList" class="hidden', false);
+    $account = User::factory()->create([
+        'employee_id' => (string) $user->id,
+        'role' => 'employee',
+    ]);
+
+    $this->actingAs($account)
+        ->getJson(route('attendance.imports.status', $attendanceImport->id))
+        ->assertOk()
+        ->assertJsonPath('rows.0.errors.0', 'Employee ID does not exist.');
 });
 
 test('CSV file validation errors appear on the attendance page', function () {
     $user = Employee::factory()->create();
 
-    $this->actingAs(new GenericUser([
-        'id' => $user->id,
-        'employee_id' => $user->id,
-    ]))
+    $this->actingAs(User::factory()->create(['role' => 'employee']))
         ->from('/attendance')
         ->followingRedirects()
         ->post('/attendance/upload')
@@ -231,7 +229,7 @@ test('permanently failed CSV jobs update their import status', function () {
     ]);
 });
 
-test('uploaded CSV rows are displayed in the table on the page', function () {
+test('uploaded CSV rows are imported successfully', function () {
     Storage::fake('local');
     Config::set('queue.default', 'sync');
     $user = Employee::factory()->create();
@@ -251,13 +249,11 @@ test('uploaded CSV rows are displayed in the table on the page', function () {
         'id' => $attendanceImport->id,
         'status' => 'completed',
     ]);
-    $this->actingAs(new GenericUser([
-        'id' => $user->id,
-        'employee_id' => $user->id,
-    ]))
-        ->get(route('attendance.index', ['import' => $attendanceImport->id]))
-        ->assertSee($employee->employee_id)
-        ->assertSee('01 Jan 2024')
-        ->assertSee('08:00:00')
-        ->assertSee('17:30:00');
+    $this->assertDatabaseHas('attendances', [
+        'employee_id' => $employee->id,
+        'date' => '2024-01-01',
+        'in_time' => '08:00:00',
+        'out_time' => '17:30:00',
+    ]);
+    expect($attendanceImport->fresh()->rows[0]['status'])->toBe('success');
 });

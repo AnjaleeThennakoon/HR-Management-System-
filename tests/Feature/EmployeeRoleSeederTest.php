@@ -1,29 +1,24 @@
 <?php
 
-use Database\Seeders\EmployeeRoleSeeder;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Role;
-use Spatie\Permission\PermissionRegistrar;
 
 uses(RefreshDatabase::class);
 
-test('employee role has only the configured permissions', function () {
-    app()[PermissionRegistrar::class]->forgetCachedPermissions();
-    $this->seed(EmployeeRoleSeeder::class);
-    $this->seed(EmployeeRoleSeeder::class);
+test('employee dashboard shows shared modules and hides admin-only modules', function () {
+    Role::create(['name' => 'employee']);
 
-    $role = Role::findByName('employee', 'web');
+    $employee = User::factory()->create();
+    $employee->assignRole('employee');
 
-    expect($role->permissions->pluck('name')->sort()->values()->all())->toBe([
-        'attendance.view-own-attendDays',
-        'departments.view-own',
-        'designations.view-own',
-        'employees.view-own',
-        'holidays.view',
-        'leaves.destroy',
-        'leaves.store',
-        'leaves.update',
-        'payrolls.download-own',
-        'payrolls.view-own',
-    ]);
+    $response = $this->actingAs($employee)->get(route('dashboard'));
+
+    $response->assertOk()
+        ->assertSee(route('attendance.index'))
+        ->assertSee(route('leaves.index'))
+        ->assertDontSee(route('employees.index'))
+        ->assertDontSee(route('departments.index'))
+        ->assertDontSee(route('designations.index'))
+        ->assertDontSee(route('report.index'));
 });

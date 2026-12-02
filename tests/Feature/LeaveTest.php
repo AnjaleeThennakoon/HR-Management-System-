@@ -31,8 +31,8 @@ test('leave list page successfully loads', function () {
         });
 });
 
-test('leave list displays the name of the user who approved it', function () {
-    $approver = User::factory()->create(['name' => 'Leave Approver']);
+test('leave list displays the email of the user who approved it', function () {
+    $approver = User::factory()->create(['email' => 'leave.approver@example.com']);
     $approver->assignRole('admin');
     Leave::factory()->create([
         'status' => 'approved',
@@ -42,7 +42,7 @@ test('leave list displays the name of the user who approved it', function () {
 
     $response = $this->actingAs($approver)->get(route('leaves.index'));
 
-    $response->assertOk()->assertSeeText('Leave Approver');
+    $response->assertOk()->assertSeeText('leave.approver@example.com');
 });
 
 test('Leave can be created', function () {
