@@ -8,49 +8,54 @@ use App\UseCases\Designation\ListDesignationInteractor;
 use App\UseCases\Designation\Request\DesignationRequest;
 use App\UseCases\Designation\StoreDesignationInteractor;
 use App\UseCases\Designation\UpdateDesignationInteractor;
-use Illuminate\Contracts\View\View;
-use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\JsonResponse;
 
 class DesignationController extends Controller
 {
-    public function index(ListDesignationInteractor $listDesignationInteractor): View
+    public function index(ListDesignationInteractor $listDesignationInteractor): JsonResponse
     {
         $designations = $listDesignationInteractor->execute(
             request('search'),
-            request('per_page'));
+            request('per_page')
+        );
 
-        $allDesignations = Designation::orderBy('level')->orderBy('name')->get();
+        $allDesignations = Designation::select('id', 'name', 'level')
+            ->orderBy('level')
+            ->orderBy('name')
+            ->get();
 
-        return view('Designation.DesignationDashbord', [
+        return response()->json([
             'designations' => $designations,
             'allDesignations' => $allDesignations,
         ]);
     }
 
-    public function store(DesignationRequest $designationRequest, StoreDesignationInteractor $storeDesignationInteractor): RedirectResponse
+    public function store(DesignationRequest $designationRequest, StoreDesignationInteractor $storeDesignationInteractor): JsonResponse
     {
-        $storeDesignationInteractor->execute($designationRequest);
+        $designation = $storeDesignationInteractor->execute($designationRequest);
 
-        return redirect()
-            ->route('designations.index')
-            ->with('success', 'Designation created successfully.');
+        return response()->json([
+            'message' => 'Designation created successfully.',
+            'data' => $designation,
+        ], 201);
     }
 
-    public function update(DesignationRequest $designationRequest, string $id, UpdateDesignationInteractor $updateDesignationInteractor): RedirectResponse
+    public function update(DesignationRequest $designationRequest, string $designation, UpdateDesignationInteractor $updateDesignationInteractor): JsonResponse
     {
-        $updateDesignationInteractor->execute($designationRequest);
+        $updated = $updateDesignationInteractor->execute($designationRequest);
 
-        return redirect()
-            ->route('designations.index')
-            ->with('success', 'Designation updated successfully.');
+        return response()->json([
+            'message' => 'Designation updated successfully.',
+            'data' => $updated,
+        ]);
     }
 
-    public function destroy(string $id, DeleteDesignationInteractor $deleteDesignationInteractor): RedirectResponse
+    public function destroy(string $designation, DeleteDesignationInteractor $deleteDesignationInteractor): JsonResponse
     {
-        $deleteDesignationInteractor->execute($id);
+        $deleteDesignationInteractor->execute($designation);
 
-        return redirect()
-            ->route('designations.index')
-            ->with('success', 'Designation deleted successfully.');
+        return response()->json([
+            'message' => 'Designation deleted successfully.',
+        ]);
     }
 }

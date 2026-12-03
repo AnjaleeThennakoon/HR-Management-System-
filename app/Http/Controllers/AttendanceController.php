@@ -15,104 +15,99 @@ use App\UseCases\Attendance\StoreAttendanceInteractor;
 use App\UseCases\Attendance\UpdateAttendanceInteractor;
 use App\UseCases\Attendance\UploadAttendanceInteractor;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
 
 class AttendanceController extends Controller
 {
-    public function index(ListAttendanceInteractor $listAttendanceInteractor): View
+    public function index(ListAttendanceInteractor $listAttendanceInteractor): JsonResponse
     {
-        $importId = request()->integer('import') ?: (int) session('attendance_import_id', 0);
+        $importId = request()->integer('import') ?: 0;
         $user = auth()->user();
 
-        $userEmployeeId = $user->hasApplicationRole('admin') ? null : $user->id;
+        $userEmployeeId = ($user && $user->hasApplicationRole('admin')) ? null : $user?->id;
 
         $attendances = $listAttendanceInteractor->execute(
             search: request('search'),
             perPage: request('per_page'),
             importId: $importId,
-            userEmployeeId: $userEmployeeId ? (string)$userEmployeeId : null
+            userEmployeeId: $userEmployeeId ? (string) $userEmployeeId : null
         );
 
-        $attendanceImport = $listAttendanceInteractor->getImportStatus($importId, $userEmployeeId ? (string)$userEmployeeId : null);
+        $attendanceImport = $listAttendanceInteractor->getImportStatus($importId, $userEmployeeId ? (string) $userEmployeeId : null);
 
-        return view('Attendance.AttendanceDashbord', [
+        return response()->json([
             'attendances' => $attendances,
-            'employees' => Employee::all(),
+            'employees' => Employee::select('id', 'employee_id', 'first_name', 'last_name')->get(),
             'attendanceImport' => $attendanceImport,
         ]);
     }
 
-    public function importStatus(Request $request, $id, ListAttendanceInteractor $interactor)
+    public function importStatus(Request $request, $id, ListAttendanceInteractor $interactor): JsonResponse
     {
         $user = auth()->user();
-
-        $userEmployeeId = $user->hasApplicationRole('admin') ? null : $user->employee_id;
+        $userEmployeeId = ($user && $user->hasApplicationRole('admin')) ? null : $user?->employee_id;
 
         $status = $interactor->getImportStatus((int) $id, $userEmployeeId);
 
         return response()->json($status);
     }
 
-    public function store(AttendanceRequest $attendanceRequest, StoreAttendanceInteractor $storeAttendanceInteractor): RedirectResponse|JsonResponse
+    public function store(AttendanceRequest $attendanceRequest, StoreAttendanceInteractor $storeAttendanceInteractor): JsonResponse
     {
         $attendance = $storeAttendanceInteractor->execute($attendanceRequest->validated());
 
-        if (request()->wantsJson()) {
-            return response()->json(['status' => 'ok', 'attendance' => $attendance]);
-        }
-
-        return redirect()->route('attendance.index')
-            ->with('success', 'Attendance has been successfully created.');
+        return response()->json([
+            'message' => 'Attendance has been successfully created.',
+            'data' => $attendance,
+        ], 201);
     }
 
-    public function update(string $id, AttendanceRequest $attendanceRequest, UpdateAttendanceInteractor $updateAttendanceInteractor): RedirectResponse|JsonResponse
+    public function update(string $attendance, AttendanceRequest $attendanceRequest, UpdateAttendanceInteractor $updateAttendanceInteractor): JsonResponse
     {
-        $attendance = Attendance::findOrFail($id);
-        $attendance = $updateAttendanceInteractor->execute($attendanceRequest, $attendance);
+        $attendanceModel = Attendance::findOrFail($attendance);
+        $updatedAttendance = $updateAttendanceInteractor->execute($attendanceRequest, $attendanceModel);
 
-        if (request()->wantsJson()) {
-            return response()->json(['status' => 'ok', 'attendance' => $attendance]);
-        }
-
-        return redirect()->route('attendance.index')
-            ->with('success', 'Attendance has been successfully updated.');
+        return response()->json([
+            'message' => 'Attendance has been successfully updated.',
+            'data' => $updatedAttendance,
+        ]);
     }
 
-    public function destroy(DeleteAttendanceInteractor $deleteAttendanceInteractor, string $id): RedirectResponse|JsonResponse
+    public function destroy(DeleteAttendanceInteractor $deleteAttendanceInteractor, string $attendance): JsonResponse
     {
-        $deleteAttendanceInteractor->execute($id);
+        $deleteAttendanceInteractor->execute($attendance);
 
-        if (request()->wantsJson()) {
-            return response()->json(['status' => 'ok']);
-        }
-
-        return redirect()->route('attendance.index')
-            ->with('success', 'Attendance has been successfully deleted.');
+        return response()->json([
+            'message' => 'Attendance has been successfully deleted.',
+        ]);
     }
 
-    public function upload(AttendanceCsvRequest $attendanceCsvRequest, UploadAttendanceInteractor $uploadAttendanceInteractor): RedirectResponse
+    public function upload(AttendanceCsvRequest $attendanceCsvRequest, UploadAttendanceInteractor $uploadAttendanceInteractor): JsonResponse
     {
-        $attendanceImport = $uploadAttendanceInteractor->upload($attendanceCsvRequest->file('csv_file'), auth()->user()?->employee_id);
+        $attendanceImport = $uploadAttendanceInteractor->upload(
+            $attendanceCsvRequest->file('csv_file'),
+            auth()->user()?->employee_id
+        );
 
-        return redirect()->route('attendance.index')
-            ->with('attendance_import_id', $attendanceImport->id)
-            ->with('success', 'CSV is being processed in the background.');
+        return response()->json([
+            'message' => 'CSV is being processed in the background.',
+            'attendance_import_id' => $attendanceImport->id,
+        ], 202);
     }
 
-    public function monthlyReport(MonthlyReportRequest $monthlyReportRequest, MonthlyReportInteractor $monthlyReportInteractor): View
+    public function monthlyReport(MonthlyReportRequest $monthlyReportRequest, MonthlyReportInteractor $monthlyReportInteractor): JsonResponse
     {
         $data = $monthlyReportInteractor->execute($monthlyReportRequest);
 
-        return view('Attendance.MonthlyReport', $data);
+        return response()->json($data);
     }
 
-    public function finalizedMonth(MonthlyReportRequest $monthlyReportRequest, MonthlyAttendanceFinalizedInteractor $finalizedMonthInteractor): RedirectResponse
+    public function finalizedMonth(MonthlyReportRequest $monthlyReportRequest, MonthlyAttendanceFinalizedInteractor $finalizedMonthInteractor): JsonResponse
     {
         $finalizedMonthInteractor->execute($monthlyReportRequest);
 
-        return redirect()->back()->with('success', 'Month finalized successfully!');
-
+        return response()->json([
+            'message' => 'Month finalized successfully!',
+        ]);
     }
 }

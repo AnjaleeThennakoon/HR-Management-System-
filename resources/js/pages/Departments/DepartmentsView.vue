@@ -1,7 +1,88 @@
 <!-- resources/js/pages/Departments/DepartmentsView.vue -->
 <script setup>
+import { ref, onMounted } from 'vue'
+import axios from 'axios'
 import PageContainer from '@/Layouts/PageContainerLayout.vue'
-import { Plus } from 'lucide-vue-next'
+import BaseTable from '@/Layouts/TableLayout.vue'
+import BaseModal from '@/Layouts/FormModalLayout.vue'
+import { Pencil, Plus, Trash2 } from 'lucide-vue-next'
+
+const columns = [
+    { key: 'name', label: 'Department Name' }
+]
+
+const departments = ref([])
+const isLoading = ref(false)
+
+// Modal & Form State
+const isModalOpen = ref(false)
+const isSaving = ref(false)
+const editingId = ref(null)
+const errors = ref({})
+
+const form = ref({
+    name: '',
+})
+
+const fetchDepartments = async () => {
+    isLoading.value = true
+    try {
+        const response = await axios.get('/api/departments')
+        departments.value = response.data.departments?.data || response.data.departments || []
+    } catch (error) {
+        console.error('Error fetching departments:', error)
+    } finally {
+        isLoading.value = false
+    }
+}
+
+const openAddModal = () => {
+    editingId.value = null
+    errors.value = {}
+    form.value = { name: '' }
+    isModalOpen.value = true
+}
+
+const openEditModal = (item) => {
+    editingId.value = item.id
+    errors.value = {}
+    form.value = { name: item.name || '' }
+    isModalOpen.value = true
+}
+
+const saveDepartment = async () => {
+    isSaving.value = true
+    errors.value = {}
+    try {
+        if (editingId.value) {
+            await axios.put(`/api/departments/${editingId.value}`, form.value)
+        } else {
+            await axios.post('/api/departments', form.value)
+        }
+        isModalOpen.value = false
+        fetchDepartments()
+    } catch (error) {
+        if (error.response?.status === 422) {
+            errors.value = error.response.data.errors || {}
+        } else {
+            console.error('Error saving department:', error)
+        }
+    } finally {
+        isSaving.value = false
+    }
+}
+
+const deleteDepartment = async (id) => {
+    if (!confirm('Are you sure you want to delete this department?')) return
+    try {
+        await axios.delete(`/api/departments/${id}`)
+        fetchDepartments()
+    } catch (error) {
+        console.error('Error deleting department:', error)
+    }
+}
+
+onMounted(fetchDepartments)
 </script>
 
 <template>
@@ -10,14 +91,56 @@ import { Plus } from 'lucide-vue-next'
         subtitle="Organize company departments and teams."
     >
         <template #actions>
-            <button class="inline-flex items-center gap-2 bg-primary text-white px-4 py-2 rounded-lg text-sm font-medium cursor-pointer hover:opacity-90 transition-opacity">
-                <Plus class="w-4 h-4"></Plus>
+            <button
+                @click="openAddModal"
+                class="inline-flex items-center gap-2 bg-primary text-white px-4 py-2 rounded-lg text-sm font-medium cursor-pointer hover:opacity-90 transition-opacity"
+            >
+                <Plus class="w-4 h-4" />
                 <span>Add Department</span>
             </button>
         </template>
 
-        <div class="text-sm text-gray-600">
-            Departments table will go here...
-        </div>
+        <BaseTable :columns="columns" :items="departments" :loading="isLoading">
+            <template #actions="{ item }">
+                <div class="inline-flex items-center gap-2">
+                    <button
+                        @click="openEditModal(item)"
+                        class="p-1.5 text-secondary hover:text-primary cursor-pointer"
+                        title="Edit"
+                    >
+                        <Pencil class="w-4 h-4" />
+                    </button>
+                    <button
+                        @click="deleteDepartment(item.id)"
+                        class="p-1.5 text-secondary hover:text-red-600 cursor-pointer"
+                        title="Delete"
+                    >
+                        <Trash2 class="w-4 h-4" />
+                    </button>
+                </div>
+            </template>
+        </BaseTable>
+
+        <BaseModal
+            :show="isModalOpen"
+            :title="editingId ? 'Edit Department' : 'Add Department'"
+            :subtitle="editingId ? 'Update the department name below.' : 'Enter a name for the new department.'"
+            :submit-text="editingId ? 'Update Department' : 'Save Department'"
+            :loading="isSaving"
+            @close="isModalOpen = false"
+            @submit="saveDepartment"
+        >
+            <div>
+                <label class="block text-xs font-medium text-gray-700 mb-1">Department Name *</label>
+                <input
+                    v-model="form.name"
+                    type="text"
+                    placeholder="e.g., Human Resources"
+                    required
+                    class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary"
+                />
+                <p v-if="errors.name" class="mt-1 text-xs text-red-600">{{ errors.name[0] }}</p>
+            </div>
+        </BaseModal>
     </PageContainer>
 </template>

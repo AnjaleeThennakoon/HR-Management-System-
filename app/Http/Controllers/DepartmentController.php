@@ -7,39 +7,48 @@ use App\UseCases\Department\DeleteDepartmentInteractor;
 use App\UseCases\Department\ListDepartmentInteractor;
 use App\UseCases\Department\Request\DepartmentRequest;
 use App\UseCases\Department\UpdateDepartmentInteractor;
-use Illuminate\Contracts\View\View;
-use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\JsonResponse;
 
 class DepartmentController extends Controller
 {
-    public function index(ListDepartmentInteractor $listDepartmentInteractor): View
+    public function index(ListDepartmentInteractor $listDepartmentInteractor): JsonResponse
     {
         $departments = $listDepartmentInteractor->execute(
             request('search'),
             request('per_page')
         );
 
-        return view('Department.DepartmentDashBord', compact('departments'));
+        return response()->json([
+            'departments' => $departments,
+        ]);
     }
 
-    public function store(DepartmentRequest $departmentRequest, CreateDepartmentInteractor $createDepartmentInteractor): RedirectResponse
+    public function store(DepartmentRequest $departmentRequest, CreateDepartmentInteractor $createDepartmentInteractor): JsonResponse
     {
-        $createDepartmentInteractor->execute($departmentRequest->validated());
+        $department = $createDepartmentInteractor->execute($departmentRequest->validated());
 
-        return redirect('/departments');
+        return response()->json([
+            'message' => 'Department has been successfully created.',
+            'data' => $department,
+        ], 201);
     }
 
-    public function update(DepartmentRequest $request, string $id, UpdateDepartmentInteractor $updateDepartmentInteractor): RedirectResponse
+    public function update(DepartmentRequest $request, string $id, UpdateDepartmentInteractor $updateDepartmentInteractor): JsonResponse
     {
-        $updateDepartmentInteractor->execute($id, $request->validated());
+        $department = $updateDepartmentInteractor->execute($id, $request->validated());
 
-        return redirect('/departments');
+        return response()->json([
+            'message' => 'Department has been successfully updated.',
+            'data' => $department,
+        ]);
     }
 
-    public function destroy(string $id, DeleteDepartmentInteractor $deleteDepartmentInteractor): RedirectResponse
+    public function destroy(string $id, DeleteDepartmentInteractor $deleteDepartmentInteractor): JsonResponse
     {
         $deleteDepartmentInteractor->execute($id);
 
-        return redirect('/departments');
+        return response()->json([
+            'message' => 'Department has been successfully deleted.',
+        ]);
     }
 }

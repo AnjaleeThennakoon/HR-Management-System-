@@ -1,22 +1,247 @@
 <script setup>
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
+import axios from 'axios'
 import PageContainer from '@/Layouts/PageContainerLayout.vue'
-import { Plus } from 'lucide-vue-next'
+import BaseTable from '@/Layouts/TableLayout.vue'
+import BaseModal from '@/Layouts/FormModalLayout.vue'
+import ModalErrorSummary from '@/components/ModalErrorSummary.vue'
+import { parseApiError } from '@/utils/apiErrors'
+import { Plus, Pencil, Trash2 } from 'lucide-vue-next'
+
+const columns = [
+    { key: 'name', label: 'Designation' },
+    { key: 'upper_level', label: 'Reports To' },
+    { key: 'level', label: 'Level' },
+]
+
+const designations = ref([])
+const allDesignations = ref([])
+const searchQuery = ref('')
+const isLoading = ref(false)
+
+const isModalOpen = ref(false)
+const isSaving = ref(false)
+const editingId = ref(null)
+const errors = ref({})
+const generalModalError = ref('')
+
+const form = ref({
+    name: '',
+    upper_level: '',
+})
+
+const designationNameById = computed(() => {
+    const map = {}
+    for (const item of allDesignations.value) {
+        map[item.id] = item.name
+    }
+    return map
+})
+
+const parentOptions = computed(() => {
+    return allDesignations.value.filter((d) => d.id !== editingId.value)
+})
+
+const resolveUpperLevelName = (item) => {
+    if (!item.upper_level) return '-'
+    if (typeof item.upper_level === 'object') return item.upper_level.name || '-'
+    return designationNameById.value[item.upper_level] || '-'
+}
+
+const fetchDesignations = async (search = '') => {
+    isLoading.value = true
+    try {
+        const response = await axios.get('/api/designations', {
+            params: { search, per_page: 100 },
+        })
+        const list = response.data.designations?.data || response.data.designations || []
+        designations.value = list
+        allDesignations.value = response.data.allDesignations || list
+    } catch (error) {
+        console.error('Error fetching designations:', error)
+    } finally {
+        isLoading.value = false
+    }
+}
+
+const openAddModal = () => {
+    editingId.value = null
+    errors.value = {}
+    generalModalError.value = ''
+    form.value = { name: '', upper_level: '' }
+    isModalOpen.value = true
+}
+
+const openEditModal = (item) => {
+    editingId.value = item.id
+    errors.value = {}
+    generalModalError.value = ''
+    const upperLevelId = typeof item.upper_level === 'object' ? item.upper_level?.id : item.upper_level
+    form.value = {
+        name: item.name || '',
+        upper_level: upperLevelId ?? '',
+    }
+    isModalOpen.value = true
+}
+
+const saveDesignation = async () => {
+    isSaving.value = true
+    errors.value = {}
+    generalModalError.value = ''
+    try {
+        const payload = {
+            name: form.value.name,
+            upper_level: form.value.upper_level || null,
+        }
+        if (editingId.value) {
+            await axios.put(`/api/designations/${editingId.value}`, payload)
+        } else {
+            await axios.post('/api/designations', payload)
+        }
+        isModalOpen.value = false
+        fetchDesignations(searchQuery.value)
+    } catch (error) {
+        const parsed = parseApiError(error, 'Unable to save designation.')
+        errors.value = parsed.errors
+        generalModalError.value = parsed.message
+    } finally {
+        isSaving.value = false
+    }
+}
+
+const deleteDesignation = async (id) => {
+    if (!confirm('Are you sure you want to delete this designation?')) return
+    try {
+        await axios.delete(`/api/designations/${id}`)
+        fetchDesignations(searchQuery.value)
+    } catch (error) {
+        console.error('Error deleting designation:', error)
+    }
+}
+
+let searchTimeout = null
+watch(searchQuery, (newValue) => {
+    clearTimeout(searchTimeout)
+    searchTimeout = setTimeout(() => {
+        fetchDesignations(newValue)
+    }, 400)
+})
+
+onMounted(() => fetchDesignations())
+onUnmounted(() => clearTimeout(searchTimeout))
 </script>
 
 <template>
     <PageContainer
         title="Designations"
-        subtitle="Manage designations here."
+        subtitle="Manage your organization's designations & job levels."
     >
         <template #actions>
-            <button class="inline-flex items-center gap-2 bg-primary text-white px-4 py-2 rounded-lg text-sm font-medium cursor-pointer hover:opacity-90 transition-opacity">
-                <Plus class="w-4 h-4"></Plus>
+            <button
+                @click="openAddModal"
+                class="inline-flex items-center gap-2 bg-primary text-white px-4 py-2 rounded-lg text-sm font-medium cursor-pointer hover:opacity-90 transition-opacity"
+            >
+                <Plus class="w-4 h-4" />
                 <span>Add Designation</span>
             </button>
         </template>
 
-        <div class="text-sm text-gray-600">
-            Designation list table will go here...
-        </div>
+        <BaseTable
+            v-model:search="searchQuery"
+            search-placeholder="Search designations..."
+            :columns="columns"
+            :items="designations"
+            :loading="isLoading"
+            empty-message="No designations yet. Click 'Add Designation' to create your first one."
+        >
+            <template #cell(name)="{ item }">
+                <div class="flex items-center gap-2.5">
+                    <div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-indigo-50 border border-indigo-100 text-[11px] font-bold text-indigo-700">
+                        {{ (item.name || '').slice(0, 2).toUpperCase() }}
+                    </div>
+                    <span class="font-semibold text-gray-900">{{ item.name }}</span>
+                </div>
+            </template>
+
+            <template #cell(upper_level)="{ item }">
+                <span class="inline-flex items-center rounded-full bg-gray-100 border border-gray-200/60 px-2.5 py-0.5 text-xs font-medium text-gray-700">
+                    {{ resolveUpperLevelName(item) }}
+                </span>
+            </template>
+
+            <template #cell(level)="{ value }">
+                <span class="inline-flex items-center rounded-full bg-indigo-50 border border-indigo-100 px-2.5 py-0.5 text-xs font-bold text-indigo-700">
+                    L{{ value }}
+                </span>
+            </template>
+
+            <template #actions="{ item }">
+                <div class="inline-flex items-center gap-2">
+                    <button
+                        @click="openEditModal(item)"
+                        class="p-1.5 text-secondary hover:text-primary cursor-pointer"
+                        title="Edit"
+                    >
+                        <Pencil class="w-4 h-4" />
+                    </button>
+                    <button
+                        @click="deleteDesignation(item.id)"
+                        class="p-1.5 text-secondary hover:text-red-600 cursor-pointer"
+                        title="Delete"
+                    >
+                        <Trash2 class="w-4 h-4" />
+                    </button>
+                </div>
+            </template>
+        </BaseTable>
+
+        <BaseModal
+            :show="isModalOpen"
+            :title="editingId ? 'Edit Designation' : 'Add New Designation'"
+            :subtitle="editingId ? 'Update designation hierarchy below. Levels recalculate automatically.' : 'Create a designation and optionally link its upper level.'"
+            :submit-text="editingId ? 'Update Designation' : 'Add Designation'"
+            :loading="isSaving"
+            max-width="max-w-md"
+            @close="isModalOpen = false"
+            @submit="saveDesignation"
+        >
+            <ModalErrorSummary :errors="errors" :message="generalModalError" />
+
+            <div>
+                <label class="block text-xs font-medium text-gray-700 mb-1">
+                    Designation Name <span class="text-red-500">*</span>
+                </label>
+                <input
+                    v-model="form.name"
+                    type="text"
+                    required
+                    placeholder="e.g. Software Engineer"
+                    :class="errors.name ? 'border-red-400 bg-red-50/30' : 'border-gray-200'"
+                    class="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary"
+                />
+                <p v-if="errors.name" class="mt-1 text-xs text-red-600">{{ errors.name[0] }}</p>
+            </div>
+
+            <div>
+                <label class="block text-xs font-medium text-gray-700 mb-1">
+                    Upper Level
+                </label>
+                <select
+                    v-model="form.upper_level"
+                    :class="errors.upper_level ? 'border-red-400 bg-red-50/30' : 'border-gray-200'"
+                    class="w-full border rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-primary"
+                >
+                    <option value="">— None (Top Level) —</option>
+                    <option
+                        v-for="d in parentOptions"
+                        :key="d.id"
+                        :value="d.id"
+                    >
+                        {{ d.name }} (L{{ d.level }})
+                    </option>
+                </select>
+                <p v-if="errors.upper_level" class="mt-1 text-xs text-red-600">{{ errors.upper_level[0] }}</p>
+            </div>
+        </BaseModal>
     </PageContainer>
 </template>

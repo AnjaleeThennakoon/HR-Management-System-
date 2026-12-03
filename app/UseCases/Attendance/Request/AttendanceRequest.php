@@ -23,7 +23,7 @@ class AttendanceRequest extends FormRequest
                 'exists:employees,id',
                 Rule::unique('attendances', 'employee_id')
                     ->where('date', $this->input('date'))
-                    ->ignore($this->route('id')),
+                    ->ignore($this->route('attendance') ?? $this->route('id')),
             ],
             'date' => ['required', 'date_format:Y-m-d', 'before_or_equal:today'],
             'in_time' => [

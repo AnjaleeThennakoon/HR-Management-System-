@@ -1,7 +1,5 @@
 <?php
 
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\DashboardController;
@@ -14,13 +12,12 @@ use App\Http\Controllers\PayrollController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\UserController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
 Route::post('/login', [AuthController::class, 'login']);
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
-Route::get('/user', fn(Request $request) => $request->user())->middleware('auth:sanctum');
+Route::get('/user', fn (Request $request) => $request->user())->middleware('auth:sanctum');
 
 Route::get('/dashboard', DashboardController::class);
 
@@ -40,7 +37,9 @@ Route::get('/attendance/imports/{id}/status', [AttendanceController::class, 'imp
 Route::get('/attendance/monthly-report', [AttendanceController::class, 'monthlyReport']);
 Route::post('/attendance/finalize-month', [AttendanceController::class, 'finalizedMonth']);
 
-Route::apiResource('leaves', LeaveController::class)->except(['show']);
+Route::apiResource('leaves', LeaveController::class)
+    ->except(['show'])
+    ->parameters(['leaves' => 'leave']);
 Route::get('/leaves/balance', [LeaveController::class, 'LeaveBalance']);
 Route::post('/leaves/approval', [LeaveController::class, 'LeaveAuthorizer']);
 

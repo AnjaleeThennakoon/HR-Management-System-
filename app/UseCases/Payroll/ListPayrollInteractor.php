@@ -10,21 +10,36 @@ class ListPayrollInteractor
     public function execute(
         ?string $search = null,
         ?int $perPage = 10,
-        ?int $userEmployeeId = null
+        ?int $userEmployeeId = null,
+        ?int $month = null,
+        ?int $year = null
     ): LengthAwarePaginator {
-        $query = Payroll::query();
+        $query = Payroll::with(['employee.department', 'employee.designation']);
 
         if ($userEmployeeId) {
             $query->where('employee_id', $userEmployeeId);
         }
 
+        if ($month) {
+            $query->where('month', $month);
+        }
+
+        if ($year) {
+            $query->where('year', $year);
+        }
+
         if ($search) {
-            $query->where(function ($query) use ($search) {
-                $query->where('employee_name', 'like', "%{$search}%")
-                    ->orWhere('month', 'like', "%{$search}%");
+            $query->where(function ($q) use ($search) {
+                $q->where('month', 'like', "%{$search}%")
+                    ->orWhere('year', 'like', "%{$search}%")
+                    ->orWhereHas('employee', function ($eq) use ($search) {
+                        $eq->where('first_name', 'like', "%{$search}%")
+                            ->orWhere('last_name', 'like', "%{$search}%")
+                            ->orWhere('employee_id', 'like', "%{$search}%");
+                    });
             });
         }
 
-        return $query->paginate($perPage);
+        return $query->latest('year')->latest('month')->latest('id')->paginate($perPage);
     }
 }

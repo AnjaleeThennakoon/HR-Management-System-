@@ -9,7 +9,7 @@ class UserRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        $id = $this->route('id');
+        $id = $this->route('user') ?? $this->route('id');
 
         return $id === null
             || ($this->user()?->hasRole('admin') || ($this->user() && method_exists($this->user(), 'hasApplicationRole') && $this->user()->hasApplicationRole('admin')))
@@ -18,16 +18,17 @@ class UserRequest extends FormRequest
 
     public function rules(): array
     {
+        $userId = $this->route('user') ?? $this->route('id');
         $isUpdate = $this->isMethod('put') || $this->isMethod('patch');
         $uniqueEmployeeId = Rule::unique('users', 'employee_id');
 
-        if ($this->route('id') !== null) {
-            $uniqueEmployeeId->ignore($this->route('id'));
+        if ($userId !== null) {
+            $uniqueEmployeeId->ignore($userId);
         }
 
         $rules = [
-            'email' => ['required', 'string', 'max:255', 'unique:users,email,'.$this->route('id')],
-            'password' => [$isUpdate ? 'nullable' : 'required', 'string', 'min:8'],
+            'email' => ['required', 'string', 'max:255', Rule::unique('users', 'email')->ignore($userId)],
+            'password' => [$isUpdate && ! $this->filled('current_password') ? 'nullable' : 'required', 'string', 'min:8'],
             'employee_id' => [
                 $isUpdate ? 'nullable' : 'required',
                 'string',
@@ -36,7 +37,7 @@ class UserRequest extends FormRequest
             ],
         ];
 
-        if ((string) $this->user()?->getAuthIdentifier() === (string) $this->route('id') && $this->filled('password')) {
+        if ((string) $this->user()?->getAuthIdentifier() === (string) $userId && $this->filled('password')) {
             $rules['current_password'] = ['required', 'string', 'current_password:web'];
         }
 

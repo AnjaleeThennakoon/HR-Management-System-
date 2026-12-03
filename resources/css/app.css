@@ -4,7 +4,12 @@
 @source '../../storage/framework/views/*.php';
 
 @theme {
-    --color-primary: #2563eb;
+    --color-primary: #10b981;
     --color-secondary: #64748b;
-    --color-accent: #10b981;
+    --color-accent: #2563eb;
+}
+@layer base {
+    html {
+        font-size: 13px;
+    }
 }

@@ -6,34 +6,48 @@ use App\Http\Controllers\Controller;
 use App\UseCases\Auth\LoginInteractor;
 use App\UseCases\Auth\LogoutInteractor;
 use App\UseCases\Auth\Requests\LoginRequest;
-use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Auth;
 
 class AuthController extends Controller
 {
-    public function showLoginForm()
-    {
-        return view('Auth.Login');
-    }
-
-    public function login(LoginRequest $loginRequest, LoginInteractor $loginInteractor): RedirectResponse
+    public function login(LoginRequest $loginRequest, LoginInteractor $loginInteractor): JsonResponse
     {
         $redirectUrl = $loginInteractor->execute($loginRequest->toArray());
 
         if ($redirectUrl) {
-            $loginRequest->session()->regenerate();
+            if ($loginRequest->hasSession()) {
+                $loginRequest->session()->regenerate();
+            }
+            $user = Auth::user();
 
-            return redirect($redirectUrl);
+            return response()->json([
+                'message' => 'Signed in successfully.',
+                'redirect' => $redirectUrl,
+                'user' => [
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'email' => $user->email,
+                    'role' => $user->role,
+                    'employee_id' => $user->employee_id,
+                ],
+            ]);
         }
 
-        return back()->withErrors([
-            'email' => 'Invalid username or password.',
-        ])->onlyInput('email');
+        return response()->json([
+            'message' => 'Invalid username or password.',
+            'errors' => [
+                'email' => ['Invalid username or password.'],
+            ],
+        ], 422);
     }
 
-    public function logout(LogoutInteractor $logoutInteractor): RedirectResponse
+    public function logout(LogoutInteractor $logoutInteractor): JsonResponse
     {
         $logoutInteractor->execute();
 
-        return redirect('/');
+        return response()->json([
+            'message' => 'Signed out successfully.',
+        ]);
     }
 }

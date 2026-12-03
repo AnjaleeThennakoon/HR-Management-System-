@@ -9,68 +9,51 @@ use App\UseCases\Report\Request\ReportRequest;
 use App\UseCases\Report\ShowDailyReportInteractor;
 use App\UseCases\Report\ShowLateHoursReportInteractor;
 use App\UseCases\Report\ShowMonthlyReportInteractor;
-use Illuminate\View\View;
+use Illuminate\Http\JsonResponse;
 
 class ReportController extends Controller
 {
-    public function index(): View
+    public function show(ReportRequest $reportRequest, ShowDailyReportInteractor $showDailyReportInteractor): JsonResponse
     {
-        return view('Report.ReportDashBord');
-    }
-
-    /**
-     * Daily report
-     * Route: dailyReport/{date?}
-     */
-    public function show(ReportRequest $ReportRequest, ShowDailyReportInteractor $showDailyReportInteractor): View
-    {
-        $date = $ReportRequest->query('date') ?: $ReportRequest->route('date');
+        $date = $reportRequest->query('date') ?: $reportRequest->route('date');
         $reportDate = $date ?: now()->toDateString();
 
         $attendances = $showDailyReportInteractor->execute($reportDate);
 
-        return view('Report.Components.DailyReport', [
+        return response()->json([
             'reportDate' => $reportDate,
             'attendances' => $attendances,
         ]);
     }
 
-    /**
-     * Monthly attendance report
-     * Route: monthlyReport/{month?}
-     */
-    public function monthlyReport(DateReportRequest $dateReportRequest, ShowMonthlyReportInteractor $showMonthlyReportInteractor): View
+    public function monthlyReport(DateReportRequest $dateReportRequest, ShowMonthlyReportInteractor $showMonthlyReportInteractor): JsonResponse
     {
         $selectedMonth = $dateReportRequest->query('month') ?: $dateReportRequest->route('month');
         $selectedMonth = $selectedMonth ?: now()->format('Y-m');
 
         $monthlyReport = $showMonthlyReportInteractor->execute($selectedMonth);
 
-        return view('Report.Components.monthlyReport', [
+        return response()->json([
             'report' => $monthlyReport['employees'],
             'totals' => $monthlyReport['totals'],
             'month' => $selectedMonth,
         ]);
     }
 
-    /**
-     * Monthly LEAVE report
-     * Route: leaveReport/{month?}
-     */
-    public function leaveMonthlyReport(DateReportRequest $dateReportRequest, LeveMonthlyReportInteractor $LeveMonthlyReportInteractor): View
+    public function leaveMonthlyReport(DateReportRequest $dateReportRequest, LeveMonthlyReportInteractor $leaveMonthlyReportInteractor): JsonResponse
     {
         $selectedMonth = $dateReportRequest->query('month') ?: $dateReportRequest->route('month');
         $selectedMonth = $selectedMonth ?: now()->format('Y-m');
 
-        $leaveReport = $LeveMonthlyReportInteractor->execute($selectedMonth);
+        $leaveReport = $leaveMonthlyReportInteractor->execute($selectedMonth);
 
-        return view('Report.Components.monthlyLeaveReport', [
+        return response()->json([
             'report' => $leaveReport,
             'month' => $selectedMonth,
         ]);
     }
 
-    public function lateHoursReport(LateHoursReportRequest $request, ShowLateHoursReportInteractor $interactor): View
+    public function lateHoursReport(LateHoursReportRequest $request, ShowLateHoursReportInteractor $interactor): JsonResponse
     {
         $data = $request->validated();
 
@@ -79,7 +62,7 @@ class ReportController extends Controller
 
         $result = $interactor->execute(['start' => $start, 'end' => $end]);
 
-        return view('Report.Components.lateHoursReport', [
+        return response()->json([
             'report' => $result['lateHours'],
             'dateRange' => $result['dateRange'],
         ]);

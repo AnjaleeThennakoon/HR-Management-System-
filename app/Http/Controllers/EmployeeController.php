@@ -10,47 +10,52 @@ use App\UseCases\Employee\ListEmployeeInteractor;
 use App\UseCases\Employee\Request\EmployeeRequest;
 use App\UseCases\Employee\StoreEmployeeInteractor;
 use App\UseCases\Employee\UpdateEmployeeInteractor;
-use Illuminate\Contracts\View\View;
-use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\JsonResponse;
 
 class EmployeeController extends Controller
 {
-    public function index(ListEmployeeInteractor $listEmployeeInteractions): View
+    public function index(ListEmployeeInteractor $listEmployeeInteractions): JsonResponse
     {
         $employees = $listEmployeeInteractions->execute(
             request('search'),
-            request('per_page'));
+            request('per_page')
+        );
 
-        return view('Employee.EmployeeDashbord', [
+        return response()->json([
             'employees' => $employees,
-            'departments' => Department::all(),
-            'designations' => Designation::all(),
+            'departments' => Department::select('id', 'name')->get(),
+            'designations' => Designation::select('id', 'name')->get(),
         ]);
     }
 
-    public function store(EmployeeRequest $employeeRequest, StoreEmployeeInteractor $storeEmployeeInteractor): RedirectResponse
+    public function store(EmployeeRequest $employeeRequest, StoreEmployeeInteractor $storeEmployeeInteractor): JsonResponse
     {
-        $storeEmployeeInteractor->execute($employeeRequest->validated());
+        $employee = $storeEmployeeInteractor->execute($employeeRequest->validated());
 
-        return redirect()->route('employees.index')
-            ->with('success', 'Employee has been successfully created.');
+        return response()->json([
+            'message' => 'Employee has been successfully created.',
+            'data' => $employee,
+        ], 201);
     }
 
-    public function update(string $id, EmployeeRequest $employeeRequest, UpdateEmployeeInteractor $updateEmployeeInteractor): RedirectResponse
+    public function update(string $id, EmployeeRequest $employeeRequest, UpdateEmployeeInteractor $updateEmployeeInteractor): JsonResponse
     {
         $employee = Employee::findOrFail($id);
 
-        $updateEmployeeInteractor->execute($employeeRequest, $employee);
+        $updatedEmployee = $updateEmployeeInteractor->execute($employeeRequest, $employee);
 
-        return redirect()->route('employees.index')
-            ->with('success', 'Employee has been successfully updated.');
+        return response()->json([
+            'message' => 'Employee has been successfully updated.',
+            'data' => $updatedEmployee,
+        ]);
     }
 
-    public function destroy(string $id, DeleteEmployeeInteractor $deleteEmployeeInteractor): RedirectResponse
+    public function destroy(string $id, DeleteEmployeeInteractor $deleteEmployeeInteractor): JsonResponse
     {
         $deleteEmployeeInteractor->execute($id);
 
-        return redirect()->route('employees.index')
-            ->with('success', 'Employee has been successfully deleted.');
+        return response()->json([
+            'message' => 'Employee has been successfully deleted.',
+        ]);
     }
 }

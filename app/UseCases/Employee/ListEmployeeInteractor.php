@@ -8,13 +8,10 @@ use Illuminate\Support\Collection;
 
 class ListEmployeeInteractor
 {
-    public function execute(
-        ?string $search = null,
-        ?int $perPage = null
-    ): LengthAwarePaginator|Collection {
+    public function execute(?string $search = null, ?int $perPage = null): LengthAwarePaginator|Collection
+    {
 
-        $query = Employee::query();
-
+        $query = Employee::with(['department', 'designation']);
         if ($search) {
             $query->where(function ($query) use ($search) {
                 $query->where('first_name', 'like', "%{$search}%")
