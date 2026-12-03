@@ -4,9 +4,9 @@
 @source '../../storage/framework/views/*.php';
 
 @theme {
-    --color-primary: #10b981;
-    --color-secondary: #64748b;
-    --color-accent: #2563eb;
+    --color-primary: #1e293b;
+    --color-secondary: #0d68e5;
+    --color-accent: #1e293b;
 }
 @layer base {
     html {

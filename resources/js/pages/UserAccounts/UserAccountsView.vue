@@ -109,9 +109,7 @@ onUnmounted(() => clearTimeout(searchTimeout))
         >
             <template #cell(employee_name)="{ item }">
                 <div class="flex items-center gap-2.5">
-                    <div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-indigo-50 border border-indigo-100 text-[11px] font-bold text-indigo-700">
-                        {{ resolveEmployeeName(item).slice(0, 2).toUpperCase() }}
-                    </div>
+
                     <span class="font-semibold text-gray-900">{{ resolveEmployeeName(item) }}</span>
                 </div>
             </template>

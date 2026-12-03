@@ -29,6 +29,26 @@ const currentMonth = new Date().getMonth() + 1
 const yearOptions = Array.from({ length: 5 }, (_, idx) => currentYear - 3 + idx)
 const modalYearOptions = Array.from({ length: 4 }, (_, idx) => currentYear - 2 + idx)
 
+const getStoredUser = () => {
+    try {
+        const raw = localStorage.getItem('user')
+        return raw ? JSON.parse(raw) : null
+    } catch {
+        return null
+    }
+}
+
+const currentUser = ref(getStoredUser())
+
+const isAdmin = computed(() => {
+    const u = currentUser.value
+    if (!u) return false
+    if (Array.isArray(u.roles)) {
+        return u.roles.some((r) => (r.name || r) === 'admin')
+    }
+    return u.role === 'admin'
+})
+
 const payrolls = ref([])
 const totalRecords = ref(0)
 const employees = ref([])
@@ -67,12 +87,6 @@ const formatPeriod = (item) => {
     return `${String(item.month).padStart(2, '0')}/${item.year}`
 }
 
-const getInitials = (item) => {
-    const first = item.employee?.first_name || item.employee_name || 'E'
-    const last = item.employee?.last_name || ''
-    return `${first.slice(0, 1)}${last.slice(0, 1)}`.toUpperCase() || 'EM'
-}
-
 const payslipData = computed(() => {
     const p = selectedPayroll.value
     if (!p) return null
@@ -90,7 +104,6 @@ const payslipData = computed(() => {
     return {
         employeeName: `${firstName} ${lastName}`.trim(),
         employeeCode: emp?.employee_id || p.employee_id || '',
-        initials: `${firstName.slice(0, 1)}${lastName.slice(0, 1)}`.toUpperCase() || 'EM',
         department: emp?.department?.name || 'General',
         designation: emp?.designation?.name || 'Staff',
         period: `${monthLabel} ${p.year || ''}`.trim(),
@@ -103,6 +116,18 @@ const payslipData = computed(() => {
         net,
     }
 })
+
+const fetchCurrentUser = async () => {
+    try {
+        const res = await axios.get('/api/profile')
+        const userData = res.data?.user || res.data?.data || res.data
+        if (userData && typeof userData === 'object') {
+            currentUser.value = userData
+            localStorage.setItem('user', JSON.stringify(userData))
+        }
+    } catch {
+    }
+}
 
 const fetchPayrolls = async () => {
     isLoading.value = true
@@ -128,7 +153,7 @@ const fetchPayrolls = async () => {
 }
 
 const fetchEmployeesDropdown = async () => {
-    if (employees.value.length > 0) return
+    if (!isAdmin.value || employees.value.length > 0) return
     try {
         const response = await axios.get('/api/employees')
         employees.value = response.data.employees?.data || response.data.employees || []
@@ -138,6 +163,7 @@ const fetchEmployeesDropdown = async () => {
 }
 
 const openGenerateModal = async () => {
+    if (!isAdmin.value) return
     errors.value = {}
     generalModalError.value = ''
     form.value = defaultForm()
@@ -146,6 +172,7 @@ const openGenerateModal = async () => {
 }
 
 const generatePayroll = async () => {
+    if (!isAdmin.value) return
     isGenerating.value = true
     errors.value = {}
     generalModalError.value = ''
@@ -179,7 +206,10 @@ watch([searchQuery, filterMonth, filterYear], () => {
     }, 300)
 })
 
-onMounted(fetchPayrolls)
+onMounted(async () => {
+    await fetchCurrentUser()
+    await fetchPayrolls()
+})
 onUnmounted(() => clearTimeout(searchTimeout))
 </script>
 
@@ -190,14 +220,18 @@ onUnmounted(() => clearTimeout(searchTimeout))
     >
         <template #actions>
             <div class="flex items-center gap-3">
-                <div class="rounded-xl bg-gray-100 border border-gray-200/60 px-3.5 py-1.5 text-right">
+                <div
+                    v-if="isAdmin"
+                    class="rounded-xl bg-gray-100 border border-gray-200/60 px-3.5 py-1.5 text-right"
+                >
                     <p class="text-[10px] font-bold uppercase tracking-wider text-gray-500">Payroll records</p>
                     <p class="text-base font-bold text-gray-900 leading-tight">{{ totalRecords }}</p>
                 </div>
 
                 <button
+                    v-if="isAdmin"
                     @click="openGenerateModal"
-                    class="inline-flex items-center gap-1.5 bg-gray-900 text-white px-4 py-2.5 rounded-lg text-sm font-semibold shadow-sm hover:bg-gray-800 active:scale-[0.98] transition-all whitespace-nowrap cursor-pointer"
+                    class="inline-flex items-center gap-1.5 bg-primary text-white px-4 py-2.5 rounded-lg text-sm font-semibold shadow-sm hover:bg-gray-800 active:scale-[0.98] transition-all whitespace-nowrap cursor-pointer"
                 >
                     <Plus class="w-4 h-4" />
                     <span>Process Payment</span>
@@ -236,18 +270,13 @@ onUnmounted(() => clearTimeout(searchTimeout))
             </template>
 
             <template #cell(employee)="{ item }">
-                <div class="flex items-center gap-3">
-                    <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 font-semibold text-xs shrink-0">
-                        {{ getInitials(item) }}
-                    </div>
-                    <div>
-                        <span class="font-medium text-gray-800 whitespace-nowrap">
-                            {{ item.employee ? `${item.employee.first_name} ${item.employee.last_name}` : (item.employee_name || '-') }}
-                        </span>
-                        <p class="text-xs text-gray-400">
-                            ID: #{{ item.employee?.employee_id || item.employee_id || '-' }}
-                        </p>
-                    </div>
+                <div>
+                    <span class="font-medium text-gray-800 whitespace-nowrap">
+                        {{ item.employee ? `${item.employee.first_name} ${item.employee.last_name}` : (item.employee_name || '-') }}
+                    </span>
+                    <p class="text-xs text-gray-400">
+                        ID: #{{ item.employee?.employee_id || item.employee_id || '-' }}
+                    </p>
                 </div>
             </template>
 
@@ -290,6 +319,7 @@ onUnmounted(() => clearTimeout(searchTimeout))
         </BaseTable>
 
         <BaseModal
+            v-if="isAdmin"
             :show="isGenerateModalOpen"
             title="Process Monthly Payment"
             subtitle="Calculate and save salary payment from finalized attendance."
@@ -378,14 +408,9 @@ onUnmounted(() => clearTimeout(searchTimeout))
         >
             <div v-if="payslipData" id="printablePayslip" class="space-y-5 text-sm text-gray-800">
                 <div class="grid gap-4 rounded-xl border border-gray-200 bg-gray-50 p-4 sm:grid-cols-2">
-                    <div class="flex items-center gap-3">
-                        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 border border-indigo-100 text-xs font-bold">
-                            {{ payslipData.initials }}
-                        </div>
-                        <div>
-                            <h4 class="font-bold text-gray-900">{{ payslipData.employeeName }}</h4>
-                            <p class="text-xs text-gray-500">Employee ID #{{ payslipData.employeeCode }}</p>
-                        </div>
+                    <div>
+                        <h4 class="font-bold text-gray-900">{{ payslipData.employeeName }}</h4>
+                        <p class="text-xs text-gray-500">Employee ID #{{ payslipData.employeeCode }}</p>
                     </div>
                     <div class="grid grid-cols-2 gap-3 text-xs sm:border-l sm:border-gray-200 sm:pl-4">
                         <div>
@@ -441,7 +466,7 @@ onUnmounted(() => clearTimeout(searchTimeout))
                             <td class="px-4 py-2.5 font-medium">EPF Contribution (Employee 8%)</td>
                             <td class="px-4 py-2.5 text-right font-semibold text-red-600">{{ formatCurrency(payslipData.epf) }}</td>
                         </tr>
-                        <tr class="bg-gray-50 font-bold text-gray-900">
+                        <tr class="bg-gray-50 font-bold text-primary">
                             <td class="px-4 py-2.5">Total Deductions</td>
                             <td class="px-4 py-2.5 text-right text-red-600">{{ formatCurrency(payslipData.deductions) }}</td>
                         </tr>

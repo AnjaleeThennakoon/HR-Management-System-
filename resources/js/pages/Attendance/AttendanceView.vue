@@ -7,7 +7,10 @@ import BaseModal from '@/Layouts/FormModalLayout.vue'
 import ModalErrorSummary from '@/components/ModalErrorSummary.vue'
 import CsvImportReport from './CsvImportReport.vue'
 import { parseApiError } from '@/utils/apiErrors'
+import { useAuth } from '@/composables/useAuth'
 import { Plus, Upload, Pencil, Trash2, FileSpreadsheet, X } from 'lucide-vue-next'
+
+const { user, isAdmin } = useAuth()
 
 const columns = [
     { key: 'emp_id', label: 'Emp ID' },
@@ -47,6 +50,24 @@ const activeImportReport = ref(null)
 const importUploadErrors = ref([])
 let pollTimeout = null
 
+const visibleAttendances = computed(() => {
+    if (isAdmin.value) return attendances.value
+
+    const currentEmpId = user.value?.employee_id || user.value?.employee?.id
+    const currentEmpCode = user.value?.employee?.employee_id
+
+    if (!currentEmpId && !currentEmpCode) return []
+
+    return attendances.value.filter((att) => {
+        const attEmpId = att.employee_id || att.employee?.id
+        const attEmpCode = att.employee?.employee_id || att.emp_id
+        return (
+            (currentEmpId && attEmpId && Number(attEmpId) === Number(currentEmpId)) ||
+            (currentEmpCode && attEmpCode && String(attEmpCode) === String(currentEmpCode))
+        )
+    })
+})
+
 const fetchAttendance = async (search = '') => {
     isLoading.value = true
     try {
@@ -75,6 +96,7 @@ const fetchEmployeesDropdown = async () => {
 }
 
 const openAddModal = async () => {
+    if (!isAdmin.value) return
     editingId.value = null
     errors.value = {}
     generalModalError.value = ''
@@ -84,6 +106,7 @@ const openAddModal = async () => {
 }
 
 const openEditModal = async (item) => {
+    if (!isAdmin.value) return
     editingId.value = item.id
     errors.value = {}
     generalModalError.value = ''
@@ -100,6 +123,7 @@ const openEditModal = async (item) => {
 }
 
 const saveAttendance = async () => {
+    if (!isAdmin.value) return
     isSaving.value = true
     errors.value = {}
     generalModalError.value = ''
@@ -127,6 +151,7 @@ const saveAttendance = async () => {
 }
 
 const deleteAttendance = async (id) => {
+    if (!isAdmin.value) return
     if (!confirm('Are you sure you want to delete this attendance record?')) return
     try {
         await axios.delete(`/api/attendance/${id}`)
@@ -137,6 +162,7 @@ const deleteAttendance = async (id) => {
 }
 
 const openCsvModal = () => {
+    if (!isAdmin.value) return
     csvFile.value = null
     csvFieldErrors.value = {}
     csvGeneralError.value = ''
@@ -201,6 +227,7 @@ const normalizeImportPayload = (data) => {
 }
 
 const uploadCsv = async () => {
+    if (!isAdmin.value) return
     if (!csvFile.value) {
         csvFieldErrors.value = { csv_file: ['The csv file field is required.'] }
         csvGeneralError.value = ''
@@ -292,9 +319,12 @@ onUnmounted(() => {
 </script>
 
 <template>
-    <PageContainer title="Attendance" subtitle="Track daily employee check-ins, check-outs, and bulk logs.">
+    <PageContainer
+        :title="isAdmin ? 'Attendance' : 'My Attendance'"
+        :subtitle="isAdmin ? 'Track daily employee check-ins, check-outs, and bulk logs.' : 'View your daily check-in and check-out records.'"
+    >
         <template #actions>
-            <div class="inline-flex items-center gap-2.5">
+            <div v-if="isAdmin" class="inline-flex items-center gap-2.5">
                 <button
                     @click="openCsvModal"
                     class="inline-flex items-center gap-2 bg-white text-gray-700 border border-gray-200 px-3.5 py-2 rounded-lg text-sm font-medium cursor-pointer hover:bg-gray-50 transition-colors"
@@ -314,6 +344,7 @@ onUnmounted(() => {
         </template>
 
         <CsvImportReport
+            v-if="isAdmin"
             :import-data="activeImportReport"
             :upload-errors="importUploadErrors"
             @dismiss="dismissReport"
@@ -323,8 +354,9 @@ onUnmounted(() => {
             v-model:search="searchQuery"
             search-placeholder="Search by employee name or ID..."
             :columns="columns"
-            :items="attendances"
+            :items="visibleAttendances"
             :loading="isLoading"
+            :show-actions="isAdmin"
             empty-message="No attendance records found."
         >
             <template #cell(emp_id)="{ item }">
@@ -364,7 +396,7 @@ onUnmounted(() => {
                 </span>
             </template>
 
-            <template #actions="{ item }">
+            <template v-if="isAdmin" #actions="{ item }">
                 <div class="inline-flex items-center gap-2">
                     <button
                         @click="openEditModal(item)"
@@ -385,6 +417,7 @@ onUnmounted(() => {
         </BaseTable>
 
         <BaseModal
+            v-if="isAdmin"
             :show="isModalOpen"
             :title="editingId ? 'Edit Attendance' : 'Add Attendance'"
             :subtitle="editingId ? 'Update employee attendance record.' : 'Record daily attendance for an employee.'"
@@ -451,6 +484,7 @@ onUnmounted(() => {
         </BaseModal>
 
         <BaseModal
+            v-if="isAdmin"
             :show="isCsvModalOpen"
             title="Import Attendance CSV"
             subtitle="Format: employee_id,date,in_time,out_time"

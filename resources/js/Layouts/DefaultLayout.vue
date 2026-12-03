@@ -2,6 +2,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { RouterLink, RouterView, useRouter } from 'vue-router'
 import axios from 'axios'
+import ChangePasswordModal from './ChangePasswordModal.vue'
 import {
     LayoutDashboard,
     Users, KeyRound, Building2, BadgeCheck,
@@ -26,6 +27,7 @@ const getStoredUser = () => {
 }
 
 const currentUser = ref(getStoredUser())
+const isPasswordModalOpen = ref(false)
 
 const isAdmin = computed(() => {
     const u = currentUser.value
@@ -158,24 +160,26 @@ onMounted(fetchCurrentUser)
             <span>{{ appName }}</span>
         </header>
 
-        <aside class="md:col-span-3 bg-secondary text-white px-2.5 flex items-center justify-between gap-2 text-xs font-medium rounded">
-            <div
-                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white text-gray-900 min-w-0 font-semibold shadow-xs shrink"
-                title="Logged in user"
+        <aside class="md:col-span-3 bg-primary  px-2.5 flex items-center justify-between gap-2 text-xs font-medium rounded">
+            <button
+                type="button"
+                @click="isPasswordModalOpen = true"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-white bg-primary   hover:bg-secondary transition-colors min-w-0 font-semibold cursor-pointer shrink"
+                title="Click to change password"
             >
                 <UserCircle2 class="w-4 h-4 shrink-0 text-gray-900" :stroke-width="2" />
                 <span class="truncate">
                     {{ currentUserName }}
                 </span>
-            </div>
+            </button>
 
             <button
                 type="button"
                 @click="signOut"
-                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-gray-950 text-white border border-white/20 hover:bg-white hover:text-gray-950 transition-colors cursor-pointer whitespace-nowrap shrink-0 font-semibold"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-white bg-primary   hover:bg-secondary transition-colors min-w-0 font-semibold cursor-pointer shrink"
                 title="Log out"
             >
-                <Power class="w-3.5 h-3.5 shrink-0" :stroke-width="2.2" />
+                <Power class="w-3.5 h-3.5 shrink-0 text-gray-900" :stroke-width="2.2" />
                 <span>Logout</span>
             </button>
         </aside>
@@ -234,8 +238,14 @@ onMounted(fetchCurrentUser)
             <RouterView />
         </main>
 
-        <footer class="md:col-span-9 bg-secondary text-white px-4 flex items-center justify-center text-xs rounded">
+        <footer class="md:col-span-9 bg-accent text-white px-4 flex items-center justify-center text-xs rounded">
             © {{ new Date().getFullYear() }} {{ appName }}
         </footer>
+
+        <ChangePasswordModal
+            :show="isPasswordModalOpen"
+            :user="currentUser"
+            @close="isPasswordModalOpen = false"
+        />
     </div>
 </template>

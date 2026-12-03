@@ -5,6 +5,7 @@ import PageContainer from '@/Layouts/PageContainerLayout.vue'
 import BaseTable from '@/Layouts/TableLayout.vue'
 import BaseModal from '@/Layouts/FormModalLayout.vue'
 import ModalErrorSummary from '@/components/ModalErrorSummary.vue'
+import { useAuth } from '@/composables/useAuth'
 import { parseApiError } from '@/utils/apiErrors'
 import { Plus, Pencil, Trash2 } from 'lucide-vue-next'
 
@@ -13,6 +14,8 @@ const columns = [
     { key: 'date', label: 'Date' },
     { key: 'type', label: 'Type' },
 ]
+
+const { isAdmin } = useAuth()
 
 const holidays = ref([])
 const searchQuery = ref('')
@@ -47,6 +50,7 @@ const fetchHolidays = async (search = '') => {
 }
 
 const openAddModal = () => {
+    if (!isAdmin.value) return
     editingId.value = null
     errors.value = {}
     generalModalError.value = ''
@@ -55,6 +59,7 @@ const openAddModal = () => {
 }
 
 const openEditModal = (item) => {
+    if (!isAdmin.value) return
     editingId.value = item.id
     errors.value = {}
     generalModalError.value = ''
@@ -67,6 +72,7 @@ const openEditModal = (item) => {
 }
 
 const saveHoliday = async () => {
+    if (!isAdmin.value) return
     isSaving.value = true
     errors.value = {}
     generalModalError.value = ''
@@ -88,6 +94,7 @@ const saveHoliday = async () => {
 }
 
 const deleteHoliday = async (id) => {
+    if (!isAdmin.value) return
     if (!confirm('Are you sure you want to delete this holiday?')) return
     try {
         await axios.delete(`/api/holidays/${id}`)
@@ -105,7 +112,7 @@ watch(searchQuery, (newValue) => {
     }, 400)
 })
 
-onMounted(() => fetchHolidays())
+onMounted(fetchHolidays)
 onUnmounted(() => clearTimeout(searchTimeout))
 </script>
 
@@ -116,6 +123,7 @@ onUnmounted(() => clearTimeout(searchTimeout))
     >
         <template #actions>
             <button
+                v-if="isAdmin"
                 @click="openAddModal"
                 class="inline-flex items-center gap-2 bg-primary text-white px-4 py-2 rounded-lg text-sm font-medium cursor-pointer hover:opacity-90 transition-opacity"
             >
@@ -132,13 +140,8 @@ onUnmounted(() => clearTimeout(searchTimeout))
             :loading="isLoading"
             empty-message="No holidays scheduled yet."
         >
-            <template #cell(name)="{ item }">
-                <div class="flex items-center gap-2.5">
-                    <div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-rose-50 border border-rose-100 text-[11px] font-bold text-rose-700">
-                        {{ (item.name || '').slice(0, 2).toUpperCase() }}
-                    </div>
-                    <span class="font-semibold text-gray-900">{{ item.name }}</span>
-                </div>
+            <template #cell(name)="{ value }">
+                <span class="font-medium text-gray-900">{{ value }}</span>
             </template>
 
             <template #cell(date)="{ value }">
@@ -146,16 +149,11 @@ onUnmounted(() => clearTimeout(searchTimeout))
             </template>
 
             <template #cell(type)="{ value }">
-                <span
-                    :class="value === 'special' ? 'bg-amber-100 text-amber-800' : 'bg-indigo-50 text-indigo-700'"
-                    class="px-2.5 py-0.5 rounded-full text-xs font-medium capitalize whitespace-nowrap"
-                >
-                    {{ value || 'public' }}
-                </span>
+                <span class="capitalize">{{ value || 'public' }}</span>
             </template>
 
             <template #actions="{ item }">
-                <div class="inline-flex items-center gap-2">
+                <div v-if="isAdmin" class="inline-flex items-center gap-2">
                     <button
                         @click="openEditModal(item)"
                         class="p-1.5 text-secondary hover:text-primary cursor-pointer"
@@ -171,10 +169,12 @@ onUnmounted(() => clearTimeout(searchTimeout))
                         <Trash2 class="w-4 h-4" />
                     </button>
                 </div>
+                <span v-else class="text-xs text-gray-300">-</span>
             </template>
         </BaseTable>
 
         <BaseModal
+            v-if="isAdmin"
             :show="isModalOpen"
             :title="editingId ? 'Edit Holiday' : 'Add New Holiday'"
             :subtitle="editingId ? 'Update holiday details below.' : 'Enter details for the new company holiday.'"
@@ -194,9 +194,8 @@ onUnmounted(() => clearTimeout(searchTimeout))
                     v-model="form.name"
                     type="text"
                     required
-                    placeholder="e.g. Independence Day"
-                    :class="errors.name ? 'border-red-400 bg-red-50/30' : 'border-gray-200'"
-                    class="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary"
+                    placeholder="e.g., Independence Day"
+                    class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary"
                 />
                 <p v-if="errors.name" class="mt-1 text-xs text-red-600">{{ errors.name[0] }}</p>
             </div>
@@ -209,8 +208,7 @@ onUnmounted(() => clearTimeout(searchTimeout))
                     v-model="form.date"
                     type="date"
                     required
-                    :class="errors.date ? 'border-red-400 bg-red-50/30' : 'border-gray-200'"
-                    class="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary"
+                    class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary"
                 />
                 <p v-if="errors.date" class="mt-1 text-xs text-red-600">{{ errors.date[0] }}</p>
             </div>
@@ -221,12 +219,11 @@ onUnmounted(() => clearTimeout(searchTimeout))
                 </label>
                 <select
                     v-model="form.type"
-                    required
-                    :class="errors.type ? 'border-red-400 bg-red-50/30' : 'border-gray-200'"
-                    class="w-full border rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-primary"
+                    class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-primary"
                 >
                     <option value="public">Public</option>
-                    <option value="special">Special</option>
+                    <option value="company">Company</option>
+                    <option value="optional">Optional</option>
                 </select>
                 <p v-if="errors.type" class="mt-1 text-xs text-red-600">{{ errors.type[0] }}</p>
             </div>

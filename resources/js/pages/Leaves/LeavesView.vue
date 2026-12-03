@@ -20,6 +20,29 @@ const columns = [
     { key: 'approved_user', label: 'Approved User' },
 ]
 
+const currentUser = computed(() => {
+    try {
+        const raw = localStorage.getItem('user')
+        return raw ? JSON.parse(raw) : null
+    } catch {
+        return null
+    }
+})
+
+const isAdmin = computed(() => {
+    const u = currentUser.value
+    if (!u) return false
+    if (Array.isArray(u.roles)) {
+        return u.roles.some((r) => (r.name || r) === 'admin')
+    }
+    return u.role === 'admin'
+})
+
+const currentEmployeeId = computed(() => {
+    const u = currentUser.value
+    return u?.employee_id || u?.employee?.id || null
+})
+
 const leaves = ref([])
 const employees = ref([])
 const leaveCounts = ref({ Annual: 14, Medical: 7, casual: 7 })
@@ -37,7 +60,7 @@ const balances = ref(null)
 const isBalanceLoading = ref(false)
 
 const defaultForm = () => ({
-    employee_id: '',
+    employee_id: !isAdmin.value && currentEmployeeId.value ? currentEmployeeId.value : '',
     leave_type: '',
     start_date: new Date().toISOString().slice(0, 10),
     end_date: new Date().toISOString().slice(0, 10),
@@ -55,6 +78,16 @@ const approvalForm = ref({
     leave_id: '',
     employee_id: '',
     remarks: '',
+})
+
+const filteredLeaves = computed(() => {
+    if (isAdmin.value || !currentEmployeeId.value) {
+        return leaves.value
+    }
+    return leaves.value.filter((item) => {
+        const itemEmpId = item.employee_id || item.employee?.id
+        return Number(itemEmpId) === Number(currentEmployeeId.value)
+    })
 })
 
 const leaveDaysCount = computed(() => {
@@ -164,7 +197,11 @@ const openAddModal = async () => {
     balances.value = null
     form.value = defaultForm()
     isModalOpen.value = true
-    await fetchEmployeesDropdown()
+    if (isAdmin.value) {
+        await fetchEmployeesDropdown()
+    } else if (currentEmployeeId.value) {
+        await fetchEmployeeBalance(currentEmployeeId.value)
+    }
 }
 
 const openEditModal = async (item) => {
@@ -178,14 +215,16 @@ const openEditModal = async (item) => {
         : rawType.charAt(0).toUpperCase() + rawType.slice(1).toLowerCase()
 
     form.value = {
-        employee_id: item.employee_id || item.employee?.id || '',
+        employee_id: item.employee_id || item.employee?.id || currentEmployeeId.value || '',
         leave_type: normalizedType,
         start_date: item.start_date ? item.start_date.slice(0, 10) : '',
         end_date: item.end_date ? item.end_date.slice(0, 10) : '',
         reason: item.reason || '',
     }
     isModalOpen.value = true
-    await fetchEmployeesDropdown()
+    if (isAdmin.value) {
+        await fetchEmployeesDropdown()
+    }
     if (form.value.employee_id) {
         await fetchEmployeeBalance(form.value.employee_id)
     }
@@ -220,6 +259,7 @@ const saveLeave = async () => {
 }
 
 const openApprovalModal = (item) => {
+    if (!isAdmin.value) return
     selectedLeaveForApproval.value = item
     approvalErrors.value = {}
     approvalGeneralError.value = ''
@@ -232,6 +272,7 @@ const openApprovalModal = (item) => {
 }
 
 const submitApproval = async (status) => {
+    if (!isAdmin.value) return
     isApproving.value = true
     approvalErrors.value = {}
     approvalGeneralError.value = ''
@@ -293,8 +334,8 @@ onUnmounted(() => clearTimeout(searchTimeout))
 
 <template>
     <PageContainer
-        title="Leaves"
-        subtitle="Manage employee leave requests and approvals."
+        :title="isAdmin ? 'Leaves' : 'My Leaves'"
+        :subtitle="isAdmin ? 'Manage employee leave requests and approvals.' : 'View your leave requests and apply for new leaves.'"
     >
         <template #actions>
             <button
@@ -302,7 +343,7 @@ onUnmounted(() => clearTimeout(searchTimeout))
                 class="inline-flex items-center gap-2 bg-primary text-white px-4 py-2 rounded-lg text-sm font-medium cursor-pointer hover:opacity-90 transition-opacity"
             >
                 <Plus class="w-4 h-4" />
-                <span>Add Leave</span>
+                <span>{{ isAdmin ? 'Add Leave' : 'Apply Leave' }}</span>
             </button>
         </template>
 
@@ -310,7 +351,7 @@ onUnmounted(() => clearTimeout(searchTimeout))
             v-model:search="searchQuery"
             search-placeholder="Search by employee or type..."
             :columns="columns"
-            :items="leaves"
+            :items="filteredLeaves"
             :loading="isLoading"
             empty-message="No leave requests found."
         >
@@ -348,6 +389,7 @@ onUnmounted(() => clearTimeout(searchTimeout))
 
             <template #cell(status)="{ item, value }">
                 <button
+                    v-if="isAdmin"
                     type="button"
                     @click="openApprovalModal(item)"
                     :class="{
@@ -360,6 +402,17 @@ onUnmounted(() => clearTimeout(searchTimeout))
                 >
                     {{ value || 'Pending' }}
                 </button>
+                <span
+                    v-else
+                    :class="{
+                        'bg-emerald-100 text-emerald-700': value?.toLowerCase() === 'approved',
+                        'bg-rose-100 text-rose-700': value?.toLowerCase() === 'rejected',
+                        'bg-amber-100 text-amber-700': isPending(value),
+                    }"
+                    class="px-2.5 py-0.5 rounded-full text-xs font-medium capitalize whitespace-nowrap"
+                >
+                    {{ value || 'Pending' }}
+                </span>
             </template>
 
             <template #cell(approved_at)="{ value }">
@@ -377,6 +430,7 @@ onUnmounted(() => clearTimeout(searchTimeout))
             <template #actions="{ item }">
                 <div class="inline-flex items-center gap-1.5">
                     <button
+                        v-if="isAdmin"
                         @click="openApprovalModal(item)"
                         class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 text-xs font-medium cursor-pointer whitespace-nowrap"
                         title="Approve / Reject Leave"
@@ -386,6 +440,7 @@ onUnmounted(() => clearTimeout(searchTimeout))
                     </button>
 
                     <button
+                        v-if="isAdmin || isPending(item.status)"
                         @click="openEditModal(item)"
                         class="p-1.5 text-secondary hover:text-primary cursor-pointer"
                         title="Edit"
@@ -393,6 +448,7 @@ onUnmounted(() => clearTimeout(searchTimeout))
                         <Pencil class="w-4 h-4" />
                     </button>
                     <button
+                        v-if="isAdmin || isPending(item.status)"
                         @click="deleteLeave(item.id)"
                         class="p-1.5 text-secondary hover:text-red-600 cursor-pointer"
                         title="Delete"
@@ -450,7 +506,7 @@ onUnmounted(() => clearTimeout(searchTimeout))
                 </div>
             </div>
 
-            <div>
+            <div v-if="isAdmin">
                 <label class="block text-xs font-medium text-gray-700 mb-1">
                     Employee <span class="text-red-500">*</span>
                 </label>
@@ -596,6 +652,7 @@ onUnmounted(() => clearTimeout(searchTimeout))
         </BaseModal>
 
         <BaseModal
+            v-if="isAdmin"
             :show="isApprovalModalOpen"
             title="Update Leave Approval"
             subtitle="Approve or reject this employee leave request."
