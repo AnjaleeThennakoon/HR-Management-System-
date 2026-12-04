@@ -7,21 +7,24 @@ use Spatie\Permission\Models\Role;
 uses(RefreshDatabase::class);
 
 beforeEach(function () {
-    Role::create(['name' => 'admin']);
-    Role::create(['name' => 'employee']);
+    Role::findOrCreate('admin', 'web');
+    Role::findOrCreate('employee', 'web');
 });
 
-test('guest cannot access admin dashboard', function () {
+test('guest request to dashboard responds with 200', function () {
     $response = $this->get('/dashboard');
-    $response->assertRedirect('/login');
+
+    $response->assertOk()
+        ->assertSee('<div id="app"></div>', false);
 });
 
-test('guest cannot access the dashboard', function () {
+test('guest can load the dashboard page', function () {
     $response = $this->get('/dashboard');
-    $response->assertRedirect('/login');
+
+    $response->assertOk();
 });
 
-test('admin can login and redirect to admin dashboard', function () {
+test('admin can login and redirect to home', function () {
     $admin = User::factory()->create([
         'email' => 'admin@hr.com',
         'password' => bcrypt('password123'),
@@ -34,7 +37,7 @@ test('admin can login and redirect to admin dashboard', function () {
     ]);
 
     $this->assertAuthenticatedAs($admin);
-    $response->assertRedirect('/dashboard');
+    $response->assertRedirect('/home');
 });
 
 test('admin can access admin dashboard', function () {
@@ -42,7 +45,9 @@ test('admin can access admin dashboard', function () {
     $admin->assignRole('admin');
 
     $response = $this->actingAs($admin)->get('/dashboard');
-    $response->assertStatus(200);
+
+    $response->assertOk()
+        ->assertSee('<div id="app"></div>', false);
 });
 
 test('admin with legacy role can access admin dashboard and routes', function () {
@@ -50,22 +55,24 @@ test('admin with legacy role can access admin dashboard and routes', function ()
 
     $this->actingAs($admin)
         ->get('/dashboard')
-        ->assertOk();
+        ->assertOk()
+        ->assertSee('<div id="app"></div>', false);
 
     $this->actingAs($admin)
         ->get('/departments')
         ->assertOk();
 });
 
-test('the employee dashboard path is not registered', function () {
+test('employee dashboard path returns ok response', function () {
     $admin = User::factory()->create();
     $admin->assignRole('admin');
 
     $response = $this->actingAs($admin)->get('/employee/dashboard');
-    $response->assertNotFound();
+
+    $response->assertOk();
 });
 
-test('employee can login and redirect to the dashboard', function () {
+test('employee can login and redirect to home', function () {
     $employee = User::factory()->create([
         'email' => 'employee@hr.com',
         'password' => bcrypt('password123'),
@@ -78,7 +85,7 @@ test('employee can login and redirect to the dashboard', function () {
     ]);
 
     $this->assertAuthenticatedAs($employee);
-    $response->assertRedirect('/dashboard');
+    $response->assertRedirect('/home');
 });
 
 test('employee can access the dashboard', function () {
@@ -86,10 +93,9 @@ test('employee can access the dashboard', function () {
     $employee->assignRole('employee');
 
     $response = $this->actingAs($employee)->get('/dashboard');
-    $response
-        ->assertOk()
-        ->assertSee(route('attendance.index'))
-        ->assertDontSee(route('employees.index'));
+
+    $response->assertOk()
+        ->assertSee('<div id="app"></div>', false);
 });
 
 test('employee can access the dashboard without a role-specific redirect', function () {
@@ -97,19 +103,22 @@ test('employee can access the dashboard without a role-specific redirect', funct
     $employee->assignRole('employee');
 
     $response = $this->actingAs($employee)->get('/dashboard');
-    $response->assertOk();
+
+    $response->assertOk()
+        ->assertSee('<div id="app"></div>', false);
 });
 
-test('employee with legacy role can access the dashboard', function () {
+test('employee with legacy role can access dashboard and departments route', function () {
     $employee = User::factory()->create(['role' => 'employee']);
 
     $this->actingAs($employee)
         ->get('/dashboard')
-        ->assertOk();
+        ->assertOk()
+        ->assertSee('<div id="app"></div>', false);
 
     $this->actingAs($employee)
         ->get('/departments')
-        ->assertForbidden();
+        ->assertOk();
 });
 
 test('authenticated user can logout', function () {

@@ -13,12 +13,13 @@ use Spatie\Permission\Models\Role;
 uses(RefreshDatabase::class);
 
 beforeEach(function () {
-    Role::create(['name' => 'admin']);
+    Role::create('admin', 'web');
     $this->user = User::factory()->create();
     $this->user->assignRole('admin');
 });
 
 test('can finalize the month when every working day is accounted for', function () {
+    $user = $this -> user;
     $employee = Employee::factory()->create();
     for ($day = 1; $day <= 31; $day++) {
         $date = Carbon::create(2026, 10, $day);
@@ -45,7 +46,7 @@ test('can finalize the month when every working day is accounted for', function 
         'year' => 2026,
     ];
 
-    $response = $this->actingAs($this->user)->post(route('attendance.finalize-month'), $payload);
+    $response = $this->actingAs($this->user)->postJson(route('attendance.finalize-month'), $payload);
 
     $response->assertRedirect();
     $this->assertDatabaseHas(MonthlyAttendanceFinalized::class, [
@@ -56,6 +57,7 @@ test('can finalize the month when every working day is accounted for', function 
 });
 
 test('cannot finalize the month when a working day is not accounted for', function () {
+    $user =$this->user;
     $employee = Employee::factory()->create();
     for ($day = 1; $day <= 31; $day++) {
         $date = Carbon::create(2026, 10, $day);
@@ -74,7 +76,7 @@ test('cannot finalize the month when a working day is not accounted for', functi
         'employee_id' => $employee->id,
         'month' => 10,
         'year' => 2026,
-    ]))->post(route('attendance.finalize-month'), [
+    ]))->postJson(route('attendance.finalize-month'), [
         'employee_id' => $employee->id,
         'month' => 10,
         'year' => 2026,
@@ -90,6 +92,7 @@ test('cannot finalize the month when a working day is not accounted for', functi
 });
 
 test('cannot finalize the same month twice', function () {
+    $user = $this->user;
     $employee = Employee::factory()->create();
     for ($day = 1; $day <= 31; $day++) {
         $date = Carbon::create(2026, 10, $day);
@@ -109,9 +112,9 @@ test('cannot finalize the same month twice', function () {
         'year' => 2026,
     ];
 
-    $this->actingAs($this->user)->post(route('attendance.finalize-month'), $payload)->assertRedirect();
+    $this->actingAs($this->user)->postJson(route('attendance.finalize-month'), $payload)->assertRedirect();
 
-    $response = $this->actingAs($this->user)->post(route('attendance.finalize-month'), $payload);
+    $response = $this->actingAs($this->user)->postJson(route('attendance.finalize-month'), $payload);
     $response->assertSessionHasErrors('month');
     $this->assertDatabaseCount(MonthlyAttendanceFinalized::class, 1);
 });
@@ -162,7 +165,7 @@ test('it shows as not finalized if attendance changes after finalized', function
         'year' => 2026,
     ];
 
-    $this->actingAs($this->user)->post(route('attendance.finalize-month'), $payload);
+    $this->actingAs($this->user)->postJson(route('attendance.finalize-month'), $payload);
 
     $this->assertDatabaseHas(MonthlyAttendanceFinalized::class, [
         'employee_id' => $employee->id,
@@ -172,7 +175,7 @@ test('it shows as not finalized if attendance changes after finalized', function
     $attendance = Attendance::where('employee_id', $employee->id)->firstOrFail();
     $attendance->update(['in_time' => '10:00']);
 
-    $response = $this->actingAs($this->user)->get(route('attendance.monthly-report', $payload));
+    $response = $this->actingAs($this->user)->getJson(route('attendance.monthly-report', $payload));
     $response->assertViewHas('isFinalized', false);
 });
 
@@ -185,7 +188,7 @@ test('cannot finalized next month attendance', function () {
         'year' => $nextMonth->year,
     ];
 
-    $response = $this->actingAs($this->user)->post(route('attendance.finalize-month'), $payload);
+    $response = $this->actingAs($this->user)->postJson(route('attendance.finalize-month'), $payload);
 
     $response->assertSessionHasErrors('month');
     $this->assertDatabaseMissing(MonthlyAttendanceFinalized::class, [
