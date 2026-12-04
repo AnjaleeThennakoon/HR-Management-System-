@@ -20,6 +20,8 @@ class UserRequest extends FormRequest
     {
         $userId = $this->route('user') ?? $this->route('id');
         $isUpdate = $this->isMethod('put') || $this->isMethod('patch');
+        $isSelf = $userId !== null && (string) $this->user()?->getAuthIdentifier() === (string) $userId;
+
         $uniqueEmployeeId = Rule::unique('users', 'employee_id');
 
         if ($userId !== null) {
@@ -28,7 +30,7 @@ class UserRequest extends FormRequest
 
         $rules = [
             'email' => ['required', 'string', 'max:255', Rule::unique('users', 'email')->ignore($userId)],
-            'password' => [$isUpdate && ! $this->filled('current_password') ? 'nullable' : 'required', 'string', 'min:8'],
+            'password' => [$isUpdate ? 'nullable' : 'required', 'string', 'min:8'],
             'employee_id' => [
                 $isUpdate ? 'nullable' : 'required',
                 'string',
@@ -37,7 +39,7 @@ class UserRequest extends FormRequest
             ],
         ];
 
-        if ((string) $this->user()?->getAuthIdentifier() === (string) $userId && $this->filled('password')) {
+        if ($isSelf && $this->filled('password')) {
             $rules['current_password'] = ['required', 'string', 'current_password:web'];
         }
 

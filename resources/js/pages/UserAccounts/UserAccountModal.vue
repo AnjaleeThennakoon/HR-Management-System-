@@ -26,8 +26,6 @@ const props = defineProps({
 
 const emit = defineEmits(['close', 'saved'])
 
-const localEmployees = ref([])
-const localAssignedIds = ref([])
 const isSaving = ref(false)
 const errors = ref({})
 const generalModalError = ref('')
@@ -38,35 +36,11 @@ const form = ref({
     password: '',
 })
 
-const effectiveEmployees = computed(() => {
-    return props.employees.length > 0 ? props.employees : localEmployees.value
-})
-
-const effectiveAssignedIds = computed(() => {
-    return props.assignedEmployeeIds.length > 0 ? props.assignedEmployeeIds : localAssignedIds.value
-})
-
 const isEditMode = computed(() => Boolean(props.editingUser?.id))
-
-const loadEmployeeOptions = async () => {
-    if (props.employees.length > 0 || isEditMode.value) return
-    try {
-        const response = await axios.get('/api/users')
-        localEmployees.value = response.data.employees || []
-        localAssignedIds.value = response.data.assignedEmployeeIds || []
-    } catch {
-        try {
-            const empResponse = await axios.get('/api/employees')
-            localEmployees.value = empResponse.data.employees?.data || empResponse.data.employees || []
-        } catch {
-            localEmployees.value = []
-        }
-    }
-}
 
 watch(
     () => props.show,
-    async (isOpen) => {
+    (isOpen) => {
         if (!isOpen) return
         errors.value = {}
         generalModalError.value = ''
@@ -82,7 +56,6 @@ watch(
                 email: '',
                 password: '',
             }
-            await loadEmployeeOptions()
         }
     }
 )
@@ -97,12 +70,12 @@ watch(
 )
 
 const isEmployeeAssigned = (empId) => {
-    return effectiveAssignedIds.value.includes(empId)
+    return props.assignedEmployeeIds.includes(empId)
 }
 
 const editingDisplayName = computed(() => {
     if (!props.editingUser) return ''
-    const match = effectiveEmployees.value.find((e) => e.employee_id === props.editingUser.employee_id)
+    const match = props.employees.find((e) => e.employee_id === props.editingUser.employee_id)
     if (match) return `${match.first_name} ${match.last_name}`.trim()
     return props.editingUser.name || props.editingUser.email || ''
 })
@@ -162,7 +135,7 @@ const saveUser = async () => {
             >
                 <option value="">— Select Employee —</option>
                 <option
-                    v-for="emp in effectiveEmployees"
+                    v-for="emp in employees"
                     :key="emp.id"
                     :value="emp.employee_id"
                     :disabled="isEmployeeAssigned(emp.employee_id)"
