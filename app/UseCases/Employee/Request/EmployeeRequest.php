@@ -27,7 +27,9 @@ class EmployeeRequest extends FormRequest
 
     public function rules(): array
     {
-        $employeeId = $this->route('id');
+        $routeParam = $this->route('id') ?? $this->route('employee');
+        $employeeId = is_object($routeParam) ? $routeParam->id : ($routeParam ?? $this->input('id'));
+
         $isUpdate = $this->isMethod('PUT') || $this->isMethod('PATCH');
 
         return [

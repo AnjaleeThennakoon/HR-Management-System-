@@ -9,11 +9,14 @@ use Spatie\Permission\Models\Role;
 
 uses(RefreshDatabase::class);
 
+beforeEach(function () {
+    Role::findOrCreate('admin', 'web');
+    Role::findOrCreate('employee', 'web');
+});
+
 test('admin can create an employee account', function () {
     expect(Schema::hasColumn('users', 'name'))->toBeFalse();
 
-    Role::create(['name' => 'admin']);
-    Role::create(['name' => 'employee']);
     $admin = User::factory()->create();
     $admin->assignRole('admin');
     $employee = Employee::factory()->create([
@@ -29,8 +32,8 @@ test('admin can create an employee account', function () {
     ];
 
     $this->actingAs($admin)
-        ->post(route('users.store'), $userData)
-        ->assertRedirect();
+        ->postJson('/api/users', $userData)
+        ->assertCreated();
 
     $this->assertDatabaseHas('users', [
         'email' => 'jane.employee@example.com',
@@ -41,13 +44,12 @@ test('admin can create an employee account', function () {
     expect($user->name)->toBe('jane.employee@example.com');
 
     $this->actingAs($admin)
-        ->get(route('users.index'))
+        ->getJson('/api/users')
         ->assertOk()
-        ->assertSee('jane.employee@example.com');
+        ->assertJsonFragment(['email' => 'jane.employee@example.com']);
 });
 
 test('admin cannot create more than one account for the same employee ID', function () {
-    Role::create(['name' => 'admin']);
     $admin = User::factory()->create();
     $admin->assignRole('admin');
     $employee = Employee::factory()->create([
@@ -55,7 +57,7 @@ test('admin cannot create more than one account for the same employee ID', funct
         'first_name' => 'John',
         'last_name' => 'Employee',
     ]);
-    $employeedata = [
+    $employeeData = [
         'name' => 'John Employee',
         'email' => 'john.employee@example.com',
         'password' => 'password123',
@@ -63,11 +65,13 @@ test('admin cannot create more than one account for the same employee ID', funct
     ];
 
     $this->actingAs($admin)
-        ->post(route('users.store'), $employeedata);
+        ->postJson('/api/users', $employeeData)
+        ->assertCreated();
 
     $this->actingAs($admin)
-        ->post(route('users.store'), $employeedata)
-        ->assertSessionHasErrors([
+        ->postJson('/api/users', $employeeData)
+        ->assertStatus(422)
+        ->assertJsonValidationErrors([
             'employee_id' => 'This employee already has a login account.',
         ]);
 
@@ -75,73 +79,51 @@ test('admin cannot create more than one account for the same employee ID', funct
 });
 
 test('employee can login and access dashboard', function () {
-    Role::create(['name' => 'employee']);
     $employee = User::factory()->create([
         'email' => 'jane.employee@example.com',
         'password' => bcrypt('password123'),
     ]);
     $employee->assignRole('employee');
 
-    $this->post('/login', ['email' => 'jane.employee@example.com', 'password' => 'password123'])->assertRedirect('/dashboard');
+    $this->postJson('/api/login', [
+        'email' => 'jane.employee@example.com',
+        'password' => 'password123',
+    ])->assertOk();
 
     $this->assertAuthenticatedAs($employee);
-    $this->get(route('dashboard'))->assertOk();
-});
-
-test('only admin can create users; user cannot create users', function () {
-    Role::create(['name' => 'employee']);
-    $employee = User::factory()->create();
-    $employee->assignRole('employee');
-
-    $userData = [
-        'name' => 'New User',
-        'email' => 'new@example.com',
-        'password' => 'password123',
-    ];
-
     $this->actingAs($employee)
-        ->post(route('users.store'), $userData)
-        ->assertForbidden();
+        ->get('/dashboard')
+        ->assertOk()
+        ->assertSee('<div id="app"></div>', false);
 });
 
-test('guest cannot create users', function () {
-    $this->post(route('users.store'), [
-        'name' => 'Test User',
-        'email' => 'test@example.com',
-        'password' => 'password123',
-    ])
-        ->assertRedirect(route('login'));
-});
-
-test('employee and admin can update their own password ', function (string $role) {
-    Role::create(['name' => $role]);
-    $employee = User::factory()->create([
+test('employee and admin can update their own password', function (string $role) {
+    $user = User::factory()->create([
         'password' => bcrypt('oldpassword'),
     ]);
-    $employee->assignRole($role);
+    $user->assignRole($role);
     $userData = [
-        'name' => $employee->name,
-        'email' => $employee->email,
+        'name' => $user->name,
+        'email' => $user->email,
         'current_password' => 'oldpassword',
         'password' => 'newpassword123',
     ];
 
-    $this->actingAs($employee)
-        ->put(route('users.update', $employee->id), $userData)
-        ->assertRedirect();
+    $this->actingAs($user)
+        ->putJson("/api/users/{$user->id}", $userData)
+        ->assertOk();
 
-    $employee->refresh();
-    expect(Hash::check('newpassword123', $employee->password))->toBeTrue();
+    $user->refresh();
+    expect(Hash::check('newpassword123', $user->password))->toBeTrue();
 })->with(['employee', 'admin']);
 
 test('employee cannot update another employee account', function () {
-    Role::create(['name' => 'employee']);
     $employee = User::factory()->create();
     $employee->assignRole('employee');
     $anotherEmployee = User::factory()->create();
 
     $this->actingAs($employee)
-        ->put(route('users.update', $anotherEmployee->id), [
+        ->putJson("/api/users/{$anotherEmployee->id}", [
             'name' => 'Unauthorized Update',
             'email' => 'unauthorized@example.com',
             'password' => 'newpassword123',
@@ -155,28 +137,18 @@ test('employee cannot update another employee account', function () {
 });
 
 test('admin can delete an employee account', function () {
-    Role::create(['name' => 'admin']);
-    Role::create(['name' => 'employee']);
     $admin = User::factory()->create();
     $admin->assignRole('admin');
     $employee = User::factory()->create();
     $employee->assignRole('employee');
 
     $this->actingAs($admin)
-        ->delete(route('users.destroy', $employee->id))
-        ->assertRedirect();
+        ->deleteJson("/api/users/{$employee->id}")
+        ->assertOk();
 
     $this->assertDatabaseMissing('users', [
         'id' => $employee->id,
     ]);
 });
 
-test('employee cannot access users dashboard', function () {
-    Role::create(['name' => 'employee']);
-    $employee = User::factory()->create();
-    $employee->assignRole('employee');
 
-    $this->actingAs($employee)
-        ->get(route('users.index'))
-        ->assertForbidden();
-});

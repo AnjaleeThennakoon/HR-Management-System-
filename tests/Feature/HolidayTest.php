@@ -8,34 +8,41 @@ use Spatie\Permission\Models\Role;
 uses(RefreshDatabase::class);
 
 beforeEach(function () {
-    Role::create(['name' => 'admin']);
+    Role::findOrCreate('admin', 'web');
     $this->user = User::factory()->create();
     $this->user->assignRole('admin');
 });
 
-test('holiday list page loads successfully', function () {
+test('holiday page loads successfully', function () {
+    $user = $this->user;
+
+    $response = $this->actingAs($user)->get('/holidays');
+
+    $response->assertOk()
+        ->assertSee('<div id="app"></div>', false);
+});
+
+test('holiday list returns created holidays', function () {
+    $user = $this->user;
     Holiday::factory()->count(10)->create();
 
-    $response = $this->actingAs($this->user)->get('/holidays');
+    $response = $this->actingAs($user)->getJson('/api/holidays');
 
-    $response->assertStatus(200)
-        ->assertsee('name="_method" id="holidayMethod" value="PUT" disabled', false)
-        ->assertViewHas('holidays', function ($holidays) {
-            return count($holidays) == 10;
-        });
+    $response->assertOk()
+        ->assertJsonCount(10, 'holidays');
 });
 
 test('a holiday can be created', function () {
-    $holidaydata = [
+    $user = $this->user;
+    $holidayData = [
         'name' => 'New Year',
         'date' => '2024-01-01',
         'type' => 'public',
     ];
 
-    $response = $this->actingAs($this->user)->post('/holidays', $holidaydata);
+    $response = $this->actingAs($user)->postJson('/api/holidays', $holidayData);
 
-    $response->assertStatus(302);
-    $response->assertRedirect('/holidays');
+    $response->assertCreated();
     $this->assertDatabaseCount('holidays', 1);
     $this->assertDatabaseHas('holidays', [
         'name' => 'New Year',
@@ -44,7 +51,8 @@ test('a holiday can be created', function () {
     ]);
 });
 
-test('a holiday can  be updated', function () {
+test('a holiday can be updated', function () {
+    $user = $this->user;
     $holiday = Holiday::factory()->create([
         'name' => 'Old Name',
         'date' => '2024-01-01',
@@ -56,36 +64,35 @@ test('a holiday can  be updated', function () {
         'type' => 'public',
     ];
 
-    $response = $this->actingAs($this->user)->put("/holidays/{$holiday->id}", $updatedData);
+    $response = $this->actingAs($user)->putJson("/api/holidays/{$holiday->id}", $updatedData);
 
-    $response->assertStatus(302);
-    $response->assertRedirect('/holidays');
+    $response->assertOk();
     $this->assertDatabaseHas('holidays', [
         'id' => $holiday->id,
         'name' => 'Updated Name',
         'date' => '2024-12-25',
         'type' => 'public',
     ]);
-
 });
 
-test('a holiday can  be deleted', function () {
+test('a holiday can be deleted', function () {
+    $user = $this->user;
     $holiday = Holiday::factory()->create([
         'name' => 'New Year',
         'date' => '2024-01-01',
         'type' => 'public',
     ]);
 
-    $response = $this->actingAs($this->user)->delete("/holidays/{$holiday->id}");
+    $response = $this->actingAs($user)->deleteJson("/api/holidays/{$holiday->id}");
 
-    $response->assertStatus(302);
-    $response->assertRedirect('/holidays');
+    $response->assertOk();
     $this->assertDatabaseMissing('holidays', [
         'id' => $holiday->id,
     ]);
 });
 
 test('a holiday type must be public or special', function () {
+    $user = $this->user;
     Holiday::factory()->create([
         'name' => 'Public Holiday',
         'date' => '2024-01-01',
@@ -102,15 +109,16 @@ test('a holiday type must be public or special', function () {
         'type' => 'invalid_type',
     ]);
 
-    $response = $this->actingAs($this->user)->post('/holidays', $holiday3->toArray());
+    $response = $this->actingAs($user)->postJson('/api/holidays', $holiday3->toArray());
 
-    $response->assertStatus(302);
-    $response->assertSessionHasErrors('type');
+    $response->assertStatus(422)
+        ->assertJsonValidationErrors(['type']);
     $this->assertDatabaseCount('holidays', 2);
 });
 
 test('a holiday name need to be unique', function () {
-    $holiday = Holiday::factory()->create([
+    $user = $this->user;
+    Holiday::factory()->create([
         'name' => 'New Year Holiday',
         'date' => '2024-01-01',
         'type' => 'public',
@@ -121,9 +129,9 @@ test('a holiday name need to be unique', function () {
         'type' => 'public',
     ]);
 
-    $response = $this->actingAs($this->user)->post('/holidays', $newHoliday->toArray());
+    $response = $this->actingAs($user)->postJson('/api/holidays', $newHoliday->toArray());
 
-    $response->assertStatus(302);
-    $response->assertSessionHasErrors('name');
+    $response->assertStatus(422)
+        ->assertJsonValidationErrors(['name']);
     $this->assertDatabaseCount('holidays', 1);
 });

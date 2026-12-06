@@ -13,45 +13,65 @@ class UpdateDesignationInteractor
         $designationData = $designationRequest->validated();
 
         return DB::transaction(function () use ($designationRequest, $designationData) {
-            $designation = Designation::findOrFail($designationRequest->route('id'));
-            $oldLevel = $designation->level;
+            $id = $designationRequest->route('designation')
+                ?? $designationRequest->route('id')
+                ?? $designationRequest->input('id');
 
-            if (array_key_exists('upper_level', $designationData)) {
-                if (! empty($designationData['upper_level'])) {
-                    $parent = Designation::findOrFail($designationData['upper_level']);
-                    $designationData['level'] = $parent->level + 1;
-                } else {
-                    $designationData['level'] = (Designation::max('level') ?? 0) + 1;
-                }
+            $designation = Designation::findOrFail($id);
 
-                if ($designationData['level'] !== $oldLevel) {
-                    Designation::where('level', '>', $oldLevel)
-                        ->whereKeyNot($designation->id)
-                        ->decrement('level');
+            $newUpperLevel = array_key_exists('upper_level', $designationData)
+                ? ($designationData['upper_level'] ?: null)
+                : $designation->upper_level;
 
-                    Designation::where('level', '>=', $designationData['level'])
-                        ->whereKeyNot($designation->id)
-                        ->increment('level');
-                }
-
-                $this->updateHierarchy($designation, $designationData['upper_level']);
+            if ($designation->upper_level != $newUpperLevel) {
+                $this->relinkHierarchy($designation, $newUpperLevel);
             }
 
-            $designation->update($designationData);
+            $designation->update([
+                'name' => $designationData['name'],
+            ]);
+
+            $this->recalculateAllLevels();
 
             return $designation->refresh();
         });
     }
 
-    private function updateHierarchy(Designation $designation, ?int $newUpperLevel): void
+    private function relinkHierarchy(Designation $designation, ?int $newUpperLevel): void
     {
-        if ($designation->upper_level === $newUpperLevel) {
-            return;
+        $childOfCurrent = Designation::where('upper_level', $designation->id)->first();
+        if ($childOfCurrent) {
+            $childOfCurrent->update(['upper_level' => $designation->upper_level]);
         }
-        $designationUnderNewUpper = Designation::where('upper_level', $newUpperLevel)->whereKeyNot($designation->id)
+
+        $existingChildUnderNewUpper = Designation::where('upper_level', $newUpperLevel)
+            ->whereKeyNot($designation->id)
             ->first();
-        $designationUnderCurrent = Designation::where('upper_level', $designation->id)->first();
-        $designationUnderNewUpper?->update(['upper_level' => $designation->id]);
-        $designationUnderCurrent?->update(['upper_level' => $designationUnderNewUpper?->id]);
+
+        $designation->update(['upper_level' => $newUpperLevel]);
+
+        if ($existingChildUnderNewUpper) {
+            $existingChildUnderNewUpper->update(['upper_level' => $designation->id]);
+        }
+    }
+
+    private function recalculateAllLevels(): void
+    {
+        $roots = Designation::whereNull('upper_level')->get();
+
+        foreach ($roots as $root) {
+            $root->update(['level' => 1]);
+            $this->updateChildrenLevels($root);
+        }
+    }
+
+    private function updateChildrenLevels(Designation $parent): void
+    {
+        $children = Designation::where('upper_level', $parent->id)->get();
+
+        foreach ($children as $child) {
+            $child->update(['level' => $parent->level + 1]);
+            $this->updateChildrenLevels($child);
+        }
     }
 }

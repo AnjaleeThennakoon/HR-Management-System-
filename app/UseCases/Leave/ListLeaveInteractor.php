@@ -10,7 +10,7 @@ class ListLeaveInteractor
 {
     public function execute(?string $search = null, ?int $perPage = null): LengthAwarePaginator|Collection
     {
-        $query = Leave::with(['employee', 'user']);
+        $query = Leave::with(['employee', 'user.employee'])->latest();
 
         if ($search) {
             $query->where(function ($q) use ($search) {

@@ -13,22 +13,23 @@ use App\UseCases\Leave\Request\LeaveRequest;
 use App\UseCases\Leave\StoreLeaveInteractor;
 use App\UseCases\Leave\UpdateLeaveInteractor;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
-use Illuminate\View\View;
 
 class LeaveController extends Controller
 {
-    public function index(ListLeaveInteractor $listLeaveInteractions): View
+    public function index(ListLeaveInteractor $listLeaveInteractions): JsonResponse
     {
         $leaves = $listLeaveInteractions->execute(
             request('search'),
-            request('per_page'));
+            request('per_page')
+        );
 
-        return view('Leave.LeaveDashbord', [
+        $leaves->each(fn (Leave $leave) => $leave->user?->append('name'));
+
+        return response()->json([
             'leaves' => $leaves,
-            'employees' => Employee::all(),
+            'employees' => Employee::select('id', 'employee_id', 'first_name', 'last_name')->get(),
             'leaveCounts' => [
                 'Annual' => SystemConfiguration::getLeaveCount('Annual'),
                 'Medical' => SystemConfiguration::getLeaveCount('Medical'),
@@ -37,29 +38,29 @@ class LeaveController extends Controller
         ]);
     }
 
-    public function store(LeaveRequest $leaveRequest, StoreLeaveInteractor $storeLeaveInteractor): RedirectResponse|JsonResponse
+    public function store(LeaveRequest $leaveRequest, StoreLeaveInteractor $storeLeaveInteractor): JsonResponse
     {
         $leave = $storeLeaveInteractor->execute($leaveRequest);
 
-        if (request()->wantsJson()) {
-            return response()->json(['status' => 'ok', 'leave' => $leave]);
-        }
-
-        return redirect()->route('leaves.index')
-            ->with('success', 'Leave has been successfully created.');
+        return response()->json([
+            'message' => 'Leave has been successfully created.',
+            'data' => $leave,
+        ], 201);
     }
 
-    public function update(string $id, LeaveRequest $leaveRequest, UpdateLeaveInteractor $updateLeaveInteractor): RedirectResponse
+    public function update(string $leave, LeaveRequest $leaveRequest, UpdateLeaveInteractor $updateLeaveInteractor): JsonResponse
     {
-        $leave = Leave::findOrFail($id);
+        $leaveModel = Leave::findOrFail($leave);
 
-        $updateLeaveInteractor->execute($leaveRequest, $leave);
+        $updatedLeave = $updateLeaveInteractor->execute($leaveRequest, $leaveModel);
 
-        return redirect()->route('leaves.index')
-            ->with('success', 'Leave has been successfully updated.');
+        return response()->json([
+            'message' => 'Leave has been successfully updated.',
+            'data' => $updatedLeave,
+        ]);
     }
 
-    public function LeaveAuthorizer(Request $request, LeaveAuthorizedInteractor $leaveAuthorizedInteractor): RedirectResponse
+    public function LeaveAuthorizer(Request $request, LeaveAuthorizedInteractor $leaveAuthorizedInteractor): JsonResponse
     {
         $validated = $request->validate([
             'leave_id' => ['required', 'integer', 'exists:leaves,id'],
@@ -67,22 +68,20 @@ class LeaveController extends Controller
             'remarks' => ['nullable', 'string'],
         ]);
 
-        $leaveAuthorizedInteractor->execute($validated, (int) $request->user()->id);
+        $leaveAuthorizedInteractor->execute($validated, $request->user()?->id);
 
-        return redirect()->route('leaves.index')
-            ->with('success', 'Leave approval has been successfully updated.');
+        return response()->json([
+            'message' => 'Leave approval has been successfully updated.',
+        ]);
     }
 
-    public function destroy(string $id, DeleteLeaveInteractor $deleteLeaveInteractor): RedirectResponse|JsonResponse
+    public function destroy(string $leave, DeleteLeaveInteractor $deleteLeaveInteractor): JsonResponse
     {
-        $deleteLeaveInteractor->execute($id);
+        $deleteLeaveInteractor->execute($leave);
 
-        if (request()->wantsJson()) {
-            return response()->json(['status' => 'ok']);
-        }
-
-        return redirect()->route('leaves.index')
-            ->with('success', 'Leave has been successfully deleted.');
+        return response()->json([
+            'message' => 'Leave has been successfully deleted.',
+        ]);
     }
 
     public function LeaveBalance(Request $request, LeaveBalanceInteractor $leaveBalanceInteractor): JsonResponse

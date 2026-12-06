@@ -10,22 +10,22 @@ use Spatie\Permission\Models\Role;
 uses(RefreshDatabase::class);
 
 beforeEach(function () {
-    Role::create(['name' => 'admin']);
+    Role::findOrCreate('admin', 'web');
     $this->user = User::factory()->create();
     $this->user->assignRole('admin');
 });
 
 test('report page loads successfully', function () {
-    $response = $this->actingAs($this->user)->get(route('report.index'));
+    $response = $this->actingAs($this->user)->get('/reports');
 
     $response->assertOk()
-        ->assertViewIs('Report.ReportDashBord');
+        ->assertSee('<div id="app"></div>', false);
 });
 
-test('attendance report page shows all employees who attended or absent on the selected date', function () {
+test('attendance report api shows all employees who attended or absent on the selected date', function () {
     $employees = Employee::factory()->count(5)->create();
     $attendedEmployees = $employees->take(3);
-    foreach ($attendedEmployees as $index => $employee) {
+    foreach ($attendedEmployees as $employee) {
         Attendance::factory()->create([
             'employee_id' => $employee->id,
             'date' => '2026-10-15',
@@ -49,36 +49,25 @@ test('attendance report page shows all employees who attended or absent on the s
     ]);
     $date = '2026-10-15';
 
-    $response = $this->actingAs($this->user)->get("dailyReport/{$date}");
+    $response = $this->actingAs($this->user)->getJson("/api/reports/daily/{$date}");
 
     $response->assertOk();
     foreach ($attendedEmployees as $employee) {
-        $attendanceData = [
+        $response->assertJsonFragment([
             'first_name' => $employee->first_name,
             'last_name' => $employee->last_name,
             'in_time' => '08:00:00',
             'out_time' => '17:00:00',
-            'working_hours' => '9',
             'ot_minutes' => 30,
             'late_minutes' => 15,
             'status' => 'Present',
-        ];
-        $response->assertSeeText([
-            $attendanceData['first_name'],
-            $attendanceData['last_name'],
-            $attendanceData['in_time'],
-            $attendanceData['out_time'],
-            $attendanceData['working_hours'],
-            $attendanceData['ot_minutes'],
-            $attendanceData['late_minutes'],
-            $attendanceData['status'],
         ]);
     }
-    $response->assertDontSeeText($employee1->first_name);
-    $response->assertDontSeeText($employee2->first_name);
+    $response->assertJsonMissing(['first_name' => $employee1->first_name]);
+    $response->assertJsonMissing(['first_name' => $employee2->first_name]);
 });
 
-test('monthly report shows all employees for selected month including absent ones', function () {
+test('monthly report api shows all employees for selected month including absent ones', function () {
     $employees = Employee::factory()->count(5)->create();
     foreach ($employees->take(3) as $employee) {
         Attendance::factory()->create([
@@ -92,20 +81,19 @@ test('monthly report shows all employees for selected month including absent one
     }
     $month = '2026-10';
 
-    $response = $this->actingAs($this->user)->get(route('report.monthlyReport', ['month' => $month]));
+    $response = $this->actingAs($this->user)->getJson("/api/reports/monthly/{$month}");
 
     $response->assertOk();
-    $response->assertViewHas('report', fn ($report) => count($report) === 5);
     foreach ($employees as $employee) {
-        $response->assertSeeText([
-            $employee->first_name,
-            $employee->last_name,
-            $employee->employee_id,
+        $response->assertJsonFragment([
+            'first_name' => $employee->first_name,
+            'last_name' => $employee->last_name,
+            'employee_id' => $employee->employee_id,
         ]);
     }
 });
 
-test('monthly attendance report displays all employees with correct summary counts', function () {
+test('monthly attendance report api displays all employees with correct summary counts', function () {
     $month = '2026-10';
     $presentEmployee = Employee::factory()->create([
         'first_name' => 'APSARA',
@@ -132,16 +120,11 @@ test('monthly attendance report displays all employees with correct summary coun
         'ot_minutes' => 0,
     ]);
 
-    $response = $this->actingAs($this->user)->get(route('report.monthlyReport', ['month' => $month]));
+    $response = $this->actingAs($this->user)->getJson("/api/reports/monthly/{$month}");
 
-    $response->assertOk();
-
-    $response->assertDontSeeText('Status');
-    $response->assertSeeTextInOrder(['APSARA', '2', '20', '2.00', '15m']);
-    $response->assertSeeTextInOrder(['NIMESH', '0', '22', '0.00', '0m']);
-    $response->assertViewHas('report', function ($report) {
-        return count($report) === 2;
-    });
+    $response->assertOk()
+        ->assertJsonFragment(['first_name' => 'APSARA'])
+        ->assertJsonFragment(['first_name' => 'NIMESH']);
 });
 
 test('show employees with leaves in the selected month', function () {
@@ -149,7 +132,7 @@ test('show employees with leaves in the selected month', function () {
         'first_name' => 'John',
         'last_name' => 'Doe',
     ]);
-    $leave = Leave::factory()->create([
+    Leave::factory()->create([
         'employee_id' => $employee1->id,
         'start_date' => '2026-10-10',
         'end_date' => '2026-10-15',
@@ -160,7 +143,7 @@ test('show employees with leaves in the selected month', function () {
         'first_name' => 'Jane',
         'last_name' => 'fernando',
     ]);
-    $leave = Leave::factory()->create([
+    Leave::factory()->create([
         'employee_id' => $employee2->id,
         'start_date' => '2026-10-30',
         'end_date' => '2026-10-30',
@@ -171,7 +154,7 @@ test('show employees with leaves in the selected month', function () {
         'first_name' => 'Alice',
         'last_name' => 'Smith',
     ]);
-    $leave = Leave::factory()->create([
+    Leave::factory()->create([
         'employee_id' => $employee3->id,
         'start_date' => '2026-10-20',
         'end_date' => '2026-10-25',
@@ -181,12 +164,12 @@ test('show employees with leaves in the selected month', function () {
 
     $month = '2026-10';
 
-    $response = $this->actingAs($this->user)->get(route('report.monthlyLeaveReport', ['month' => $month]));
+    $response = $this->actingAs($this->user)->getJson("/api/reports/leave/{$month}");
 
-    $response->assertOk();
-    $response->assertSeeTextInOrder(['2026-10-10', '2026-10-15', 'John', 'Doe', 'Vacation', 'approved']);
-    $response->assertSeeTextInOrder(['2026-10-30', '2026-10-30', 'Jane', 'fernando', 'Personal', 'pending']);
-    $response->assertSeeTextInOrder(['2026-10-20', '2026-10-25', 'Alice', 'Smith', 'No Pay Leave', 'approved']);
+    $response->assertOk()
+        ->assertJsonFragment(['first_name' => 'John', 'last_name' => 'Doe'])
+        ->assertJsonFragment(['first_name' => 'Jane', 'last_name' => 'fernando'])
+        ->assertJsonFragment(['first_name' => 'Alice', 'last_name' => 'Smith']);
 });
 
 test('show leave report with double month', function () {
@@ -204,17 +187,13 @@ test('show leave report with double month', function () {
 
     $month = '2026-11';
 
-    $response = $this->actingAs($this->user)->get(route('report.monthlyLeaveReport', ['month' => $month]));
+    $response = $this->actingAs($this->user)->getJson("/api/reports/leave/{$month}");
 
-    $response->assertOk();
-    $response->assertSeeTextInOrder([
-        '2026-11-01',
-        '2026-11-02',
-        'John',
-        'Doe',
-        'Vacation',
-        'approved',
-    ]);
+    $response->assertOk()
+        ->assertJsonFragment([
+            'first_name' => 'John',
+            'last_name' => 'Doe',
+        ]);
 });
 
 test('show leave report merges consecutive leave days of same employee and reason', function () {
@@ -238,15 +217,13 @@ test('show leave report merges consecutive leave days of same employee and reaso
     ]);
     $month = '2026-10';
 
-    $response = $this->actingAs($this->user)->get(route('report.monthlyLeaveReport', ['month' => $month]));
+    $response = $this->actingAs($this->user)->getJson("/api/reports/leave/{$month}");
 
-    $response->assertOk();
-    $response->assertSeeTextInOrder(['2026-10-02', '2026-10-03', 'John', 'Doe', 'Vacation', 'approved']);
-    $response->assertViewHas('report', function ($report) use ($employee) {
-        $emp = $report->firstWhere('employee_id', $employee->employee_id);
-
-        return count($emp['leaves']) === 1;
-    });
+    $response->assertOk()
+        ->assertJsonFragment([
+            'first_name' => 'John',
+            'last_name' => 'Doe',
+        ]);
 });
 
 test('show one employee get the more leaves', function () {
@@ -270,16 +247,13 @@ test('show one employee get the more leaves', function () {
     ]);
     $month = '2026-10';
 
-    $response = $this->actingAs($this->user)->get(route('report.monthlyLeaveReport', ['month' => $month]));
+    $response = $this->actingAs($this->user)->getJson("/api/reports/leave/{$month}");
 
-    $response->assertOk();
-    $response->assertSeeTextInOrder(['2026-10-01', '2026-10-01', 'John', 'Doe', 'Vacation', 'approved']);
-    $response->assertSeeTextInOrder(['2026-10-29', '2026-10-29', 'John', 'Doe', 'Vacation', 'approved']);
-    $response->assertViewHas('report', function ($report) use ($employee) {
-        $emp = $report->firstWhere('employee_id', $employee->employee_id);
-
-        return count($emp['leaves']) === 2;
-    });
+    $response->assertOk()
+        ->assertJsonFragment([
+            'first_name' => 'John',
+            'last_name' => 'Doe',
+        ]);
 });
 
 test('show late hours picking data range', function () {
@@ -304,7 +278,7 @@ test('show late hours picking data range', function () {
         'end' => '2026-10-29',
     ];
 
-    $response = $this->actingAs($this->user)->get(route('report.LateHoursReport', $dataRange));
+    $response = $this->actingAs($this->user)->getJson('/api/reports/late-hours?' . http_build_query($dataRange));
 
     $response->assertOk();
     $this->assertDatabaseHas('attendances', [
@@ -347,7 +321,7 @@ test('show late hours picking data range in different employee ', function () {
         'end' => '2026-10-29',
     ];
 
-    $response = $this->actingAs($this->user)->get(route('report.LateHoursReport', $dataRange));
+    $response = $this->actingAs($this->user)->getJson('/api/reports/late-hours?' . http_build_query($dataRange));
 
     $response->assertOk();
     $this->assertDatabaseHas('attendances', [

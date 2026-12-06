@@ -85,9 +85,18 @@ class UploadAttendanceInteractor
      */
     private function processRows($fileHandle): array
     {
+        $headerRow = fgetcsv($fileHandle);
+        if ($headerRow === false) {
+            return [
+                'errors' => ['file' => ['CSV file is empty.']],
+                'rows' => [],
+                'summary' => '0 of 0 rows failed. 0 imported successfully.',
+            ];
+        }
+
         $headers = array_map(
             fn ($header) => strtolower(trim(preg_replace('/^\xEF\xBB\xBF/', '', $header))),
-            fgetcsv($fileHandle)
+            $headerRow
         );
 
         $rows = [];

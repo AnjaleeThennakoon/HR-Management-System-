@@ -29,12 +29,25 @@ class LeaveValidator
         $this->validateBalance($validator);
     }
 
+    protected function resolveLeaveId(): ?int
+    {
+        $routeParam = $this->request->route('leave')
+            ?? $this->request->route('leaf')
+            ?? $this->request->route('id');
+
+        if (is_object($routeParam)) {
+            return $routeParam->id;
+        }
+
+        return $routeParam !== null ? (int) $routeParam : null;
+    }
+
     protected function validateOverlap(Validator $validator): void
     {
         $employeeId = (int) $this->request->input('employee_id');
         $startDate = Carbon::parse($this->request->input('start_date'));
         $endDate = Carbon::parse($this->request->input('end_date') ?: $this->request->input('start_date'));
-        $leaveId = $this->request->route('id') ?? $this->request->route('leave')?->id;
+        $leaveId = $this->resolveLeaveId();
 
         $overlapQuery = Leave::query()
             ->where('employee_id', $employeeId)
@@ -59,7 +72,7 @@ class LeaveValidator
         $leaveType = $this->request->input('leave_type');
         $startDate = Carbon::parse($this->request->input('start_date'));
         $endDate = Carbon::parse($this->request->input('end_date') ?: $this->request->input('start_date'));
-        $leaveId = $this->request->route('id') ?? $this->request->route('leave')?->id;
+        $leaveId = $this->resolveLeaveId();
 
         $requestedDays = $startDate->diffInDays($endDate) + 1;
         $remainingDays = LeaveSupport::getRemainingDays(

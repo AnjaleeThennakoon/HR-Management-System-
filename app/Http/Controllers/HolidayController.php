@@ -8,45 +8,50 @@ use App\UseCases\Holiday\ListHolidayInteractor;
 use App\UseCases\Holiday\Request\HolidayRequest;
 use App\UseCases\Holiday\StoreHolidayInteractor;
 use App\UseCases\Holiday\UpdateHolidayInteractor;
-use Illuminate\Contracts\View\View;
-use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\JsonResponse;
 
 class HolidayController extends Controller
 {
-    public function index(ListHolidayInteractor $listHolidayInteractor): View
+    public function index(ListHolidayInteractor $listHolidayInteractor): JsonResponse
     {
         $holidays = $listHolidayInteractor->execute(
             request('search'),
             request('per_page')
         );
 
-        return view('Holiday.HolidayDashBord', compact('holidays'));
+        return response()->json([
+            'holidays' => $holidays,
+        ]);
     }
 
-    public function store(HolidayRequest $holidayRequest, StoreHolidayInteractor $storeHolidayInteractor): RedirectResponse
+    public function store(HolidayRequest $holidayRequest, StoreHolidayInteractor $storeHolidayInteractor): JsonResponse
     {
-        $storeHolidayInteractor->execute($holidayRequest);
+        $holiday = $storeHolidayInteractor->execute($holidayRequest);
 
-        return redirect()->route('holidays.index')
-            ->with('success', 'Holiday has been successfully created.');
+        return response()->json([
+            'message' => 'Holiday has been successfully created.',
+            'data' => $holiday,
+        ], 201);
     }
 
-    public function update(string $id, HolidayRequest $holidayRequest, UpdateHolidayInteractor $updateHolidayInteractor): RedirectResponse
+    public function update(string $holiday, HolidayRequest $holidayRequest, UpdateHolidayInteractor $updateHolidayInteractor): JsonResponse
     {
-        $holiday = Holiday::findOrFail($id);
+        $holidayModel = Holiday::findOrFail($holiday);
 
-        $updateHolidayInteractor->execute($holidayRequest, $holiday);
+        $updatedHoliday = $updateHolidayInteractor->execute($holidayRequest, $holidayModel);
 
-        return redirect()
-            ->route('holidays.index')
-            ->with('success', 'Holiday has been successfully updated.');
+        return response()->json([
+            'message' => 'Holiday has been successfully updated.',
+            'data' => $updatedHoliday,
+        ]);
     }
 
-    public function destroy(string $id, DeleteHolidayInteractor $deleteHolidayInteractor): RedirectResponse
+    public function destroy(string $holiday, DeleteHolidayInteractor $deleteHolidayInteractor): JsonResponse
     {
-        $deleteHolidayInteractor->execute($id);
+        $deleteHolidayInteractor->execute($holiday);
 
-        return redirect()->route('holidays.index')
-            ->with('success', 'Holiday has been successfully deleted.');
+        return response()->json([
+            'message' => 'Holiday has been successfully deleted.',
+        ]);
     }
 }

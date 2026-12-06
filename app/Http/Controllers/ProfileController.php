@@ -3,24 +3,29 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
 
 class ProfileController extends Controller
 {
-    public function admin(Request $request): View
+    public function admin(Request $request): JsonResponse
     {
         $user = $request->user();
-        abort_unless($user instanceof User, 403);
+        abort_unless($user instanceof User, 401);
 
-        return view('profile.admin', ['user' => $user]);
+        return response()->json([
+            'user' => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'role' => $user->role,
+                'employee_id' => $user->employee_id,
+            ],
+        ]);
     }
 
-    public function employee(Request $request): View
+    public function employee(Request $request): JsonResponse
     {
-        $user = $request->user();
-        abort_unless($user instanceof User, 403);
-
-        return view('profile.admin', ['user' => $user]);
+        return $this->admin($request);
     }
 }

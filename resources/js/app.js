@@ -1,23 +1,12 @@
-import './pages/departments.js';
-import './pages/designations.js';
-import './pages/employees.js';
-import './pages/holiday.js';
+import axios from 'axios'
+import { createApp } from 'vue'
+import App from './App.vue'
+import router from './router'
 
-// Global HCI Usability Helpers (User Control & Freedom, Error Recovery)
-document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') {
-        const openModals = document.querySelectorAll('[role="dialog"]:not(.hidden)');
-        openModals.forEach((modal) => {
-            modal.classList.add('hidden');
-            modal.setAttribute('aria-hidden', 'true');
-        });
-    }
-});
+axios.defaults.withCredentials = true
+axios.defaults.withXSRFToken = true
+axios.defaults.headers.common['Accept'] = 'application/json'
 
-// Close modals when clicking directly on the backdrop overlay
-document.addEventListener('click', (event) => {
-    if (event.target.matches && event.target.matches('[role="dialog"]')) {
-        event.target.classList.add('hidden');
-        event.target.setAttribute('aria-hidden', 'true');
-    }
-});
+const app = createApp(App)
+app.use(router)
+app.mount('#app')

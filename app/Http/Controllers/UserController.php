@@ -9,13 +9,12 @@ use App\UseCases\User\ListUserInteractor;
 use App\UseCases\User\Request\UserRequest;
 use App\UseCases\User\StoreUserInteractor;
 use App\UseCases\User\UpdateUserInteractor;
-use Illuminate\Contracts\View\View;
-use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\JsonResponse;
 use Throwable;
 
 class UserController extends Controller
 {
-    public function index(ListUserInteractor $listUserInteractor): View
+    public function index(ListUserInteractor $listUserInteractor): JsonResponse
     {
         $users = $listUserInteractor->execute(
             request('search'),
@@ -28,37 +27,48 @@ class UserController extends Controller
             ->pluck('employee_id')
             ->all();
 
-        return view('users.UserDashBord', [
+        return response()->json([
             'users' => $users,
             'employees' => $employees,
             'assignedEmployeeIds' => $assignedEmployeeIds,
         ]);
     }
+
     /**
      * @throws Throwable
      */
-    public function store(UserRequest $userRequest, StoreUserInteractor $storeUserInteractor): RedirectResponse
+    public function store(UserRequest $userRequest, StoreUserInteractor $storeUserInteractor): JsonResponse
     {
-        $storeUserInteractor->execute($userRequest->validated());
+        $user = $storeUserInteractor->execute($userRequest->validated());
 
-        return redirect()->back()->with('success', 'Employee account created successfully.');
+        return response()->json([
+            'message' => 'Employee account created successfully.',
+            'data' => $user,
+        ], 201);
     }
-    public function update(string $id, UserRequest $userRequest, UpdateUserInteractor $updateUserInteractor): RedirectResponse
+
+    public function update(string $user, UserRequest $userRequest, UpdateUserInteractor $updateUserInteractor): JsonResponse
     {
         $data = $userRequest->validated();
-        $data['id'] = $id;
+        $data['id'] = $user;
 
-        $updateUserInteractor->execute($data);
+        $updatedUser = $updateUserInteractor->execute($data);
 
-        return redirect()->back()->with('success', 'Employee account updated successfully.');
+        return response()->json([
+            'message' => 'Employee account updated successfully.',
+            'data' => $updatedUser,
+        ]);
     }
+
     /**
      * @throws Throwable
      */
-    public function destroy(string $id, DeleteUserInteractor $deleteUserInteractor): RedirectResponse
+    public function destroy(string $user, DeleteUserInteractor $deleteUserInteractor): JsonResponse
     {
-        $deleteUserInteractor->execute($id);
+        $deleteUserInteractor->execute($user);
 
-        return redirect()->back()->with('success', 'Employee account deleted successfully.');
+        return response()->json([
+            'message' => 'Employee account deleted successfully.',
+        ]);
     }
 }

@@ -14,17 +14,21 @@ class DesignationRequest extends FormRequest
 
     public function rules(): array
     {
+        $routeParam = $this->route('id') ?? $this->route('designation');
+        $designationId = is_object($routeParam) ? $routeParam->id : ($routeParam ?? $this->input('id'));
+
         return [
             'name' => [
                 'required',
                 'string',
                 'max:255',
-                Rule::unique('designations', 'name')
-                    ->ignore($this->route('id')),
+                Rule::unique('designations', 'name')->ignore($designationId),
             ],
             'upper_level' => [
                 'nullable',
                 'integer',
+                'exists:designations,id',
+                ...($designationId ? [Rule::notIn([$designationId])] : []),
             ],
         ];
     }

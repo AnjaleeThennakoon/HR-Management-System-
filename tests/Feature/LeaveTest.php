@@ -11,24 +11,30 @@ use Spatie\Permission\Models\Role;
 uses(RefreshDatabase::class);
 
 beforeEach(function () {
-    Role::create(['name' => 'admin']);
+    Role::findOrCreate('admin', 'web');
     $this->user = User::factory()->create();
     $this->user->assignRole('admin');
 });
 
-test('leave list page successfully loads', function () {
+test('leave page loads successfully', function () {
+    $user = $this->user;
+
+    $response = $this->actingAs($user)->get('/leaves');
+
+    $response->assertOk()
+        ->assertSee('<div id="app"></div>', false);
+});
+
+test('leave list api returns created leaves', function () {
+    $user = $this->user;
     Leave::factory()->count(10)->create([
         'employee_id' => Employee::factory(),
     ]);
 
-    $response = $this->actingAs($this->user)->get('/leaves');
+    $response = $this->actingAs($user)->getJson('/api/leaves');
 
     $response->assertOk()
-        ->assertSee('id="edit_leave_id"', false)
-        ->assertSee('id="approvalLeaveId"', false)
-        ->assertViewHas('leaves', function ($leaves): bool {
-            return $leaves->count() === 10;
-        });
+        ->assertJsonCount(10, 'leaves');
 });
 
 test('leave list displays the email of the user who approved it', function () {
@@ -40,12 +46,14 @@ test('leave list displays the email of the user who approved it', function () {
         'employee_id' => Employee::factory(),
     ]);
 
-    $response = $this->actingAs($approver)->get(route('leaves.index'));
+    $response = $this->actingAs($approver)->getJson('/api/leaves');
 
-    $response->assertOk()->assertSeeText('leave.approver@example.com');
+    $response->assertOk()
+        ->assertJsonFragment(['email' => 'leave.approver@example.com']);
 });
 
 test('Leave can be created', function () {
+    $user = $this->user;
     $leaveData = [
         'employee_id' => Employee::factory()->create()->id,
         'leave_type' => 'Annual',
@@ -54,10 +62,9 @@ test('Leave can be created', function () {
         'reason' => 'Vacation',
     ];
 
-    $response = $this->actingAs($this->user)->post('/leaves', $leaveData);
+    $response = $this->actingAs($user)->postJson('/api/leaves', $leaveData);
 
-    $response->assertStatus(302);
-    $response->assertRedirect('/leaves');
+    $response->assertCreated();
     $this->assertDatabaseCount('leaves', 1);
     $this->assertDatabaseHas('leaves', [
         'employee_id' => $leaveData['employee_id'],
@@ -70,6 +77,7 @@ test('Leave can be created', function () {
 });
 
 test('Leave can be Updated', function () {
+    $user = $this->user;
     $employee = Employee::factory()->create();
     $leave = Leave::factory()->create([
         'employee_id' => $employee->id,
@@ -88,10 +96,9 @@ test('Leave can be Updated', function () {
         'status' => 'approved',
     ];
 
-    $response = $this->actingAs($this->user)->put("/leaves/{$leave->id}", $updateData);
+    $response = $this->actingAs($user)->putJson("/api/leaves/{$leave->id}", $updateData);
 
-    $response->assertStatus(302);
-    $response->assertRedirect('/leaves');
+    $response->assertOk();
     $this->assertDatabaseHas('leaves', [
         'id' => $leave->id,
         'employee_id' => $employee->id,
@@ -105,6 +112,7 @@ test('Leave can be Updated', function () {
 
 test('leave approval can be updated', function () {
     $this->travelTo('2026-10-19 15:49:00');
+    $user = $this->user;
 
     $leave = Leave::factory()->create([
         'status' => 'pending',
@@ -113,36 +121,37 @@ test('leave approval can be updated', function () {
         'employee_id' => Employee::factory(),
     ]);
 
-    $response = $this->actingAs($this->user)->post(route('leave-approval.store'), [
+    $response = $this->actingAs($user)->postJson('/api/leaves/approval', [
         'leave_id' => $leave->id,
         'employee_id' => $leave->employee_id,
         'status' => 'approved',
         'remarks' => 'Approved by manager.',
     ]);
 
-    $response->assertRedirect(route('leaves.index'));
+    $response->assertOk();
     $this->assertDatabaseHas('leaves', [
         'id' => $leave->id,
         'status' => 'approved',
         'remarks' => 'Approved by manager.',
         'approved_at' => '2026-10-19 15:49:00',
-        'user_id' => $this->user->id,
+        'user_id' => $user->id,
     ]);
 });
 
 test('leave approval rejects an invalid status without changing the leave', function () {
+    $user = $this->user;
     $leave = Leave::factory()->create([
         'status' => 'pending',
         'employee_id' => Employee::factory(),
     ]);
 
-    $response = $this->actingAs($this->user)->from(route('leaves.index'))
-        ->post(route('leave-approval.store'), [
-            'leave_id' => $leave->id,
-            'status' => 'invalid',
-        ]);
+    $response = $this->actingAs($user)->postJson('/api/leaves/approval', [
+        'leave_id' => $leave->id,
+        'status' => 'invalid',
+    ]);
 
-    $response->assertSessionHasErrors('status');
+    $response->assertStatus(422)
+        ->assertJsonValidationErrors(['status']);
     $this->assertDatabaseHas('leaves', [
         'id' => $leave->id,
         'status' => 'pending',
@@ -150,18 +159,19 @@ test('leave approval rejects an invalid status without changing the leave', func
 });
 
 test('resetting leave approval to pending clears its approval timestamp', function () {
+    $user = $this->user;
     $leave = Leave::factory()->create([
         'status' => 'approved',
         'approved_at' => '2026-10-18 10:00:00',
         'employee_id' => Employee::factory(),
     ]);
 
-    $response = $this->actingAs($this->user)->post(route('leave-approval.store'), [
+    $response = $this->actingAs($user)->postJson('/api/leaves/approval', [
         'leave_id' => $leave->id,
         'status' => 'pending',
     ]);
 
-    $response->assertRedirect(route('leaves.index'));
+    $response->assertOk();
     $this->assertDatabaseHas('leaves', [
         'id' => $leave->id,
         'status' => 'pending',
@@ -170,6 +180,7 @@ test('resetting leave approval to pending clears its approval timestamp', functi
 });
 
 test('Leave can be Deleted', function () {
+    $user = $this->user;
     $employee = Employee::factory()->create();
     $leave = Leave::factory()->create([
         'employee_id' => $employee->id,
@@ -180,16 +191,16 @@ test('Leave can be Deleted', function () {
         'status' => 'pending',
     ]);
 
-    $response = $this->actingAs($this->user)->delete("/leaves/{$leave->id}");
+    $response = $this->actingAs($user)->deleteJson("/api/leaves/{$leave->id}");
 
-    $response->assertStatus(302);
-    $response->assertRedirect('/leaves');
+    $response->assertOk();
     $this->assertDatabaseMissing('leaves', [
         'id' => $leave->id,
     ]);
 });
 
 test('an employee cannot have multiple leave types on the same day', function () {
+    $user = $this->user;
     $employee = Employee::factory()->create();
 
     Leave::factory()->create([
@@ -200,7 +211,7 @@ test('an employee cannot have multiple leave types on the same day', function ()
         'status' => 'pending',
     ]);
 
-    $response = $this->actingAs($this->user)->post('/leaves', [
+    $response = $this->actingAs($user)->postJson('/api/leaves', [
         'employee_id' => $employee->id,
         'leave_type' => 'Medical',
         'start_date' => '2024-01-01',
@@ -208,12 +219,13 @@ test('an employee cannot have multiple leave types on the same day', function ()
         'reason' => 'Sick leave',
     ]);
 
-    $response->assertStatus(302);
-    $response->assertSessionHasErrors('leave_type');
+    $response->assertStatus(422)
+        ->assertJsonValidationErrors(['leave_type']);
     $this->assertDatabaseCount('leaves', 1);
 });
 
-test('leave page loads leave counts from system configuration', function () {
+test('leave balance endpoint returns leave counts from system configuration', function () {
+    $user = $this->user;
     SystemConfiguration::updateOrCreate(
         ['key' => 'leave'],
         ['value' => [
@@ -222,15 +234,29 @@ test('leave page loads leave counts from system configuration', function () {
             'casual' => 5,
         ]]
     );
+    $employee = Employee::factory()->create();
 
-    $response = $this->actingAs($this->user)->get('/leaves');
+    $response = $this->actingAs($user)->getJson('/api/leaves/balance?' . http_build_query([
+            'employee_id' => $employee->id,
+        ]));
 
-    $response->assertOk()
-        ->assertViewHas('leaveCounts', function ($leaveCounts): bool {
-            return $leaveCounts['Annual'] === 14
-                && $leaveCounts['Medical'] === 7
-                && $leaveCounts['casual'] === 5;
-        });
+    $response->assertOk()->assertJson([
+        'success' => true,
+        'balances' => [
+            'Annual' => [
+                'max_days' => 14,
+                'remaining_days' => 14,
+            ],
+            'Medical' => [
+                'max_days' => 7,
+                'remaining_days' => 7,
+            ],
+            'casual' => [
+                'max_days' => 5,
+                'remaining_days' => 5,
+            ],
+        ],
+    ]);
 });
 
 test('employee remaining leave decreases after taking leave', function () {
@@ -240,8 +266,7 @@ test('employee remaining leave decreases after taking leave', function () {
             'Annual' => 14,
             'Medical' => 7,
             'casual' => 5,
-        ],
-        ]
+        ]]
     );
     $employee = Employee::factory()->create();
     Leave::factory()->create([
@@ -275,8 +300,7 @@ test('employee can not get the leave, when he get the full leave', function () {
             'Annual' => 0,
             'Medical' => 1,
             'casual' => 0,
-        ],
-        ]
+        ]]
     );
     $employee = Employee::factory()->create();
     Leave::factory()->create([
@@ -297,14 +321,14 @@ test('employee can not get the leave, when he get the full leave', function () {
 });
 
 test('employee cannot request leave after using the full allowance', function () {
+    $user = $this->user;
     SystemConfiguration::updateOrCreate(
         ['key' => 'leave'],
         ['value' => [
             'Annual' => 0,
             'Medical' => 1,
             'casual' => 0,
-        ],
-        ]
+        ]]
     );
     $employee = Employee::factory()->create();
     Leave::factory()->create([
@@ -315,7 +339,7 @@ test('employee cannot request leave after using the full allowance', function ()
         'status' => 'approved',
     ]);
 
-    $response = $this->actingAs($this->user)->post('/leaves', [
+    $response = $this->actingAs($user)->postJson('/api/leaves', [
         'employee_id' => $employee->id,
         'leave_type' => 'Medical',
         'start_date' => '2026-10-02',
@@ -324,7 +348,8 @@ test('employee cannot request leave after using the full allowance', function ()
         'status' => 'pending',
     ]);
 
-    $response->assertSessionHasErrors('leave_type');
+    $response->assertStatus(422)
+        ->assertJsonValidationErrors(['leave_type']);
     $this->assertDatabaseCount('leaves', 1);
 });
 
@@ -355,6 +380,7 @@ test('employee remaining leave decreases by requested number of days', function 
 
 test('leave balance endpoint returns the employee balance for the current year', function () {
     $this->travelTo('2026-10-08 12:00:00');
+    $user = $this->user;
 
     SystemConfiguration::updateOrCreate(
         ['key' => 'leave'],
@@ -373,10 +399,10 @@ test('leave balance endpoint returns the employee balance for the current year',
         'status' => 'approved',
     ]);
 
-    $response = $this->actingAs($this->user)->getJson(route('leaves.balance', [
-        'employee_id' => $employee->id,
-        'leave_type' => 'Annual',
-    ]));
+    $response = $this->actingAs($user)->getJson('/api/leaves/balance?' . http_build_query([
+            'employee_id' => $employee->id,
+            'leave_type' => 'Annual',
+        ]));
 
     $response->assertOk()->assertJson([
         'success' => true,
@@ -390,31 +416,35 @@ test('leave balance endpoint returns the employee balance for the current year',
 });
 
 test('leave balance endpoint rejects unsupported leave types', function () {
+    $user = $this->user;
     $employee = Employee::factory()->create();
 
-    $response = $this->actingAs($this->user)->getJson(route('leaves.balance', [
-        'employee_id' => $employee->id,
-        'leave_type' => 'Unpaid',
-    ]));
+    $response = $this->actingAs($user)->getJson('/api/leaves/balance?' . http_build_query([
+            'employee_id' => $employee->id,
+            'leave_type' => 'Unpaid',
+        ]));
 
     $response->assertUnprocessable()
         ->assertJsonValidationErrors('leave_type');
 });
 
 test('leave balance endpoint returns 422 for an unknown employee', function () {
-    $response = $this->actingAs($this->user)->getJson(route('leaves.balance', [
-        'employee_id' => 999999,
-        'leave_type' => 'Annual',
-    ]));
+    $user = $this->user;
+
+    $response = $this->actingAs($user)->getJson('/api/leaves/balance?' . http_build_query([
+            'employee_id' => 999999,
+            'leave_type' => 'Annual',
+        ]));
 
     $response->assertUnprocessable()
         ->assertJsonValidationErrors('employee_id');
 });
 
 test('leave can be created without an end date and defaults to start date', function () {
+    $user = $this->user;
     $employee = Employee::factory()->create();
 
-    $response = $this->actingAs($this->user)->post(route('leaves.store'), [
+    $response = $this->actingAs($user)->postJson('/api/leaves', [
         'employee_id' => $employee->id,
         'leave_type' => 'Annual',
         'start_date' => '2026-10-15',
@@ -422,7 +452,7 @@ test('leave can be created without an end date and defaults to start date', func
         'status' => 'pending',
     ]);
 
-    $response->assertRedirect(route('leaves.index'));
+    $response->assertCreated();
     $this->assertDatabaseHas('leaves', [
         'employee_id' => $employee->id,
         'leave_type' => 'Annual',
@@ -434,6 +464,7 @@ test('leave can be created without an end date and defaults to start date', func
 
 test('leave balance endpoint returns all leave balances when leave_type is omitted', function () {
     $this->travelTo('2026-10-08 12:00:00');
+    $user = $this->user;
     SystemConfiguration::updateOrCreate(
         ['key' => 'leave'],
         ['value' => [
@@ -451,8 +482,9 @@ test('leave balance endpoint returns all leave balances when leave_type is omitt
         'status' => 'approved',
     ]);
 
-    $response = $this->actingAs($this->user)->getJson(route('leaves.balance', ['employee_id' => $employee->id,
-    ]));
+    $response = $this->actingAs($user)->getJson('/api/leaves/balance?' . http_build_query([
+            'employee_id' => $employee->id,
+        ]));
 
     $response->assertOk()->assertJson([
         'success' => true,
@@ -479,22 +511,8 @@ test('leave balance endpoint returns all leave balances when leave_type is omitt
     ]);
 });
 
-test('leave form contains approved at, approved user and leave count elements', function () {
-    $response = $this->actingAs($this->user)->get(route('leaves.index'));
-
-    $response->assertOk()
-        ->assertSee('Approved At', false)
-        ->assertSee('Approved User', false)
-        ->assertSee('id="leaveApprovedAt"', false)
-        ->assertSee('id="leaveApprovedUser"', false)
-        ->assertSee('id="leaveApprovalSection"', false)
-        ->assertSee('id="approvalApprovedAtDisplay"', false)
-        ->assertSee('id="approvalApprovedUserDisplay"', false)
-        ->assertSee('id="leaveDaysCountText"', false)
-        ->assertSee('id="leaveDaysCount"', false);
-});
-
 test('updating leave dates updates the leave record and employee remaining leave count', function () {
+    $user = $this->user;
     SystemConfiguration::updateOrCreate(
         ['key' => 'leave'],
         ['value' => [
@@ -516,7 +534,7 @@ test('updating leave dates updates the leave record and employee remaining leave
 
     expect(LeaveSupport::getRemainingDays($employee->id, 'Annual', 2026))->toBe(9);
 
-    $response = $this->actingAs($this->user)->put(route('leaves.update', $leave->id), [
+    $response = $this->actingAs($user)->putJson("/api/leaves/{$leave->id}", [
         'employee_id' => $employee->id,
         'leave_type' => 'Annual',
         'start_date' => '2026-10-01',
@@ -525,7 +543,7 @@ test('updating leave dates updates the leave record and employee remaining leave
         'status' => 'approved',
     ]);
 
-    $response->assertRedirect(route('leaves.index'));
+    $response->assertOk();
     $this->assertDatabaseHas('leaves', [
         'id' => $leave->id,
         'start_date' => '2026-10-01',
@@ -537,6 +555,7 @@ test('updating leave dates updates the leave record and employee remaining leave
 });
 
 test('leave balance endpoint excludes current leave being updated when calculating remaining count', function () {
+    $user = $this->user;
     SystemConfiguration::updateOrCreate(
         ['key' => 'leave'],
         ['value' => [
@@ -555,22 +574,23 @@ test('leave balance endpoint excludes current leave being updated when calculati
         'status' => 'approved',
     ]);
 
-    $respWithout = $this->actingAs($this->user)->getJson(route('leaves.balance', [
-        'employee_id' => $employee->id,
-        'leave_type' => 'Annual',
-    ]));
+    $respWithout = $this->actingAs($user)->getJson('/api/leaves/balance?' . http_build_query([
+            'employee_id' => $employee->id,
+            'leave_type' => 'Annual',
+        ]));
     $respWithout->assertOk()->assertJsonPath('balance.remaining_days', 10);
 
-    $respWith = $this->actingAs($this->user)->getJson(route('leaves.balance', [
-        'employee_id' => $employee->id,
-        'leave_type' => 'Annual',
-        'exclude_leave_id' => $leave->id,
-    ]));
+    $respWith = $this->actingAs($user)->getJson('/api/leaves/balance?' . http_build_query([
+            'employee_id' => $employee->id,
+            'leave_type' => 'Annual',
+            'exclude_leave_id' => $leave->id,
+        ]));
     $respWith->assertOk()->assertJsonPath('balance.remaining_days', 14);
 });
 
 test('updating leave status to approved sets approved_at and user_id', function () {
     $this->travelTo('2026-10-27 10:00:00');
+    $user = $this->user;
 
     $employee = Employee::factory()->create();
     $leave = Leave::factory()->create([
@@ -583,7 +603,7 @@ test('updating leave status to approved sets approved_at and user_id', function 
         'user_id' => null,
     ]);
 
-    $response = $this->actingAs($this->user)->put(route('leaves.update', $leave->id), [
+    $response = $this->actingAs($user)->putJson("/api/leaves/{$leave->id}", [
         'employee_id' => $employee->id,
         'leave_type' => 'Annual',
         'start_date' => '2026-10-01',
@@ -592,11 +612,11 @@ test('updating leave status to approved sets approved_at and user_id', function 
         'status' => 'approved',
     ]);
 
-    $response->assertRedirect(route('leaves.index'));
+    $response->assertOk();
     $this->assertDatabaseHas('leaves', [
         'id' => $leave->id,
         'status' => 'approved',
         'approved_at' => '2026-10-27 10:00:00',
-        'user_id' => $this->user->id,
+        'user_id' => $user->id,
     ]);
 });
