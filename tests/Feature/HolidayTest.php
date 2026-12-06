@@ -22,7 +22,7 @@ test('holiday page loads successfully', function () {
         ->assertSee('<div id="app"></div>', false);
 });
 
-test('holiday list api returns created holidays', function () {
+test('holiday list returns created holidays', function () {
     $user = $this->user;
     Holiday::factory()->count(10)->create();
 
