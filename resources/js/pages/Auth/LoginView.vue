@@ -63,11 +63,11 @@ const handleAccountCreated = () => {
 </script>
 
 <template>
-    <main class="flex min-h-screen items-center justify-center bg-gray-100 px-4 py-8">
-        <div class="w-full max-w-md bg-white rounded-xl border border-gray-200 shadow-sm p-6 space-y-5">
+    <main class="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#c4dcff] via-[#d6e6ff] to-[#e8f1ff] px-4 py-8">
+        <div class="w-full max-w-md bg-surface rounded-xl border border-blue-200/90 shadow-md p-6 space-y-5">
             <div>
-                <h1 class="text-xl font-bold text-gray-900">Log in to {{ appName }}</h1>
-                <p class="mt-1 text-xs text-gray-500">Welcome back! Please enter your details.</p>
+                <h1 class="text-xl font-bold text-primary">Log in to {{ appName }}</h1>
+                <p class="mt-1 text-xs text-primary/70">Welcome back! Please enter your details.</p>
             </div>
 
             <ModalErrorSummary :errors="errors" :message="generalError" />
@@ -83,7 +83,7 @@ const handleAccountCreated = () => {
 
             <form @submit.prevent="submitLogin" class="space-y-4">
                 <div>
-                    <label class="block text-xs font-medium text-gray-700 mb-1">
+                    <label class="block text-xs font-medium text-primary/85 mb-1">
                         Username or Email <span class="text-red-500">*</span>
                     </label>
                     <input
@@ -92,14 +92,14 @@ const handleAccountCreated = () => {
                         required
                         autofocus
                         placeholder="Enter username or email"
-                        :class="errors.email ? 'border-red-400 bg-red-50/30' : 'border-gray-200'"
-                        class="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary"
+                        :class="errors.email ? 'border-red-400 bg-red-50/30' : 'border-blue-200'"
+                        class="w-full border rounded-lg bg-ice-soft/60 px-3 py-2 text-sm text-primary focus:outline-none focus:border-secondary focus:bg-surface"
                     />
                     <p v-if="errors.email" class="mt-1 text-xs text-red-600">{{ errors.email[0] }}</p>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-medium text-gray-700 mb-1">
+                    <label class="block text-xs font-medium text-primary/85 mb-1">
                         Password <span class="text-red-500">*</span>
                     </label>
                     <input
@@ -107,8 +107,8 @@ const handleAccountCreated = () => {
                         type="password"
                         required
                         placeholder="••••••••"
-                        :class="errors.password ? 'border-red-400 bg-red-50/30' : 'border-gray-200'"
-                        class="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary"
+                        :class="errors.password ? 'border-red-400 bg-red-50/30' : 'border-blue-200'"
+                        class="w-full border rounded-lg bg-ice-soft/60 px-3 py-2 text-sm text-primary focus:outline-none focus:border-secondary focus:bg-surface"
                     />
                     <p v-if="errors.password" class="mt-1 text-xs text-red-600">{{ errors.password[0] }}</p>
                 </div>
@@ -116,7 +116,7 @@ const handleAccountCreated = () => {
                 <button
                     type="submit"
                     :disabled="isSubmitting"
-                    class="w-full inline-flex items-center justify-center gap-2 h-10 bg-primary text-white text-sm font-medium rounded-lg hover:opacity-90 disabled:opacity-50 transition-opacity cursor-pointer"
+                    class="w-full inline-flex items-center justify-center gap-2 h-10 bg-primary text-white text-sm font-medium rounded-lg hover:bg-accent disabled:opacity-50 transition-colors cursor-pointer"
                 >
                     <LogIn class="w-4 h-4" />
                     <span>{{ isSubmitting ? 'Signing in...' : 'Log in' }}</span>

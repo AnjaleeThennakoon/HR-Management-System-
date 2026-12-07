@@ -242,69 +242,69 @@ onMounted(() => fetchEmployees())
         >
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                    <label class="block text-xs font-medium text-gray-700 mb-1">Employee ID *</label>
+                    <label class="block text-xs font-medium text-primary/85 mb-1">Employee ID *</label>
                     <input
                         v-model="form.employee_id"
                         type="text"
                         placeholder="EMP001"
                         :disabled="!isAdmin"
                         required
-                        class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary disabled:bg-gray-100 disabled:text-gray-500"
+                        class="w-full border border-blue-200 rounded-lg bg-ice-soft/60 px-3 py-2 text-sm text-primary focus:outline-none focus:border-secondary disabled:bg-ice/60 disabled:text-primary/55"
                     />
                     <p v-if="errors.employee_id" class="mt-1 text-xs text-red-600">{{ errors.employee_id[0] }}</p>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-medium text-gray-700 mb-1">NIC *</label>
+                    <label class="block text-xs font-medium text-primary/85 mb-1">NIC *</label>
                     <input
                         v-model="form.nic"
                         type="text"
                         placeholder="200012345678"
                         required
-                        class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary"
+                        class="w-full border border-blue-200 rounded-lg bg-ice-soft/60 px-3 py-2 text-sm text-primary focus:outline-none focus:border-secondary"
                     />
                     <p v-if="errors.nic" class="mt-1 text-xs text-red-600">{{ errors.nic[0] }}</p>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-medium text-gray-700 mb-1">First Name *</label>
+                    <label class="block text-xs font-medium text-primary/85 mb-1">First Name *</label>
                     <input
                         v-model="form.first_name"
                         type="text"
                         required
-                        class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary"
+                        class="w-full border border-blue-200 rounded-lg bg-ice-soft/60 px-3 py-2 text-sm text-primary focus:outline-none focus:border-secondary"
                     />
                     <p v-if="errors.first_name" class="mt-1 text-xs text-red-600">{{ errors.first_name[0] }}</p>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-medium text-gray-700 mb-1">Last Name *</label>
+                    <label class="block text-xs font-medium text-primary/85 mb-1">Last Name *</label>
                     <input
                         v-model="form.last_name"
                         type="text"
                         required
-                        class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary"
+                        class="w-full border border-blue-200 rounded-lg bg-ice-soft/60 px-3 py-2 text-sm text-primary focus:outline-none focus:border-secondary"
                     />
                     <p v-if="errors.last_name" class="mt-1 text-xs text-red-600">{{ errors.last_name[0] }}</p>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-medium text-gray-700 mb-1">Date of Birth *</label>
+                    <label class="block text-xs font-medium text-primary/85 mb-1">Date of Birth *</label>
                     <input
                         v-model="form.date_of_birth"
                         type="date"
                         required
-                        class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary"
+                        class="w-full border border-blue-200 rounded-lg bg-ice-soft/60 px-3 py-2 text-sm text-primary focus:outline-none focus:border-secondary"
                     />
                     <p v-if="errors.date_of_birth" class="mt-1 text-xs text-red-600">{{ errors.date_of_birth[0] }}</p>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-medium text-gray-700 mb-1">Gender *</label>
+                    <label class="block text-xs font-medium text-primary/85 mb-1">Gender *</label>
                     <select
                         v-model="form.gender"
                         required
-                        class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-primary"
+                        class="w-full border border-blue-200 rounded-lg px-3 py-2 text-sm bg-ice-soft/60 text-primary focus:outline-none focus:border-secondary"
                     >
                         <option value="Male">Male</option>
                         <option value="Female">Female</option>
@@ -314,19 +314,19 @@ onMounted(() => fetchEmployees())
                 </div>
 
                 <div>
-                    <label class="block text-xs font-medium text-gray-700 mb-1">Phone *</label>
+                    <label class="block text-xs font-medium text-primary/85 mb-1">Phone *</label>
                     <input
                         v-model="form.phone"
                         type="text"
                         placeholder="0771234567"
                         required
-                        class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary"
+                        class="w-full border border-blue-200 rounded-lg bg-ice-soft/60 px-3 py-2 text-sm text-primary focus:outline-none focus:border-secondary"
                     />
                     <p v-if="errors.phone" class="mt-1 text-xs text-red-600">{{ errors.phone[0] }}</p>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-medium text-gray-700 mb-1">Basic Salary (Rs.) *</label>
+                    <label class="block text-xs font-medium text-primary/85 mb-1">Basic Salary (Rs.) *</label>
                     <input
                         v-model="form.salary"
                         type="number"
@@ -334,18 +334,18 @@ onMounted(() => fetchEmployees())
                         placeholder="50000.00"
                         :disabled="!isAdmin"
                         required
-                        class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary disabled:bg-gray-100 disabled:text-gray-500"
+                        class="w-full border border-blue-200 rounded-lg bg-ice-soft/60 px-3 py-2 text-sm text-primary focus:outline-none focus:border-secondary disabled:bg-ice/60 disabled:text-primary/55"
                     />
                     <p v-if="errors.salary" class="mt-1 text-xs text-red-600">{{ errors.salary[0] }}</p>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-medium text-gray-700 mb-1">Department *</label>
+                    <label class="block text-xs font-medium text-primary/85 mb-1">Department *</label>
                     <select
                         v-model="form.department_id"
                         :disabled="!isAdmin"
                         required
-                        class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-primary disabled:bg-gray-100 disabled:text-gray-500"
+                        class="w-full border border-blue-200 rounded-lg px-3 py-2 text-sm bg-ice-soft/60 text-primary focus:outline-none focus:border-secondary disabled:bg-ice/60 disabled:text-primary/55"
                     >
                         <option value="" disabled>Select Department</option>
                         <option v-for="dept in departments" :key="dept.id" :value="dept.id">
@@ -356,12 +356,12 @@ onMounted(() => fetchEmployees())
                 </div>
 
                 <div>
-                    <label class="block text-xs font-medium text-gray-700 mb-1">Designation *</label>
+                    <label class="block text-xs font-medium text-primary/85 mb-1">Designation *</label>
                     <select
                         v-model="form.designation_id"
                         :disabled="!isAdmin"
                         required
-                        class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-primary disabled:bg-gray-100 disabled:text-gray-500"
+                        class="w-full border border-blue-200 rounded-lg px-3 py-2 text-sm bg-ice-soft/60 text-primary focus:outline-none focus:border-secondary disabled:bg-ice/60 disabled:text-primary/55"
                     >
                         <option value="" disabled>Select Designation</option>
                         <option v-for="desig in designations" :key="desig.id" :value="desig.id">
@@ -372,37 +372,37 @@ onMounted(() => fetchEmployees())
                 </div>
 
                 <div>
-                    <label class="block text-xs font-medium text-gray-700 mb-1">Shift In *</label>
+                    <label class="block text-xs font-medium text-primary/85 mb-1">Shift In *</label>
                     <input
                         v-model="form.shift_in"
                         type="time"
                         :disabled="!isAdmin"
                         required
-                        class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary disabled:bg-gray-100 disabled:text-gray-500"
+                        class="w-full border border-blue-200 rounded-lg bg-ice-soft/60 px-3 py-2 text-sm text-primary focus:outline-none focus:border-secondary disabled:bg-ice/60 disabled:text-primary/55"
                     />
                     <p v-if="errors.shift_in" class="mt-1 text-xs text-red-600">{{ errors.shift_in[0] }}</p>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-medium text-gray-700 mb-1">Shift Out *</label>
+                    <label class="block text-xs font-medium text-primary/85 mb-1">Shift Out *</label>
                     <input
                         v-model="form.shift_out"
                         type="time"
                         :disabled="!isAdmin"
                         required
-                        class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary disabled:bg-gray-100 disabled:text-gray-500"
+                        class="w-full border border-blue-200 rounded-lg bg-ice-soft/60 px-3 py-2 text-sm text-primary focus:outline-none focus:border-secondary disabled:bg-ice/60 disabled:text-primary/55"
                     />
                     <p v-if="errors.shift_out" class="mt-1 text-xs text-red-600">{{ errors.shift_out[0] }}</p>
                 </div>
 
                 <div class="sm:col-span-2">
-                    <label class="block text-xs font-medium text-gray-700 mb-1">Address *</label>
+                    <label class="block text-xs font-medium text-primary/85 mb-1">Address *</label>
                     <input
                         v-model="form.address"
                         type="text"
                         placeholder="Colombo"
                         required
-                        class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary"
+                        class="w-full border border-blue-200 rounded-lg bg-ice-soft/60 px-3 py-2 text-sm text-primary focus:outline-none focus:border-secondary"
                     />
                     <p v-if="errors.address" class="mt-1 text-xs text-red-600">{{ errors.address[0] }}</p>
                 </div>

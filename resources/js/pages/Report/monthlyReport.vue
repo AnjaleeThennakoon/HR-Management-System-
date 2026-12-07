@@ -52,7 +52,7 @@ onMounted(fetchMonthlyReport)
                 v-model="selectedMonth"
                 @change="fetchMonthlyReport"
                 type="month"
-                class="border border-gray-200 rounded-lg px-3 py-1.5 text-sm text-gray-700 focus:outline-none focus:border-primary"
+                class="border border-blue-200 rounded-lg bg-surface px-3 py-1.5 text-sm text-primary focus:outline-none focus:border-secondary"
             />
         </template>
 

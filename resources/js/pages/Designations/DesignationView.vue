@@ -156,21 +156,21 @@ onUnmounted(() => clearTimeout(searchTimeout))
         >
             <template #cell(name)="{ item }">
                 <div class="flex items-center gap-2.5">
-                    <div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-indigo-50 border border-indigo-100 text-[11px] font-bold text-indigo-700">
+                    <div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-ice border border-blue-200 text-[11px] font-bold text-secondary">
                         {{ (item.name || '').slice(0, 2).toUpperCase() }}
                     </div>
-                    <span class="font-semibold text-gray-900">{{ item.name }}</span>
+                    <span class="font-semibold text-primary">{{ item.name }}</span>
                 </div>
             </template>
 
             <template #cell(upper_level)="{ item }">
-                <span class="inline-flex items-center rounded-full bg-gray-100 border border-gray-200/60 px-2.5 py-0.5 text-xs font-medium text-gray-700">
+                <span class="inline-flex items-center rounded-full bg-ice-soft border border-blue-200/80 px-2.5 py-0.5 text-xs font-medium text-primary/80">
                     {{ resolveUpperLevelName(item) }}
                 </span>
             </template>
 
             <template #cell(level)="{ value }">
-                <span class="inline-flex items-center rounded-full bg-indigo-50 border border-indigo-100 px-2.5 py-0.5 text-xs font-bold text-indigo-700">
+                <span class="inline-flex items-center rounded-full bg-ice border border-blue-200 px-2.5 py-0.5 text-xs font-bold text-secondary">
                     L{{ value }}
                 </span>
             </template>
@@ -208,7 +208,7 @@ onUnmounted(() => clearTimeout(searchTimeout))
             <ModalErrorSummary :errors="errors" :message="generalModalError" />
 
             <div>
-                <label class="block text-xs font-medium text-gray-700 mb-1">
+                <label class="block text-xs font-medium text-primary/85 mb-1">
                     Designation Name <span class="text-red-500">*</span>
                 </label>
                 <input
@@ -216,20 +216,20 @@ onUnmounted(() => clearTimeout(searchTimeout))
                     type="text"
                     required
                     placeholder="e.g. Software Engineer"
-                    :class="errors.name ? 'border-red-400 bg-red-50/30' : 'border-gray-200'"
-                    class="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary"
+                    :class="errors.name ? 'border-red-400 bg-red-50/30' : 'border-blue-200'"
+                    class="w-full border rounded-lg bg-ice-soft/60 px-3 py-2 text-sm text-primary focus:outline-none focus:border-secondary"
                 />
                 <p v-if="errors.name" class="mt-1 text-xs text-red-600">{{ errors.name[0] }}</p>
             </div>
 
             <div>
-                <label class="block text-xs font-medium text-gray-700 mb-1">
+                <label class="block text-xs font-medium text-primary/85 mb-1">
                     Upper Level
                 </label>
                 <select
                     v-model="form.upper_level"
-                    :class="errors.upper_level ? 'border-red-400 bg-red-50/30' : 'border-gray-200'"
-                    class="w-full border rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-primary"
+                    :class="errors.upper_level ? 'border-red-400 bg-red-50/30' : 'border-blue-200'"
+                    class="w-full border rounded-lg px-3 py-2 text-sm bg-ice-soft/60 text-primary focus:outline-none focus:border-secondary"
                 >
                     <option value="">— None (Top Level) —</option>
                     <option

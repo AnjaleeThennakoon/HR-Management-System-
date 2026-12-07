@@ -57,7 +57,7 @@ onMounted(fetchLeaveReport)
                 v-model="selectedMonth"
                 @change="fetchLeaveReport"
                 type="month"
-                class="border border-gray-200 rounded-lg px-3 py-1.5 text-sm text-gray-700 focus:outline-none focus:border-primary"
+                class="border border-blue-200 rounded-lg bg-surface px-3 py-1.5 text-sm text-primary focus:outline-none focus:border-secondary"
             />
         </template>
 
@@ -69,11 +69,11 @@ onMounted(fetchLeaveReport)
             empty-message="No leave records found for this month."
         >
             <template #cell(staff_name)="{ value }">
-                <span class="font-medium text-gray-900">{{ value }}</span>
+                <span class="font-medium text-primary">{{ value }}</span>
             </template>
 
             <template #cell(status)="{ value }">
-                <span class="inline-flex rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-semibold capitalize text-gray-700">
+                <span class="inline-flex rounded-full bg-ice border border-blue-200 px-2.5 py-0.5 text-xs font-semibold capitalize text-secondary">
                     {{ value || '-' }}
                 </span>
             </template>

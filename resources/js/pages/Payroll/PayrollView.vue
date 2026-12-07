@@ -222,16 +222,16 @@ onUnmounted(() => clearTimeout(searchTimeout))
             <div class="flex items-center gap-3">
                 <div
                     v-if="isAdmin"
-                    class="rounded-xl bg-gray-100 border border-gray-200/60 px-3.5 py-1.5 text-right"
+                    class="rounded-xl bg-ice border border-blue-200 px-3.5 py-1.5 text-right"
                 >
-                    <p class="text-[10px] font-bold uppercase tracking-wider text-gray-500">Payroll records</p>
-                    <p class="text-base font-bold text-gray-900 leading-tight">{{ totalRecords }}</p>
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-primary/65">Payroll records</p>
+                    <p class="text-base font-bold text-primary leading-tight">{{ totalRecords }}</p>
                 </div>
 
                 <button
                     v-if="isAdmin"
                     @click="openGenerateModal"
-                    class="inline-flex items-center gap-1.5 bg-primary text-white px-4 py-2.5 rounded-lg text-sm font-semibold shadow-sm hover:bg-gray-800 active:scale-[0.98] transition-all whitespace-nowrap cursor-pointer"
+                    class="inline-flex items-center gap-1.5 bg-primary text-white px-4 py-2.5 rounded-lg text-sm font-semibold shadow-sm hover:bg-accent active:scale-[0.98] transition-all whitespace-nowrap cursor-pointer"
                 >
                     <Plus class="w-4 h-4" />
                     <span>Process Payment</span>
@@ -250,7 +250,7 @@ onUnmounted(() => clearTimeout(searchTimeout))
             <template #filters>
                 <select
                     v-model="filterMonth"
-                    class="border border-gray-200 rounded-lg px-3 py-2 text-sm bg-white text-gray-700 focus:outline-none focus:border-primary"
+                    class="border border-blue-200 rounded-lg px-3 py-2 text-sm bg-surface text-primary focus:outline-none focus:border-secondary"
                 >
                     <option value="">All Months</option>
                     <option v-for="(label, idx) in monthNames" :key="label" :value="idx + 1">
@@ -260,7 +260,7 @@ onUnmounted(() => clearTimeout(searchTimeout))
 
                 <select
                     v-model="filterYear"
-                    class="border border-gray-200 rounded-lg px-3 py-2 text-sm bg-white text-gray-700 focus:outline-none focus:border-primary"
+                    class="border border-blue-200 rounded-lg px-3 py-2 text-sm bg-surface text-primary focus:outline-none focus:border-secondary"
                 >
                     <option value="">All Years</option>
                     <option v-for="y in yearOptions" :key="y" :value="y">
@@ -271,37 +271,37 @@ onUnmounted(() => clearTimeout(searchTimeout))
 
             <template #cell(employee)="{ item }">
                 <div>
-                    <span class="font-medium text-gray-800 whitespace-nowrap">
+                    <span class="font-medium text-primary whitespace-nowrap">
                         {{ item.employee ? `${item.employee.first_name} ${item.employee.last_name}` : (item.employee_name || '-') }}
                     </span>
-                    <p class="text-xs text-gray-400">
+                    <p class="text-xs text-primary/55">
                         ID: #{{ item.employee?.employee_id || item.employee_id || '-' }}
                     </p>
                 </div>
             </template>
 
             <template #cell(pay_period)="{ item }">
-                <span class="whitespace-nowrap text-gray-600">{{ formatPeriod(item) }}</span>
+                <span class="whitespace-nowrap text-primary/75">{{ formatPeriod(item) }}</span>
             </template>
 
             <template #cell(basic_salary)="{ value }">
-                <span class="whitespace-nowrap text-gray-600">{{ formatCurrency(value) }}</span>
+                <span class="whitespace-nowrap text-primary/75">{{ formatCurrency(value) }}</span>
             </template>
 
             <template #cell(allowances)="{ item }">
-                <span class="whitespace-nowrap text-gray-600">{{ formatCurrency(item.allowances ?? item.total_allowances) }}</span>
+                <span class="whitespace-nowrap text-primary/75">{{ formatCurrency(item.allowances ?? item.total_allowances) }}</span>
             </template>
 
             <template #cell(deductions)="{ item }">
-                <span class="whitespace-nowrap text-gray-600">{{ formatCurrency(item.deductions ?? item.total_deductions) }}</span>
+                <span class="whitespace-nowrap text-primary/75">{{ formatCurrency(item.deductions ?? item.total_deductions) }}</span>
             </template>
 
             <template #cell(epf)="{ item }">
-                <span class="whitespace-nowrap text-gray-600">{{ formatCurrency(item.EPF ?? item.epf ?? item.epf_employee) }}</span>
+                <span class="whitespace-nowrap text-primary/75">{{ formatCurrency(item.EPF ?? item.epf ?? item.epf_employee) }}</span>
             </template>
 
             <template #cell(net_salary)="{ value }">
-                <span class="font-semibold text-gray-900 whitespace-nowrap">
+                <span class="font-semibold text-primary whitespace-nowrap">
                     {{ formatCurrency(value) }}
                 </span>
             </template>
@@ -309,7 +309,7 @@ onUnmounted(() => clearTimeout(searchTimeout))
             <template #actions="{ item }">
                 <button
                     @click="openPayslipModal(item)"
-                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition cursor-pointer whitespace-nowrap"
+                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium bg-ice text-secondary border border-blue-200 hover:bg-blue-200/70 transition cursor-pointer whitespace-nowrap"
                     title="View Payslip"
                 >
                     <Eye class="w-3.5 h-3.5" />
@@ -332,14 +332,14 @@ onUnmounted(() => clearTimeout(searchTimeout))
             <ModalErrorSummary :errors="errors" :message="generalModalError" />
 
             <div>
-                <label class="block text-xs font-medium text-gray-700 mb-1">
+                <label class="block text-xs font-medium text-primary/85 mb-1">
                     Employee <span class="text-red-500">*</span>
                 </label>
                 <select
                     v-model="form.employee_id"
                     required
-                    :class="errors.employee_id ? 'border-red-400 bg-red-50/30' : 'border-gray-200'"
-                    class="w-full border rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-primary"
+                    :class="errors.employee_id ? 'border-red-400 bg-red-50/30' : 'border-blue-200'"
+                    class="w-full border rounded-lg px-3 py-2 text-sm bg-ice-soft/60 text-primary focus:outline-none focus:border-secondary"
                 >
                     <option value="" disabled>Select an employee...</option>
                     <option v-for="emp in employees" :key="emp.id" :value="emp.id">
@@ -351,14 +351,14 @@ onUnmounted(() => clearTimeout(searchTimeout))
 
             <div class="grid grid-cols-2 gap-3">
                 <div>
-                    <label class="block text-xs font-medium text-gray-700 mb-1">
+                    <label class="block text-xs font-medium text-primary/85 mb-1">
                         Month <span class="text-red-500">*</span>
                     </label>
                     <select
                         v-model="form.month"
                         required
-                        :class="errors.month ? 'border-red-400 bg-red-50/30' : 'border-gray-200'"
-                        class="w-full border rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-primary"
+                        :class="errors.month ? 'border-red-400 bg-red-50/30' : 'border-blue-200'"
+                        class="w-full border rounded-lg px-3 py-2 text-sm bg-ice-soft/60 text-primary focus:outline-none focus:border-secondary"
                     >
                         <option v-for="(label, idx) in monthNames" :key="label" :value="idx + 1">
                             {{ label }}
@@ -376,14 +376,14 @@ onUnmounted(() => clearTimeout(searchTimeout))
                 </div>
 
                 <div>
-                    <label class="block text-xs font-medium text-gray-700 mb-1">
+                    <label class="block text-xs font-medium text-primary/85 mb-1">
                         Year <span class="text-red-500">*</span>
                     </label>
                     <select
                         v-model="form.year"
                         required
-                        :class="errors.year ? 'border-red-400 bg-red-50/30' : 'border-gray-200'"
-                        class="w-full border rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-primary"
+                        :class="errors.year ? 'border-red-400 bg-red-50/30' : 'border-blue-200'"
+                        class="w-full border rounded-lg px-3 py-2 text-sm bg-ice-soft/60 text-primary focus:outline-none focus:border-secondary"
                     >
                         <option v-for="y in modalYearOptions" :key="y" :value="y">
                             {{ y }}
@@ -393,8 +393,8 @@ onUnmounted(() => clearTimeout(searchTimeout))
                 </div>
             </div>
 
-            <div class="rounded-lg bg-gray-50 border border-gray-100 p-3 text-xs text-gray-600">
-                <span class="font-medium text-gray-800">Notice:</span> Overtime allowances and late/no-pay deductions are automatically evaluated from finalized attendance.
+            <div class="rounded-lg bg-ice/50 border border-blue-200/80 p-3 text-xs text-primary/80">
+                <span class="font-medium text-primary">Notice:</span> Overtime allowances and late/no-pay deductions are automatically evaluated from finalized attendance.
             </div>
         </BaseModal>
 
@@ -406,33 +406,33 @@ onUnmounted(() => clearTimeout(searchTimeout))
             @close="isPayslipModalOpen = false"
             @submit="printPayslip"
         >
-            <div v-if="payslipData" id="printablePayslip" class="space-y-5 text-sm text-gray-800">
-                <div class="grid gap-4 rounded-xl border border-gray-200 bg-gray-50 p-4 sm:grid-cols-2">
+            <div v-if="payslipData" id="printablePayslip" class="space-y-5 text-sm text-primary/85">
+                <div class="grid gap-4 rounded-xl border border-blue-200 bg-ice/60 p-4 sm:grid-cols-2">
                     <div>
-                        <h4 class="font-bold text-gray-900">{{ payslipData.employeeName }}</h4>
-                        <p class="text-xs text-gray-500">Employee ID #{{ payslipData.employeeCode }}</p>
+                        <h4 class="font-bold text-primary">{{ payslipData.employeeName }}</h4>
+                        <p class="text-xs text-primary/65">Employee ID #{{ payslipData.employeeCode }}</p>
                     </div>
-                    <div class="grid grid-cols-2 gap-3 text-xs sm:border-l sm:border-gray-200 sm:pl-4">
+                    <div class="grid grid-cols-2 gap-3 text-xs sm:border-l sm:border-blue-200 sm:pl-4">
                         <div>
-                            <span class="block text-[10px] font-bold uppercase text-gray-400">Department</span>
-                            <span class="font-semibold text-gray-800">{{ payslipData.department }}</span>
+                            <span class="block text-[10px] font-bold uppercase text-primary/55">Department</span>
+                            <span class="font-semibold text-primary">{{ payslipData.department }}</span>
                         </div>
                         <div>
-                            <span class="block text-[10px] font-bold uppercase text-gray-400">Designation</span>
-                            <span class="font-semibold text-gray-800">{{ payslipData.designation }}</span>
+                            <span class="block text-[10px] font-bold uppercase text-primary/55">Designation</span>
+                            <span class="font-semibold text-primary">{{ payslipData.designation }}</span>
                         </div>
                     </div>
                 </div>
 
-                <div class="overflow-hidden rounded-lg border border-gray-200">
+                <div class="overflow-hidden rounded-lg border border-blue-200 bg-surface">
                     <table class="w-full text-xs">
-                        <thead class="bg-gray-50 text-left text-[11px] uppercase text-gray-500 border-b border-gray-200">
+                        <thead class="bg-ice/70 text-left text-[11px] uppercase text-primary/75 border-b border-blue-200">
                         <tr>
                             <th class="px-4 py-2.5">Income Details</th>
                             <th class="px-4 py-2.5 text-right">Amount (Rs.)</th>
                         </tr>
                         </thead>
-                        <tbody class="divide-y divide-gray-100">
+                        <tbody class="divide-y divide-blue-100">
                         <tr>
                             <td class="px-4 py-2.5 font-medium">Basic Salary</td>
                             <td class="px-4 py-2.5 text-right font-semibold">{{ formatCurrency(payslipData.basic) }}</td>
@@ -441,7 +441,7 @@ onUnmounted(() => clearTimeout(searchTimeout))
                             <td class="px-4 py-2.5 font-medium">Allowances / Overtime</td>
                             <td class="px-4 py-2.5 text-right font-semibold text-emerald-700">{{ formatCurrency(payslipData.allowances) }}</td>
                         </tr>
-                        <tr class="bg-emerald-50/50 font-bold text-gray-900">
+                        <tr class="bg-ice/50 font-bold text-primary">
                             <td class="px-4 py-2.5">Total Income</td>
                             <td class="px-4 py-2.5 text-right">{{ formatCurrency(payslipData.gross) }}</td>
                         </tr>
@@ -449,15 +449,15 @@ onUnmounted(() => clearTimeout(searchTimeout))
                     </table>
                 </div>
 
-                <div class="overflow-hidden rounded-lg border border-gray-200">
+                <div class="overflow-hidden rounded-lg border border-blue-200 bg-surface">
                     <table class="w-full text-xs">
-                        <thead class="bg-gray-50 text-left text-[11px] uppercase text-gray-500 border-b border-gray-200">
+                        <thead class="bg-ice/70 text-left text-[11px] uppercase text-primary/75 border-b border-blue-200">
                         <tr>
                             <th class="px-4 py-2.5">Deduction Details</th>
                             <th class="px-4 py-2.5 text-right">Amount (Rs.)</th>
                         </tr>
                         </thead>
-                        <tbody class="divide-y divide-gray-100">
+                        <tbody class="divide-y divide-blue-100">
                         <tr>
                             <td class="px-4 py-2.5 font-medium">Late / No-Pay Deductions</td>
                             <td class="px-4 py-2.5 text-right font-semibold text-red-600">{{ formatCurrency(payslipData.attendanceDeductions) }}</td>
@@ -466,7 +466,7 @@ onUnmounted(() => clearTimeout(searchTimeout))
                             <td class="px-4 py-2.5 font-medium">EPF Contribution (Employee 8%)</td>
                             <td class="px-4 py-2.5 text-right font-semibold text-red-600">{{ formatCurrency(payslipData.epf) }}</td>
                         </tr>
-                        <tr class="bg-gray-50 font-bold text-primary">
+                        <tr class="bg-ice/50 font-bold text-primary">
                             <td class="px-4 py-2.5">Total Deductions</td>
                             <td class="px-4 py-2.5 text-right text-red-600">{{ formatCurrency(payslipData.deductions) }}</td>
                         </tr>
@@ -474,7 +474,7 @@ onUnmounted(() => clearTimeout(searchTimeout))
                     </table>
                 </div>
 
-                <div class="flex items-center justify-between rounded-lg bg-gray-900 px-4 py-3 text-white font-bold">
+                <div class="flex items-center justify-between rounded-lg bg-primary px-4 py-3 text-white font-bold">
                     <span class="text-xs uppercase tracking-wide">Net Salary Received</span>
                     <span class="text-base">Rs. {{ formatCurrency(payslipData.net) }}</span>
                 </div>
@@ -484,14 +484,14 @@ onUnmounted(() => clearTimeout(searchTimeout))
                 <button
                     type="button"
                     @click="isPayslipModalOpen = false"
-                    class="px-4 py-2 rounded-lg border border-gray-200 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 cursor-pointer"
+                    class="px-4 py-2 rounded-lg border border-blue-200 bg-surface text-sm font-medium text-primary hover:bg-ice cursor-pointer"
                 >
                     Close
                 </button>
                 <button
                     type="button"
                     @click="printPayslip"
-                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-white text-sm font-medium hover:opacity-90 cursor-pointer"
+                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-white text-sm font-medium hover:bg-accent cursor-pointer"
                 >
                     <Printer class="w-4 h-4" />
                     <span>Print Slip</span>

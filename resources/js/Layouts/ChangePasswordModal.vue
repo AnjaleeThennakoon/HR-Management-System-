@@ -93,25 +93,25 @@ const submitPasswordChange = async () => {
     <Teleport to="body">
         <div
             v-if="show"
-            class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+            class="fixed inset-0 z-50 flex items-center justify-center bg-primary/40 backdrop-blur-[2px] p-4"
             @click.self="closeModal"
         >
-            <div class="w-full max-w-md rounded-xl border border-gray-900 bg-white shadow-xl overflow-hidden">
-                <div class="flex items-center justify-between border-b border-gray-200 px-5 py-3.5">
+            <div class="w-full max-w-md rounded-xl border border-blue-200 bg-surface shadow-xl overflow-hidden">
+                <div class="flex items-center justify-between border-b border-blue-200/80 bg-ice/60 px-5 py-3.5">
                     <div class="flex items-center gap-2">
-                        <div class="flex h-8 w-8 items-center justify-center rounded-lg border border-gray-900 bg-white text-gray-900">
+                        <div class="flex h-8 w-8 items-center justify-center rounded-lg border border-blue-200 bg-ice text-secondary">
                             <Lock class="h-4 w-4" :stroke-width="2" />
                         </div>
                         <div>
-                            <h3 class="text-sm font-bold text-gray-900">Change Password</h3>
-                            <p class="text-[11px] text-gray-500">Update your account password</p>
+                            <h3 class="text-sm font-bold text-primary">Change Password</h3>
+                            <p class="text-[11px] text-primary/70">Update your account password</p>
                         </div>
                     </div>
 
                     <button
                         type="button"
                         @click="closeModal"
-                        class="rounded-lg border border-gray-300 bg-white p-1 text-gray-700 hover:border-gray-900 hover:text-gray-950 transition-colors cursor-pointer"
+                        class="rounded-lg p-1 text-primary/60 hover:bg-ice hover:text-primary transition-colors cursor-pointer"
                         title="Close"
                     >
                         <X class="h-4 w-4" />
@@ -135,12 +135,12 @@ const submitPasswordChange = async () => {
                         <span>{{ generalError }}</span>
                     </div>
 
-                    <div v-if="user" class="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-gray-700">
-                        Account: <span class="font-bold text-gray-900">{{ user.name || user.email }}</span>
+                    <div v-if="user" class="rounded-lg border border-blue-200 bg-ice/50 px-3 py-2 text-primary/80">
+                        Account: <span class="font-bold text-primary">{{ user.name || user.email }}</span>
                     </div>
 
                     <div>
-                        <label class="block font-semibold text-gray-800 mb-1">
+                        <label class="block font-semibold text-primary/85 mb-1">
                             Current Password <span class="text-red-500">*</span>
                         </label>
                         <input
@@ -149,8 +149,8 @@ const submitPasswordChange = async () => {
                             required
                             autocomplete="current-password"
                             placeholder="Enter current password"
-                            :class="errors.current_password ? 'border-red-400 bg-red-50/40' : 'border-gray-900'"
-                            class="w-full rounded-lg border bg-white px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900"
+                            :class="errors.current_password ? 'border-red-400 bg-red-50/40' : 'border-blue-200'"
+                            class="w-full rounded-lg border bg-ice-soft/60 px-3 py-2 text-sm text-primary focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary"
                         />
                         <p v-if="errors.current_password" class="mt-1 text-xs text-red-600">
                             {{ errors.current_password[0] }}
@@ -158,7 +158,7 @@ const submitPasswordChange = async () => {
                     </div>
 
                     <div>
-                        <label class="block font-semibold text-gray-800 mb-1">
+                        <label class="block font-semibold text-primary/85 mb-1">
                             New Password <span class="text-red-500">*</span>
                         </label>
                         <input
@@ -168,8 +168,8 @@ const submitPasswordChange = async () => {
                             minlength="8"
                             autocomplete="new-password"
                             placeholder="Enter new password"
-                            :class="errors.new_password || errors.password ? 'border-red-400 bg-red-50/40' : 'border-gray-900'"
-                            class="w-full rounded-lg border bg-white px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900"
+                            :class="errors.new_password || errors.password ? 'border-red-400 bg-red-50/40' : 'border-blue-200'"
+                            class="w-full rounded-lg border bg-ice-soft/60 px-3 py-2 text-sm text-primary focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary"
                         />
                         <p v-if="errors.new_password" class="mt-1 text-xs text-red-600">
                             {{ errors.new_password[0] }}
@@ -179,19 +179,19 @@ const submitPasswordChange = async () => {
                         </p>
                     </div>
 
-                    <div class="flex items-center justify-end gap-2 pt-2 border-t border-gray-100">
+                    <div class="flex items-center justify-end gap-2 pt-2 border-t border-blue-200/80">
                         <button
                             type="button"
                             @click="closeModal"
                             :disabled="isSubmitting"
-                            class="rounded-lg border border-gray-900 bg-white px-3.5 py-2 text-xs font-semibold text-gray-900 hover:bg-gray-100 transition-colors cursor-pointer disabled:opacity-50"
+                            class="rounded-lg border border-blue-200 bg-surface px-3.5 py-2 text-xs font-semibold text-primary hover:bg-ice transition-colors cursor-pointer disabled:opacity-50"
                         >
                             Cancel
                         </button>
                         <button
                             type="submit"
                             :disabled="isSubmitting"
-                            class="inline-flex items-center gap-1.5 rounded-lg border border-gray-900 bg-white px-4 py-2 text-xs font-bold text-gray-900 hover:bg-gray-900 hover:text-white transition-colors cursor-pointer disabled:opacity-50"
+                            class="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-xs font-bold text-white hover:bg-accent transition-colors cursor-pointer disabled:opacity-50"
                         >
                             <Loader2 v-if="isSubmitting" class="h-3.5 w-3.5 animate-spin" />
                             <span>{{ isSubmitting ? 'Updating...' : 'Update Password' }}</span>

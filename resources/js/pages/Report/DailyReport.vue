@@ -47,7 +47,7 @@ onMounted(fetchDailyReport)
                 @change="fetchDailyReport"
                 type="date"
                 :max="new Date().toISOString().split('T')[0]"
-                class="border border-gray-200 rounded-lg px-3 py-1.5 text-sm text-gray-700 focus:outline-none focus:border-primary"
+                class="border border-blue-200 rounded-lg bg-surface px-3 py-1.5 text-sm text-primary focus:outline-none focus:border-secondary"
             />
         </template>
 

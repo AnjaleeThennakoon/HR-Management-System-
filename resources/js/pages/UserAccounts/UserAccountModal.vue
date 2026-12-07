@@ -124,14 +124,14 @@ const saveUser = async () => {
         <ModalErrorSummary :errors="errors" :message="generalModalError" />
 
         <div v-if="!isEditMode">
-            <label class="block text-xs font-medium text-gray-700 mb-1">
+            <label class="block text-xs font-medium text-primary/85 mb-1">
                 Employee <span class="text-red-500">*</span>
             </label>
             <select
                 v-model="form.employee_id"
                 required
-                :class="errors.employee_id ? 'border-red-400 bg-red-50/30' : 'border-gray-200'"
-                class="w-full border rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-primary"
+                :class="errors.employee_id ? 'border-red-400 bg-red-50/30' : 'border-blue-200'"
+                class="w-full border rounded-lg px-3 py-2 text-sm bg-ice-soft/60 text-primary focus:outline-none focus:border-secondary"
             >
                 <option value="">— Select Employee —</option>
                 <option
@@ -146,18 +146,18 @@ const saveUser = async () => {
             <p v-if="errors.employee_id" class="mt-1 text-xs text-red-600">{{ errors.employee_id[0] }}</p>
         </div>
 
-        <div v-else class="rounded-lg bg-gray-50 border border-gray-200 px-3 py-2.5 flex items-center justify-between gap-3">
+        <div v-else class="rounded-lg bg-ice/50 border border-blue-200 px-3 py-2.5 flex items-center justify-between gap-3">
             <div class="min-w-0">
-                <p class="text-sm font-semibold text-gray-900 truncate">{{ editingDisplayName }}</p>
-                <p v-if="editingUser?.employee_id" class="text-xs text-gray-500">Employee ID: {{ editingUser.employee_id }}</p>
+                <p class="text-sm font-semibold text-primary truncate">{{ editingDisplayName }}</p>
+                <p v-if="editingUser?.employee_id" class="text-xs text-primary/65">Employee ID: {{ editingUser.employee_id }}</p>
             </div>
-            <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide bg-emerald-100 text-emerald-800">
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide bg-ice border border-blue-200 text-secondary">
                 Employee
             </span>
         </div>
 
         <div>
-            <label class="block text-xs font-medium text-gray-700 mb-1">
+            <label class="block text-xs font-medium text-primary/85 mb-1">
                 Username <span class="text-red-500">*</span>
             </label>
             <input
@@ -165,15 +165,15 @@ const saveUser = async () => {
                 type="text"
                 required
                 placeholder="e.g. john.doe or emp001"
-                :class="errors.email ? 'border-red-400 bg-red-50/30' : 'border-gray-200'"
-                class="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary"
+                :class="errors.email ? 'border-red-400 bg-red-50/30' : 'border-blue-200'"
+                class="w-full border rounded-lg bg-ice-soft/60 px-3 py-2 text-sm text-primary focus:outline-none focus:border-secondary"
             />
-            <p class="mt-1 text-[11px] text-gray-400">The username or email used to sign in.</p>
+            <p class="mt-1 text-[11px] text-primary/55">The username or email used to sign in.</p>
             <p v-if="errors.email" class="mt-1 text-xs text-red-600">{{ errors.email[0] }}</p>
         </div>
 
         <div>
-            <label class="block text-xs font-medium text-gray-700 mb-1">
+            <label class="block text-xs font-medium text-primary/85 mb-1">
                 {{ isEditMode ? 'New Password (Optional)' : 'Password' }}
                 <span v-if="!isEditMode" class="text-red-500">*</span>
             </label>
@@ -184,10 +184,10 @@ const saveUser = async () => {
                 :required="!isEditMode"
                 autocomplete="new-password"
                 :placeholder="isEditMode ? 'Leave blank to keep existing password' : 'Minimum 8 characters'"
-                :class="errors.password ? 'border-red-400 bg-red-50/30' : 'border-gray-200'"
-                class="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary"
+                :class="errors.password ? 'border-red-400 bg-red-50/30' : 'border-blue-200'"
+                class="w-full border rounded-lg bg-ice-soft/60 px-3 py-2 text-sm text-primary focus:outline-none focus:border-secondary"
             />
-            <p class="mt-1 text-[11px] text-gray-400">
+            <p class="mt-1 text-[11px] text-primary/55">
                 {{ isEditMode ? 'Leave empty to keep the current password, or enter at least 8 characters.' : 'Must be at least 8 characters long.' }}
             </p>
             <p v-if="errors.password" class="mt-1 text-xs text-red-600">{{ errors.password[0] }}</p>

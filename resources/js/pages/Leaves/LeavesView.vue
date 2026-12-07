@@ -356,13 +356,13 @@ onUnmounted(() => clearTimeout(searchTimeout))
             empty-message="No leave requests found."
         >
             <template #cell(emp_id)="{ item }">
-                <span class="font-medium text-gray-700 whitespace-nowrap">
+                <span class="font-medium text-primary/80 whitespace-nowrap">
                     {{ item.employee?.employee_id || item.emp_id || '-' }}
                 </span>
             </template>
 
             <template #cell(employee_name)="{ item }">
-                <span class="font-medium text-gray-900 whitespace-nowrap">
+                <span class="font-medium text-primary whitespace-nowrap">
                     {{ item.employee ? `${item.employee.first_name} ${item.employee.last_name}` : '-' }}
                 </span>
             </template>
@@ -432,7 +432,7 @@ onUnmounted(() => clearTimeout(searchTimeout))
                     <button
                         v-if="isAdmin"
                         @click="openApprovalModal(item)"
-                        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 text-xs font-medium cursor-pointer whitespace-nowrap"
+                        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-ice text-secondary border border-blue-200 hover:bg-blue-200/70 text-xs font-medium cursor-pointer whitespace-nowrap"
                         title="Approve / Reject Leave"
                     >
                         <ShieldCheck class="w-3.5 h-3.5" />
@@ -470,9 +470,9 @@ onUnmounted(() => clearTimeout(searchTimeout))
         >
             <ModalErrorSummary :errors="errors" :message="generalModalError" />
 
-            <div class="p-3.5 bg-gray-50/80 rounded-xl border border-gray-100 space-y-2">
+            <div class="p-3.5 bg-ice/50 rounded-xl border border-blue-200/80 space-y-2">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Approval Details</span>
+                    <span class="text-xs font-semibold text-primary/65 uppercase tracking-wide">Approval Details</span>
                     <span
                         :class="{
                             'bg-emerald-50 text-emerald-700': editingItem?.status?.toLowerCase() === 'approved',
@@ -486,35 +486,35 @@ onUnmounted(() => clearTimeout(searchTimeout))
                 </div>
                 <div class="grid grid-cols-2 gap-3 pt-1">
                     <div>
-                        <label class="block text-xs font-medium text-gray-500 mb-1">Approved At</label>
+                        <label class="block text-xs font-medium text-primary/65 mb-1">Approved At</label>
                         <input
                             type="text"
                             readonly
                             :value="editingItem?.approved_at ? editingItem.approved_at.slice(0, 16).replace('T', ' ') : '-'"
-                            class="w-full px-2.5 py-1.5 text-xs border border-gray-200 bg-white rounded-lg text-gray-700 font-medium cursor-default"
+                            class="w-full px-2.5 py-1.5 text-xs border border-blue-200 bg-surface rounded-lg text-primary/85 font-medium cursor-default"
                         />
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-gray-500 mb-1">Approved User</label>
+                        <label class="block text-xs font-medium text-primary/65 mb-1">Approved User</label>
                         <input
                             type="text"
                             readonly
                             :value="formatApproverName(editingItem)"
-                            class="w-full px-2.5 py-1.5 text-xs border border-gray-200 bg-white rounded-lg text-gray-700 font-medium cursor-default"
+                            class="w-full px-2.5 py-1.5 text-xs border border-blue-200 bg-surface rounded-lg text-primary/85 font-medium cursor-default"
                         />
                     </div>
                 </div>
             </div>
 
             <div v-if="isAdmin">
-                <label class="block text-xs font-medium text-gray-700 mb-1">
+                <label class="block text-xs font-medium text-primary/85 mb-1">
                     Employee <span class="text-red-500">*</span>
                 </label>
                 <select
                     v-model="form.employee_id"
                     required
-                    :class="errors.employee_id ? 'border-red-400 bg-red-50/30' : 'border-gray-200'"
-                    class="w-full border rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-primary"
+                    :class="errors.employee_id ? 'border-red-400 bg-red-50/30' : 'border-blue-200'"
+                    class="w-full border rounded-lg px-3 py-2 text-sm bg-ice-soft/60 text-primary focus:outline-none focus:border-secondary"
                 >
                     <option value="">Select Employee</option>
                     <option v-for="emp in employees" :key="emp.id" :value="emp.id">
@@ -524,10 +524,10 @@ onUnmounted(() => clearTimeout(searchTimeout))
                 <p v-if="errors.employee_id" class="mt-1 text-xs text-red-600">{{ errors.employee_id[0] }}</p>
             </div>
 
-            <div v-if="form.employee_id" class="p-3 rounded-xl border border-gray-100 bg-gray-50/70 space-y-2">
-                <div class="flex items-center justify-between text-xs text-gray-500 font-medium">
+            <div v-if="form.employee_id" class="p-3 rounded-xl border border-blue-200/80 bg-ice/50 space-y-2">
+                <div class="flex items-center justify-between text-xs text-primary/70 font-medium">
                     <span>Available Balances:</span>
-                    <span v-if="isBalanceLoading" class="inline-flex items-center gap-1 text-indigo-600 text-[11px]">
+                    <span v-if="isBalanceLoading" class="inline-flex items-center gap-1 text-secondary text-[11px]">
                         <Loader2 class="w-3 h-3 animate-spin" /> Loading...
                     </span>
                 </div>
@@ -537,15 +537,15 @@ onUnmounted(() => clearTimeout(searchTimeout))
                         :key="card.key"
                         type="button"
                         @click="selectLeaveType(card.key)"
-                        :class="form.leave_type === card.key ? 'border-indigo-500 bg-indigo-50/50' : 'border-gray-200 bg-white'"
-                        class="rounded-lg p-2.5 border text-center hover:border-indigo-400 transition cursor-pointer"
+                        :class="form.leave_type === card.key ? 'border-secondary bg-ice' : 'border-blue-200 bg-surface'"
+                        class="rounded-lg p-2.5 border text-center hover:border-secondary transition cursor-pointer"
                     >
-                        <div class="text-[11px] font-semibold text-gray-500 uppercase">{{ card.label }}</div>
+                        <div class="text-[11px] font-semibold text-primary/65 uppercase">{{ card.label }}</div>
                         <div class="text-sm font-bold mt-0.5">
                             <span :class="card.remaining <= 0 ? 'text-red-500' : 'text-emerald-600'">
                                 {{ card.remaining }}
                             </span>
-                            <span class="text-gray-700">/{{ card.max }}d</span>
+                            <span class="text-primary/80">/{{ card.max }}d</span>
                         </div>
                     </button>
                 </div>
@@ -553,18 +553,18 @@ onUnmounted(() => clearTimeout(searchTimeout))
 
             <div>
                 <div class="flex items-center justify-between mb-1">
-                    <label class="block text-xs font-medium text-gray-700">
+                    <label class="block text-xs font-medium text-primary/85">
                         Leave Type <span class="text-red-500">*</span>
                     </label>
-                    <span v-if="form.leave_type" class="text-xs px-2 py-0.5 rounded-full font-medium bg-gray-100 text-gray-600">
+                    <span v-if="form.leave_type" class="text-xs px-2 py-0.5 rounded-full font-medium bg-ice text-primary/80">
                         Allowed: {{ leaveCounts[form.leave_type] ?? 0 }} days/yr
                     </span>
                 </div>
                 <select
                     v-model="form.leave_type"
                     required
-                    :class="errors.leave_type ? 'border-red-400 bg-red-50/30' : 'border-gray-200'"
-                    class="w-full border rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-primary"
+                    :class="errors.leave_type ? 'border-red-400 bg-red-50/30' : 'border-blue-200'"
+                    class="w-full border rounded-lg px-3 py-2 text-sm bg-ice-soft/60 text-primary focus:outline-none focus:border-secondary"
                 >
                     <option value="">Select Type</option>
                     <option value="Annual">Annual ({{ leaveCounts.Annual ?? 0 }} days)</option>
@@ -575,14 +575,14 @@ onUnmounted(() => clearTimeout(searchTimeout))
 
                 <div
                     v-if="selectedTypeBalance"
-                    :class="selectedTypeBalance.remaining <= 0 ? 'border-red-200 bg-red-50 text-red-700' : 'border-indigo-100 bg-indigo-50/60'"
+                    :class="selectedTypeBalance.remaining <= 0 ? 'border-red-200 bg-red-50 text-red-700' : 'border-blue-200 bg-ice/60'"
                     class="mt-2 p-2.5 rounded-lg text-xs border transition-all"
                 >
                     <div class="flex items-center justify-between">
-                        <span class="text-gray-600">Max: <strong class="text-gray-900">{{ selectedTypeBalance.max }}</strong>d</span>
-                        <span class="text-gray-600">Used: <strong class="text-gray-900">{{ selectedTypeBalance.used }}</strong>d</span>
+                        <span class="text-primary/70">Max: <strong class="text-primary">{{ selectedTypeBalance.max }}</strong>d</span>
+                        <span class="text-primary/70">Used: <strong class="text-primary">{{ selectedTypeBalance.used }}</strong>d</span>
                         <span
-                            :class="selectedTypeBalance.remaining <= 0 ? 'text-red-700' : 'text-indigo-700'"
+                            :class="selectedTypeBalance.remaining <= 0 ? 'text-red-700' : 'text-secondary'"
                             class="font-semibold"
                         >
                             Remaining: {{ selectedTypeBalance.remaining }}d
@@ -594,40 +594,40 @@ onUnmounted(() => clearTimeout(searchTimeout))
             <div class="space-y-3">
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-medium text-gray-700 mb-1">
+                        <label class="block text-xs font-medium text-primary/85 mb-1">
                             Start Date <span class="text-red-500">*</span>
                         </label>
                         <input
                             v-model="form.start_date"
                             type="date"
                             required
-                            :class="errors.start_date ? 'border-red-400 bg-red-50/30' : 'border-gray-200'"
-                            class="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary"
+                            :class="errors.start_date ? 'border-red-400 bg-red-50/30' : 'border-blue-200'"
+                            class="w-full border rounded-lg bg-ice-soft/60 px-3 py-2 text-sm text-primary focus:outline-none focus:border-secondary"
                         />
                         <p v-if="errors.start_date" class="mt-1 text-xs text-red-600">{{ errors.start_date[0] }}</p>
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-gray-700 mb-1">End Date</label>
+                        <label class="block text-xs font-medium text-primary/85 mb-1">End Date</label>
                         <input
                             v-model="form.end_date"
                             type="date"
                             :min="form.start_date"
-                            :class="errors.end_date ? 'border-red-400 bg-red-50/30' : 'border-gray-200'"
-                            class="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary"
+                            :class="errors.end_date ? 'border-red-400 bg-red-50/30' : 'border-blue-200'"
+                            class="w-full border rounded-lg bg-ice-soft/60 px-3 py-2 text-sm text-primary focus:outline-none focus:border-secondary"
                         />
                         <p v-if="errors.end_date" class="mt-1 text-xs text-red-600">{{ errors.end_date[0] }}</p>
                     </div>
                 </div>
 
-                <div class="bg-gray-50/70 rounded-xl p-3 border border-gray-100 flex items-center justify-between">
+                <div class="bg-ice/50 rounded-xl p-3 border border-blue-200/80 flex items-center justify-between">
                     <div>
-                        <span class="block text-xs font-medium text-gray-500">Leave Count</span>
-                        <span class="text-sm font-semibold text-gray-800">
+                        <span class="block text-xs font-medium text-primary/65">Leave Count</span>
+                        <span class="text-sm font-semibold text-primary">
                             {{ leaveDaysCount > 0 ? `${leaveDaysCount} ${leaveDaysCount === 1 ? 'day' : 'days'}` : 'Invalid date range' }}
                         </span>
                     </div>
                     <span
-                        :class="leaveDaysCount > 0 ? 'bg-indigo-50 text-indigo-700' : 'bg-red-50 text-red-700'"
+                        :class="leaveDaysCount > 0 ? 'bg-ice text-secondary border border-blue-200' : 'bg-red-50 text-red-700'"
                         class="text-xs px-2.5 py-1 rounded-full font-semibold"
                     >
                         Duration: {{ leaveDaysCount > 0 ? `${leaveDaysCount} ${leaveDaysCount === 1 ? 'day' : 'days'}` : 'Invalid' }}
@@ -636,7 +636,7 @@ onUnmounted(() => clearTimeout(searchTimeout))
             </div>
 
             <div>
-                <label class="block text-xs font-medium text-gray-700 mb-1">
+                <label class="block text-xs font-medium text-primary/85 mb-1">
                     Reason <span class="text-red-500">*</span>
                 </label>
                 <textarea
@@ -644,8 +644,8 @@ onUnmounted(() => clearTimeout(searchTimeout))
                     rows="3"
                     required
                     placeholder="Enter reason for leave..."
-                    :class="errors.reason ? 'border-red-400 bg-red-50/30' : 'border-gray-200'"
-                    class="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary"
+                    :class="errors.reason ? 'border-red-400 bg-red-50/30' : 'border-blue-200'"
+                    class="w-full border rounded-lg bg-ice-soft/60 px-3 py-2 text-sm text-primary focus:outline-none focus:border-secondary"
                 ></textarea>
                 <p v-if="errors.reason" class="mt-1 text-xs text-red-600">{{ errors.reason[0] }}</p>
             </div>
@@ -664,18 +664,18 @@ onUnmounted(() => clearTimeout(searchTimeout))
             <ModalErrorSummary :errors="approvalErrors" :message="approvalGeneralError" />
 
             <div>
-                <label class="block text-xs font-medium text-gray-700 mb-1">Leave #</label>
+                <label class="block text-xs font-medium text-primary/85 mb-1">Leave #</label>
                 <input
                     type="text"
                     readonly
                     :value="`#${selectedLeaveForApproval?.id} — ${selectedLeaveForApproval?.employee ? `${selectedLeaveForApproval.employee.first_name} ${selectedLeaveForApproval.employee.last_name}` : ''} (${selectedLeaveForApproval?.leave_type || selectedLeaveForApproval?.type || ''})`"
-                    class="w-full px-3 py-2 text-sm border border-gray-200 bg-gray-50 rounded-lg text-gray-600"
+                    class="w-full px-3 py-2 text-sm border border-blue-200 bg-ice/50 rounded-lg text-primary/80"
                 />
             </div>
 
-            <div class="p-3.5 bg-gray-50/80 rounded-xl border border-gray-100 space-y-2">
+            <div class="p-3.5 bg-ice/50 rounded-xl border border-blue-200/80 space-y-2">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Current Approval Status</span>
+                    <span class="text-xs font-semibold text-primary/65 uppercase tracking-wide">Current Approval Status</span>
                     <span
                         :class="{
                             'bg-emerald-100 text-emerald-700': selectedLeaveForApproval?.status?.toLowerCase() === 'approved',
@@ -689,34 +689,34 @@ onUnmounted(() => clearTimeout(searchTimeout))
                 </div>
                 <div class="grid grid-cols-2 gap-3 pt-1">
                     <div>
-                        <label class="block text-xs font-medium text-gray-500 mb-1">Approved At</label>
+                        <label class="block text-xs font-medium text-primary/65 mb-1">Approved At</label>
                         <input
                             type="text"
                             readonly
                             :value="selectedLeaveForApproval?.approved_at ? selectedLeaveForApproval.approved_at.slice(0, 16).replace('T', ' ') : '-'"
-                            class="w-full px-2.5 py-1.5 text-xs border border-gray-200 bg-white rounded-lg text-gray-700 font-medium cursor-default"
+                            class="w-full px-2.5 py-1.5 text-xs border border-blue-200 bg-surface rounded-lg text-primary/85 font-medium cursor-default"
                         />
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-gray-500 mb-1">Approved User</label>
+                        <label class="block text-xs font-medium text-primary/65 mb-1">Approved User</label>
                         <input
                             type="text"
                             readonly
                             :value="formatApproverName(selectedLeaveForApproval)"
-                            class="w-full px-2.5 py-1.5 text-xs border border-gray-200 bg-white rounded-lg text-gray-700 font-medium cursor-default"
+                            class="w-full px-2.5 py-1.5 text-xs border border-blue-200 bg-surface rounded-lg text-primary/85 font-medium cursor-default"
                         />
                     </div>
                 </div>
             </div>
 
             <div>
-                <label class="block text-xs font-medium text-gray-700 mb-1">Remarks</label>
+                <label class="block text-xs font-medium text-primary/85 mb-1">Remarks</label>
                 <textarea
                     v-model="approvalForm.remarks"
                     rows="3"
                     placeholder="Optional remarks..."
-                    :class="approvalErrors.remarks ? 'border-red-400 bg-red-50/30' : 'border-gray-200'"
-                    class="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary"
+                    :class="approvalErrors.remarks ? 'border-red-400 bg-red-50/30' : 'border-blue-200'"
+                    class="w-full border rounded-lg bg-ice-soft/60 px-3 py-2 text-sm text-primary focus:outline-none focus:border-secondary"
                 ></textarea>
                 <p v-if="approvalErrors.remarks" class="mt-1 text-xs text-red-600">{{ approvalErrors.remarks[0] }}</p>
             </div>
@@ -726,7 +726,7 @@ onUnmounted(() => clearTimeout(searchTimeout))
                     type="button"
                     @click="isApprovalModalOpen = false"
                     :disabled="isApproving"
-                    class="px-4 py-2 rounded-lg border border-gray-200 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 cursor-pointer"
+                    class="px-4 py-2 rounded-lg border border-blue-200 bg-surface text-sm font-medium text-primary hover:bg-ice disabled:opacity-50 cursor-pointer"
                 >
                     Cancel
                 </button>

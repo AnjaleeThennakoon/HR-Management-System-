@@ -42,6 +42,7 @@ Route::apiResource('leaves', LeaveController::class)
     ->parameters(['leaves' => 'leave']);
 Route::get('/leaves/balance', [LeaveController::class, 'LeaveBalance']);
 Route::post('/leaves/approval', [LeaveController::class, 'LeaveAuthorizer']);
+Route::post('/leaves/approval', [LeaveController::class, 'LeaveAuthorizer'])->middleware('auth:sanctum');
 
 Route::get('/payrolls', [PayrollController::class, 'index']);
 Route::post('/payrolls', [PayrollController::class, 'store']);

@@ -90,7 +90,7 @@ const isCompletedSuccess = computed(() => {
                             <h3 class="text-sm font-semibold text-red-900">CSV Import Report</h3>
                             <span
                                 v-if="rows.length > 0"
-                                class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-white border border-red-200 text-gray-700"
+                                class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-surface border border-red-200 text-primary/80"
                             >
                                 <span class="text-emerald-700 font-semibold">{{ successRowsCount }} Imported</span>
                                 <span>•</span>
@@ -111,7 +111,7 @@ const isCompletedSuccess = computed(() => {
                         v-if="rows.length > 0"
                         type="button"
                         @click="showDetails = !showDetails"
-                        class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white text-red-700 text-xs font-medium rounded-lg border border-red-200 hover:bg-red-50 transition cursor-pointer whitespace-nowrap"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-surface text-red-700 text-xs font-medium rounded-lg border border-red-200 hover:bg-red-50 transition cursor-pointer whitespace-nowrap"
                     >
                         <ChevronUp v-if="showDetails" class="w-3.5 h-3.5" />
                         <ChevronDown v-else class="w-3.5 h-3.5" />
@@ -129,10 +129,10 @@ const isCompletedSuccess = computed(() => {
                 </div>
             </div>
 
-            <div v-if="rows.length > 0 && showDetails" class="border-t border-red-200 bg-white">
+            <div v-if="rows.length > 0 && showDetails" class="border-t border-red-200 bg-surface">
                 <div class="max-h-72 overflow-y-auto">
                     <table class="w-full text-xs text-left">
-                        <thead class="bg-gray-50 text-gray-500 border-b border-gray-200 sticky top-0">
+                        <thead class="bg-ice/75 text-primary/75 border-b border-blue-200 sticky top-0">
                         <tr>
                             <th class="py-2.5 px-4 font-semibold w-16">Row</th>
                             <th class="py-2.5 px-4 font-semibold w-36">Employee ID / Name</th>

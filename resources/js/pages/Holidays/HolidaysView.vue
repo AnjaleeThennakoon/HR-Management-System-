@@ -187,7 +187,7 @@ onUnmounted(() => clearTimeout(searchTimeout))
             <ModalErrorSummary :errors="errors" :message="generalModalError" />
 
             <div>
-                <label class="block text-xs font-medium text-gray-700 mb-1">
+                <label class="block text-xs font-medium text-primary/85 mb-1">
                     Holiday Name <span class="text-red-500">*</span>
                 </label>
                 <input
@@ -195,31 +195,31 @@ onUnmounted(() => clearTimeout(searchTimeout))
                     type="text"
                     required
                     placeholder="e.g., Independence Day"
-                    class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary"
+                    class="w-full border border-blue-200 rounded-lg bg-ice-soft/60 px-3 py-2 text-sm text-primary focus:outline-none focus:border-secondary"
                 />
                 <p v-if="errors.name" class="mt-1 text-xs text-red-600">{{ errors.name[0] }}</p>
             </div>
 
             <div>
-                <label class="block text-xs font-medium text-gray-700 mb-1">
+                <label class="block text-xs font-medium text-primary/85 mb-1">
                     Date <span class="text-red-500">*</span>
                 </label>
                 <input
                     v-model="form.date"
                     type="date"
                     required
-                    class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary"
+                    class="w-full border border-blue-200 rounded-lg bg-ice-soft/60 px-3 py-2 text-sm text-primary focus:outline-none focus:border-secondary"
                 />
                 <p v-if="errors.date" class="mt-1 text-xs text-red-600">{{ errors.date[0] }}</p>
             </div>
 
             <div>
-                <label class="block text-xs font-medium text-gray-700 mb-1">
+                <label class="block text-xs font-medium text-primary/85 mb-1">
                     Type <span class="text-red-500">*</span>
                 </label>
                 <select
                     v-model="form.type"
-                    class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-primary"
+                    class="w-full border border-blue-200 rounded-lg px-3 py-2 text-sm bg-ice-soft/60 text-primary focus:outline-none focus:border-secondary"
                 >
                     <option value="public">Public</option>
                     <option value="company">Company</option>

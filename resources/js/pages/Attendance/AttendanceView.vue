@@ -327,9 +327,9 @@ onUnmounted(() => {
             <div v-if="isAdmin" class="inline-flex items-center gap-2.5">
                 <button
                     @click="openCsvModal"
-                    class="inline-flex items-center gap-2 bg-white text-gray-700 border border-gray-200 px-3.5 py-2 rounded-lg text-sm font-medium cursor-pointer hover:bg-gray-50 transition-colors"
+                    class="inline-flex items-center gap-2 bg-surface text-primary border border-blue-200 px-3.5 py-2 rounded-lg text-sm font-medium cursor-pointer hover:bg-ice transition-colors"
                 >
-                    <Upload class="w-4 h-4 text-gray-500" />
+                    <Upload class="w-4 h-4 text-secondary" />
                     <span>Import CSV</span>
                 </button>
 
@@ -390,7 +390,7 @@ onUnmounted(() => {
                 </span>
                 <span
                     v-else
-                    class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-500 whitespace-nowrap"
+                    class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-ice text-primary/70 whitespace-nowrap"
                 >
                     Not marked
                 </span>
@@ -430,12 +430,12 @@ onUnmounted(() => {
             <ModalErrorSummary :errors="errors" :message="generalModalError" />
 
             <div>
-                <label class="block text-xs font-medium text-gray-700 mb-1">Employee *</label>
+                <label class="block text-xs font-medium text-primary/85 mb-1">Employee *</label>
                 <select
                     v-model="form.employee_id"
                     required
-                    :class="errors.employee_id ? 'border-red-400 bg-red-50/30' : 'border-gray-200'"
-                    class="w-full border rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-primary"
+                    :class="errors.employee_id ? 'border-red-400 bg-red-50/30' : 'border-blue-200'"
+                    class="w-full border rounded-lg px-3 py-2 text-sm bg-ice-soft/60 text-primary focus:outline-none focus:border-secondary"
                 >
                     <option value="" disabled>Select Employee</option>
                     <option v-for="emp in employees" :key="emp.id" :value="emp.id">
@@ -446,37 +446,37 @@ onUnmounted(() => {
             </div>
 
             <div>
-                <label class="block text-xs font-medium text-gray-700 mb-1">Date *</label>
+                <label class="block text-xs font-medium text-primary/85 mb-1">Date *</label>
                 <input
                     v-model="form.date"
                     type="date"
                     required
-                    :class="errors.date ? 'border-red-400 bg-red-50/30' : 'border-gray-200'"
-                    class="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary"
+                    :class="errors.date ? 'border-red-400 bg-red-50/30' : 'border-blue-200'"
+                    class="w-full border rounded-lg bg-ice-soft/60 px-3 py-2 text-sm text-primary focus:outline-none focus:border-secondary"
                 />
                 <p v-if="errors.date" class="mt-1 text-xs text-red-600">{{ errors.date[0] }}</p>
             </div>
 
             <div class="grid grid-cols-2 gap-4">
                 <div>
-                    <label class="block text-xs font-medium text-gray-700 mb-1">In Time *</label>
+                    <label class="block text-xs font-medium text-primary/85 mb-1">In Time *</label>
                     <input
                         v-model="form.in_time"
                         type="time"
                         required
-                        :class="errors.in_time ? 'border-red-400 bg-red-50/30' : 'border-gray-200'"
-                        class="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary"
+                        :class="errors.in_time ? 'border-red-400 bg-red-50/30' : 'border-blue-200'"
+                        class="w-full border rounded-lg bg-ice-soft/60 px-3 py-2 text-sm text-primary focus:outline-none focus:border-secondary"
                     />
                     <p v-if="errors.in_time" class="mt-1 text-xs text-red-600">{{ errors.in_time[0] }}</p>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-medium text-gray-700 mb-1">Out Time</label>
+                    <label class="block text-xs font-medium text-primary/85 mb-1">Out Time</label>
                     <input
                         v-model="form.out_time"
                         type="time"
-                        :class="errors.out_time ? 'border-red-400 bg-red-50/30' : 'border-gray-200'"
-                        class="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary"
+                        :class="errors.out_time ? 'border-red-400 bg-red-50/30' : 'border-blue-200'"
+                        class="w-full border rounded-lg bg-ice-soft/60 px-3 py-2 text-sm text-primary focus:outline-none focus:border-secondary"
                     />
                     <p v-if="errors.out_time" class="mt-1 text-xs text-red-600">{{ errors.out_time[0] }}</p>
                 </div>
@@ -496,12 +496,12 @@ onUnmounted(() => {
         >
             <ModalErrorSummary :errors="csvFieldErrors" :message="csvGeneralError" />
 
-            <div class="flex items-center justify-between rounded-lg bg-gray-50 border border-gray-200/80 px-3.5 py-2.5">
-                <span class="text-xs text-gray-600">Need the exact column format?</span>
+            <div class="flex items-center justify-between rounded-lg bg-ice/50 border border-blue-200/80 px-3.5 py-2.5">
+                <span class="text-xs text-primary/75">Need the exact column format?</span>
                 <button
                     type="button"
                     @click="downloadSampleCsv"
-                    class="text-xs font-semibold text-primary hover:underline cursor-pointer"
+                    class="text-xs font-semibold text-secondary hover:underline cursor-pointer"
                 >
                     Download Sample CSV
                 </button>
@@ -513,7 +513,7 @@ onUnmounted(() => {
                     @dragleave.prevent="isDragging = false"
                     @drop.prevent="handleDrop"
                     :class="[
-                        isDragging ? 'border-primary bg-primary/5' : 'border-gray-300 bg-gray-50/50 hover:bg-gray-50',
+                        isDragging ? 'border-secondary bg-ice/70' : 'border-blue-300/80 bg-ice-soft/60 hover:bg-ice/50',
                         csvFieldErrors.csv_file ? 'border-red-400 bg-red-50/30' : '',
                     ]"
                     class="relative flex flex-col items-center justify-center rounded-xl border-2 border-dashed p-6 text-center transition-colors"
@@ -526,25 +526,25 @@ onUnmounted(() => {
                     />
 
                     <div v-if="!csvFile" class="flex flex-col items-center">
-                        <div class="flex h-10 w-10 items-center justify-center rounded-full bg-white border border-gray-200 shadow-2xs mb-2.5">
-                            <FileSpreadsheet class="w-5 h-5 text-gray-500" />
+                        <div class="flex h-10 w-10 items-center justify-center rounded-full bg-ice border border-blue-200 shadow-2xs mb-2.5">
+                            <FileSpreadsheet class="w-5 h-5 text-secondary" />
                         </div>
-                        <p class="text-sm font-medium text-gray-800">Choose CSV file or drag & drop</p>
-                        <p class="mt-1 text-xs text-gray-400">Format: employee_id,date,in_time,out_time</p>
+                        <p class="text-sm font-medium text-primary">Choose CSV file or drag & drop</p>
+                        <p class="mt-1 text-xs text-primary/55">Format: employee_id,date,in_time,out_time</p>
                     </div>
 
-                    <div v-else class="relative z-10 flex items-center justify-between w-full bg-white border border-gray-200 rounded-lg px-3.5 py-2.5">
+                    <div v-else class="relative z-10 flex items-center justify-between w-full bg-surface border border-blue-200 rounded-lg px-3.5 py-2.5">
                         <div class="flex items-center gap-2.5 text-left overflow-hidden">
-                            <FileSpreadsheet class="w-5 h-5 text-primary shrink-0" />
+                            <FileSpreadsheet class="w-5 h-5 text-secondary shrink-0" />
                             <div class="truncate">
-                                <p class="text-xs font-semibold text-gray-900 truncate">{{ csvFile.name }}</p>
-                                <p class="text-[11px] text-gray-400">{{ (csvFile.size / 1024).toFixed(1) }} KB</p>
+                                <p class="text-xs font-semibold text-primary truncate">{{ csvFile.name }}</p>
+                                <p class="text-[11px] text-primary/55">{{ (csvFile.size / 1024).toFixed(1) }} KB</p>
                             </div>
                         </div>
                         <button
                             type="button"
                             @click.stop="csvFile = null"
-                            class="p-1 text-gray-400 hover:text-red-600 cursor-pointer"
+                            class="p-1 text-primary/50 hover:text-red-600 cursor-pointer"
                         >
                             <X class="w-4 h-4" />
                         </button>

@@ -110,22 +110,22 @@ onUnmounted(() => clearTimeout(searchTimeout))
             <template #cell(employee_name)="{ item }">
                 <div class="flex items-center gap-2.5">
 
-                    <span class="font-semibold text-gray-900">{{ resolveEmployeeName(item) }}</span>
+                    <span class="font-semibold text-primary">{{ resolveEmployeeName(item) }}</span>
                 </div>
             </template>
 
             <template #cell(email)="{ value }">
-                <span class="font-mono text-xs text-gray-700">{{ value }}</span>
+                <span class="font-mono text-xs text-primary/80">{{ value }}</span>
             </template>
 
             <template #cell(employee_id)="{ value }">
-                <span class="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-700">
+                <span class="inline-flex items-center rounded-full bg-ice border border-blue-200 px-2.5 py-0.5 text-xs font-medium text-secondary">
                     {{ value || '-' }}
                 </span>
             </template>
 
             <template #cell(created_at)="{ value }">
-                <span class="whitespace-nowrap text-xs text-gray-500">
+                <span class="whitespace-nowrap text-xs text-primary/60">
                     {{ value ? value.slice(0, 10) : '-' }}
                 </span>
             </template>

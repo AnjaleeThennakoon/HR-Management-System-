@@ -66,14 +66,14 @@ onMounted(fetchLateHoursReport)
                     v-model="startDate"
                     @change="fetchLateHoursReport"
                     type="date"
-                    class="border border-gray-200 rounded-lg px-3 py-1.5 text-sm text-gray-700 focus:outline-none focus:border-primary"
+                    class="border border-blue-200 rounded-lg bg-surface px-3 py-1.5 text-sm text-primary focus:outline-none focus:border-secondary"
                 />
-                <span class="text-xs text-gray-500">to</span>
+                <span class="text-xs text-primary/65">to</span>
                 <input
                     v-model="endDate"
                     @change="fetchLateHoursReport"
                     type="date"
-                    class="border border-gray-200 rounded-lg px-3 py-1.5 text-sm text-gray-700 focus:outline-none focus:border-primary"
+                    class="border border-blue-200 rounded-lg bg-surface px-3 py-1.5 text-sm text-primary focus:outline-none focus:border-secondary"
                 />
             </div>
         </template>

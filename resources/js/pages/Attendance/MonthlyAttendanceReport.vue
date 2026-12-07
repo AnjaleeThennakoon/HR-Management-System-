@@ -405,13 +405,13 @@ const getRowClass = (rowType) => {
         case 'leave':
             return 'bg-amber-50/50'
         case 'weekend':
-            return 'bg-blue-100/70 hover:bg-blue-100/90'
+            return 'bg-ice/75 hover:bg-ice'
         case 'non_pay':
             return 'bg-amber-50/70 hover:bg-amber-100/60'
         case 'empty':
-            return 'bg-slate-50/60'
+            return 'bg-ice-soft/60'
         default:
-            return 'hover:bg-indigo-50/40'
+            return 'hover:bg-ice/45'
     }
 }
 
@@ -427,7 +427,7 @@ onMounted(fetchInitialData)
             <button
                 type="button"
                 @click="router.push('/attendance')"
-                class="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:border-primary hover:text-primary transition-colors cursor-pointer"
+                class="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-surface px-3 py-1.5 text-xs font-semibold text-primary hover:border-secondary hover:text-secondary transition-colors cursor-pointer"
             >
                 <ArrowLeft class="w-3.5 h-3.5" />
                 <span>Back to Attendance</span>
@@ -442,29 +442,29 @@ onMounted(fetchInitialData)
             <span>{{ reportError }}</span>
         </div>
 
-        <div class="rounded-xl border border-gray-200 bg-white overflow-hidden">
-            <div class="grid grid-cols-3 divide-x divide-gray-200">
+        <div class="rounded-xl border border-blue-200/90 bg-surface overflow-hidden">
+            <div class="grid grid-cols-3 divide-x divide-blue-200/80">
                 <form @submit.prevent="generateReport" class="p-3 flex flex-col justify-between gap-2">
-                    <div class="text-[11px] font-bold uppercase tracking-wider text-gray-500">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-primary/65">
                         Report Filters
                     </div>
 
                     <div class="space-y-2">
                         <div class="grid grid-cols-2 gap-1.5">
                             <div>
-                                <label class="mb-0.5 block text-[10px] font-semibold text-gray-500">Year</label>
+                                <label class="mb-0.5 block text-[10px] font-semibold text-primary/65">Year</label>
                                 <select
                                     v-model="filters.year"
-                                    class="w-full rounded-md border border-gray-200 bg-white px-2 py-1 text-xs text-gray-700 focus:outline-none focus:border-primary"
+                                    class="w-full rounded-md border border-blue-200 bg-ice-soft/60 px-2 py-1 text-xs text-primary focus:outline-none focus:border-secondary"
                                 >
                                     <option v-for="y in years" :key="y" :value="y">{{ y }}</option>
                                 </select>
                             </div>
                             <div>
-                                <label class="mb-0.5 block text-[10px] font-semibold text-gray-500">Month</label>
+                                <label class="mb-0.5 block text-[10px] font-semibold text-primary/65">Month</label>
                                 <select
                                     v-model="filters.month"
-                                    class="w-full rounded-md border border-gray-200 bg-white px-2 py-1 text-xs text-gray-700 focus:outline-none focus:border-primary"
+                                    class="w-full rounded-md border border-blue-200 bg-ice-soft/60 px-2 py-1 text-xs text-primary focus:outline-none focus:border-secondary"
                                 >
                                     <option v-for="m in months" :key="m.value" :value="m.value">{{ m.label }}</option>
                                 </select>
@@ -472,11 +472,11 @@ onMounted(fetchInitialData)
                         </div>
 
                         <div>
-                            <label class="mb-0.5 block text-[10px] font-semibold text-gray-500">Employee</label>
+                            <label class="mb-0.5 block text-[10px] font-semibold text-primary/65">Employee</label>
                             <select
                                 v-model="filters.employee_id"
                                 required
-                                class="w-full rounded-md border border-gray-200 bg-white px-2 py-1 text-xs text-gray-700 focus:outline-none focus:border-primary"
+                                class="w-full rounded-md border border-blue-200 bg-ice-soft/60 px-2 py-1 text-xs text-primary focus:outline-none focus:border-secondary"
                             >
                                 <option value="">Select Employee</option>
                                 <option v-for="emp in employees" :key="emp.id" :value="emp.id">
@@ -489,7 +489,7 @@ onMounted(fetchInitialData)
                     <button
                         type="submit"
                         :disabled="isLoading"
-                        class="w-full inline-flex items-center justify-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-white transition hover:opacity-90 disabled:opacity-50 cursor-pointer"
+                        class="w-full inline-flex items-center justify-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-accent disabled:opacity-50 cursor-pointer"
                     >
                         <Loader2 v-if="isLoading" class="w-3.5 h-3.5 animate-spin" />
                         <span>{{ isLoading ? 'Generating...' : 'Generate Report' }}</span>
@@ -497,31 +497,31 @@ onMounted(fetchInitialData)
                 </form>
 
                 <div class="p-3 flex flex-col justify-between gap-2">
-                    <div class="text-[11px] font-bold uppercase tracking-wider text-gray-500">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-primary/65">
                         Employee Profile
                     </div>
 
                     <template v-if="employee">
                         <div class="space-y-2">
-                            <div class="flex items-center justify-between gap-2 rounded-md bg-gray-50 px-2.5 py-1.5">
-                                <span class="truncate text-xs font-bold text-gray-800">
+                            <div class="flex items-center justify-between gap-2 rounded-md bg-ice/50 px-2.5 py-1.5">
+                                <span class="truncate text-xs font-bold text-primary">
                                     {{ employee.first_name }} {{ employee.last_name }}
                                 </span>
-                                <span class="shrink-0 rounded bg-indigo-100 px-1.5 py-0.5 text-[10px] font-bold text-indigo-700">
+                                <span class="shrink-0 rounded bg-ice border border-blue-200 px-1.5 py-0.5 text-[10px] font-bold text-secondary">
                                     {{ employee.employee_id || `ID: ${employee.id}` }}
                                 </span>
                             </div>
 
                             <div class="grid grid-cols-2 gap-1.5">
-                                <div class="rounded-md bg-gray-50 px-2.5 py-1.5">
-                                    <p class="text-[10px] text-gray-500">Shift In</p>
-                                    <p class="text-xs font-bold text-gray-800">
+                                <div class="rounded-md bg-ice/50 px-2.5 py-1.5">
+                                    <p class="text-[10px] text-primary/65">Shift In</p>
+                                    <p class="text-xs font-bold text-primary">
                                         {{ employee.shift_in ? String(employee.shift_in).slice(0, 5) : '08:00' }}
                                     </p>
                                 </div>
-                                <div class="rounded-md bg-gray-50 px-2.5 py-1.5">
-                                    <p class="text-[10px] text-gray-500">Shift Out</p>
-                                    <p class="text-xs font-bold text-gray-800">
+                                <div class="rounded-md bg-ice/50 px-2.5 py-1.5">
+                                    <p class="text-[10px] text-primary/65">Shift Out</p>
+                                    <p class="text-xs font-bold text-primary">
                                         {{ employee.shift_out ? String(employee.shift_out).slice(0, 5) : '17:00' }}
                                     </p>
                                 </div>
@@ -534,19 +534,19 @@ onMounted(fetchInitialData)
                                 : 'border-emerald-200 bg-emerald-50/70 text-emerald-800'"
                             class="flex items-center justify-between rounded-md border px-2.5 py-1.5 text-xs"
                         >
-                            <span class="font-medium text-gray-600">Leave Balance</span>
+                            <span class="font-medium text-primary/75">Leave Balance</span>
                             <span v-if="allLeaveBalancesUsed" class="font-bold text-amber-700">0d (Exhausted)</span>
                             <span v-else class="font-bold text-emerald-700">{{ totalRemainingLeaveDays }}d remaining</span>
                         </div>
                     </template>
 
-                    <div v-else class="flex flex-1 items-center justify-center text-xs text-gray-400">
+                    <div v-else class="flex flex-1 items-center justify-center text-xs text-primary/45">
                         Select an employee
                     </div>
                 </div>
 
                 <div class="p-3 flex flex-col justify-between gap-2">
-                    <div class="text-[11px] font-bold uppercase tracking-wider text-gray-500">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-primary/65">
                         Monthly Totals
                     </div>
 
@@ -557,9 +557,9 @@ onMounted(fetchInitialData)
                                     <span class="text-[11px] font-semibold text-rose-600">Late</span>
                                     <span class="text-xs font-extrabold text-rose-700">{{ totalLateMinutes }}m</span>
                                 </div>
-                                <div class="rounded-md bg-indigo-50 px-2.5 py-1.5 flex items-center justify-between">
-                                    <span class="text-[11px] font-semibold text-indigo-600">OT</span>
-                                    <span class="text-xs font-extrabold text-indigo-700">{{ totalOtMinutes }}m</span>
+                                <div class="rounded-md bg-ice px-2.5 py-1.5 flex items-center justify-between">
+                                    <span class="text-[11px] font-semibold text-secondary">OT</span>
+                                    <span class="text-xs font-extrabold text-primary">{{ totalOtMinutes }}m</span>
                                 </div>
                             </div>
 
@@ -572,10 +572,10 @@ onMounted(fetchInitialData)
                             </div>
                             <div
                                 v-else
-                                class="rounded-md bg-gray-50 border border-gray-200/80 px-2.5 py-1.5 flex items-center justify-between"
+                                class="rounded-md bg-ice/50 border border-blue-200/80 px-2.5 py-1.5 flex items-center justify-between"
                             >
-                                <span class="text-[11px] font-semibold text-gray-600">Empty Days</span>
-                                <span class="text-xs font-extrabold text-gray-800">{{ nonWorkingDays }}d</span>
+                                <span class="text-[11px] font-semibold text-primary/70">Empty Days</span>
+                                <span class="text-xs font-extrabold text-primary">{{ nonWorkingDays }}d</span>
                             </div>
                         </div>
 
@@ -608,32 +608,32 @@ onMounted(fetchInitialData)
                                 type="button"
                                 @click="finalizeMonth"
                                 :disabled="isFinalizing"
-                                class="w-full rounded-md bg-amber-500 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-amber-600 disabled:opacity-50 cursor-pointer"
+                                class="w-full rounded-md bg-secondary px-3 py-1.5 text-xs font-bold text-white transition hover:bg-primary disabled:opacity-50 cursor-pointer"
                             >
                                 {{ isFinalizing ? 'Finalizing...' : `Finalize ${selectedMonthName}` }}
                             </button>
                         </template>
                     </template>
 
-                    <div v-else class="flex flex-1 items-center justify-center text-xs text-gray-400">
+                    <div v-else class="flex flex-1 items-center justify-center text-xs text-primary/45">
                         No totals yet
                     </div>
                 </div>
             </div>
         </div>
 
-        <div class="rounded-xl border border-gray-200 bg-white overflow-hidden">
+        <div class="rounded-xl border border-blue-200/90 bg-surface overflow-hidden">
             <template v-if="employee">
-                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 bg-white px-4 py-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-blue-200/80 bg-ice/45 px-4 py-2.5">
                     <div class="flex items-baseline gap-2">
-                        <h2 class="text-sm font-bold text-gray-800">{{ selectedMonthName }} {{ filters.year }}</h2>
-                        <span class="text-xs text-gray-500">• {{ employee.first_name }} {{ employee.last_name }}</span>
+                        <h2 class="text-sm font-bold text-primary">{{ selectedMonthName }} {{ filters.year }}</h2>
+                        <span class="text-xs text-primary/65">• {{ employee.first_name }} {{ employee.last_name }}</span>
                     </div>
                     <div class="flex flex-wrap gap-1.5 text-[11px]">
                         <span class="rounded bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-700">On Time</span>
                         <span class="rounded bg-rose-50 px-2 py-0.5 font-semibold text-rose-700">Late</span>
-                        <span class="rounded bg-indigo-50 px-2 py-0.5 font-semibold text-indigo-700">Overtime</span>
-                        <span class="rounded bg-blue-100 px-2 py-0.5 font-semibold text-blue-800 border border-blue-200">Weekend</span>
+                        <span class="rounded bg-ice px-2 py-0.5 font-semibold text-secondary border border-blue-200">Overtime</span>
+                        <span class="rounded bg-blue-200/70 px-2 py-0.5 font-semibold text-primary border border-blue-300/70">Weekend</span>
                         <span
                             v-if="allLeaveBalancesUsed"
                             class="rounded bg-amber-100 px-2 py-0.5 font-semibold text-amber-800 border border-amber-300"
@@ -645,32 +645,32 @@ onMounted(fetchInitialData)
 
                 <div class="overflow-x-auto">
                     <table class="w-full min-w-[660px] table-fixed border-collapse text-left text-xs">
-                        <thead class="bg-gray-50 text-[11px] uppercase tracking-wider text-gray-500">
+                        <thead class="bg-ice/75 text-[11px] uppercase tracking-wider text-primary/80">
                         <tr>
-                            <th class="w-[17%] border-b border-gray-200 px-3 py-2.5 font-bold">Date</th>
-                            <th class="w-[13%] border-b border-gray-200 px-2 py-2.5 font-bold">In Time</th>
-                            <th class="w-[13%] border-b border-gray-200 px-2 py-2.5 font-bold">Out Time</th>
-                            <th class="w-[15%] border-b border-gray-200 px-2 py-2.5 font-bold">Late Time</th>
-                            <th class="w-[15%] border-b border-gray-200 px-2 py-2.5 font-bold">Over Time</th>
-                            <th class="w-[27%] border-b border-gray-200 px-3 py-2.5 text-right font-bold">Actions</th>
+                            <th class="w-[17%] border-b border-blue-200 px-3 py-2.5 font-bold">Date</th>
+                            <th class="w-[13%] border-b border-blue-200 px-2 py-2.5 font-bold">In Time</th>
+                            <th class="w-[13%] border-b border-blue-200 px-2 py-2.5 font-bold">Out Time</th>
+                            <th class="w-[15%] border-b border-blue-200 px-2 py-2.5 font-bold">Late Time</th>
+                            <th class="w-[15%] border-b border-blue-200 px-2 py-2.5 font-bold">Over Time</th>
+                            <th class="w-[27%] border-b border-blue-200 px-3 py-2.5 text-right font-bold">Actions</th>
                         </tr>
                         </thead>
 
-                        <tbody class="divide-y divide-gray-100">
+                        <tbody class="divide-y divide-blue-100">
                         <tr
                             v-for="row in dailyRows"
                             :key="row.date"
                             :class="getRowClass(row.rowType)"
                         >
                             <td
-                                :class="row.rowType === 'weekend' ? 'text-blue-900' : 'text-gray-700'"
+                                :class="row.rowType === 'weekend' ? 'text-primary' : 'text-primary/85'"
                                 class="whitespace-nowrap px-3 py-2 font-semibold"
                             >
                                 {{ row.dateLabel }}
                                 <span
                                     :class="row.rowType === 'weekend'
-                                            ? 'inline-flex items-center rounded bg-blue-200/80 px-1 py-0.5 text-[10px] font-extrabold text-blue-800'
-                                            : 'text-gray-400'"
+                                            ? 'inline-flex items-center rounded bg-blue-200/80 px-1 py-0.5 text-[10px] font-extrabold text-primary'
+                                            : 'text-primary/45'"
                                 >
                                         ({{ row.weekdayLabel }})
                                     </span>
@@ -686,13 +686,13 @@ onMounted(fetchInitialData)
                                     <span class="rounded bg-amber-100 px-2 py-0.5 font-semibold text-amber-700 capitalize">
                                         {{ row.leave?.leave_type || 'On Leave' }}
                                     </span>
-                                <span v-if="row.leave?.reason" class="ml-1.5 text-[11px] text-gray-500">
+                                <span v-if="row.leave?.reason" class="ml-1.5 text-[11px] text-primary/65">
                                         ({{ row.leave.reason.length > 24 ? `${row.leave.reason.slice(0, 24)}...` : row.leave.reason }})
                                     </span>
                             </td>
 
                             <td v-else-if="row.rowType === 'weekend' && !row.hasAttendance" colspan="4" class="px-2 py-2">
-                                    <span class="inline-flex items-center rounded bg-blue-200/80 px-2 py-0.5 text-[11px] font-bold text-blue-800 border border-blue-300/60">
+                                    <span class="inline-flex items-center rounded bg-blue-200/80 px-2 py-0.5 text-[11px] font-bold text-primary border border-blue-300/70">
                                         Weekend
                                     </span>
                             </td>
@@ -702,13 +702,13 @@ onMounted(fetchInitialData)
                                         <span v-if="row.inTime" class="rounded bg-emerald-50 px-1.5 py-0.5 font-semibold text-emerald-700">
                                             {{ row.inTime }}
                                         </span>
-                                    <span v-else class="text-gray-300">-</span>
+                                    <span v-else class="text-primary/30">-</span>
                                 </td>
                                 <td class="px-2 py-2">
-                                        <span v-if="row.outTime" class="rounded bg-indigo-50 px-1.5 py-0.5 font-semibold text-indigo-700">
+                                        <span v-if="row.outTime" class="rounded bg-ice px-1.5 py-0.5 font-semibold text-secondary">
                                             {{ row.outTime }}
                                         </span>
-                                    <span v-else class="text-gray-300">-</span>
+                                    <span v-else class="text-primary/30">-</span>
                                 </td>
                                 <td colspan="2" class="px-2 py-2">
                                         <span class="rounded bg-rose-100 px-2 py-0.5 font-semibold text-rose-700">
@@ -738,26 +738,26 @@ onMounted(fetchInitialData)
                                         <span v-if="row.inTime" class="rounded bg-emerald-50 px-1.5 py-0.5 font-semibold text-emerald-700">
                                             {{ row.inTime }}
                                         </span>
-                                    <span v-else class="text-gray-300">-</span>
+                                    <span v-else class="text-primary/30">-</span>
                                 </td>
                                 <td class="px-2 py-2">
-                                        <span v-if="row.outTime" class="rounded bg-indigo-50 px-1.5 py-0.5 font-semibold text-indigo-700">
+                                        <span v-if="row.outTime" class="rounded bg-ice px-1.5 py-0.5 font-semibold text-secondary">
                                             {{ row.outTime }}
                                         </span>
-                                    <span v-else class="text-gray-300">-</span>
+                                    <span v-else class="text-primary/30">-</span>
                                 </td>
                                 <td class="px-2 py-2">
                                         <span v-if="row.lateMinutes > 0" class="rounded bg-rose-50 px-1.5 py-0.5 font-semibold text-rose-700">
                                             {{ row.lateMinutes }} mins
                                         </span>
                                     <span v-else-if="row.inTime" class="font-semibold text-emerald-600">On Time</span>
-                                    <span v-else class="text-gray-300">-</span>
+                                    <span v-else class="text-primary/30">-</span>
                                 </td>
                                 <td class="px-2 py-2">
-                                        <span v-if="row.otMinutes > 0" class="rounded bg-blue-50 px-1.5 py-0.5 font-semibold text-blue-700">
+                                        <span v-if="row.otMinutes > 0" class="rounded bg-ice px-1.5 py-0.5 font-semibold text-secondary">
                                             {{ row.otMinutes }} mins
                                         </span>
-                                    <span v-else class="text-gray-300">-</span>
+                                    <span v-else class="text-primary/30">-</span>
                                 </td>
                             </template>
 
@@ -767,7 +767,7 @@ onMounted(fetchInitialData)
                                         <button
                                             type="button"
                                             @click="deleteRowRecord(row)"
-                                            class="rounded p-1 text-gray-400 hover:bg-rose-50 hover:text-rose-600 transition cursor-pointer"
+                                            class="rounded p-1 text-primary/45 hover:bg-rose-50 hover:text-rose-600 transition cursor-pointer"
                                             title="Delete leave record"
                                         >
                                             <Trash2 class="h-3.5 w-3.5" />
@@ -782,7 +782,7 @@ onMounted(fetchInitialData)
                                             <button
                                                 type="button"
                                                 @click="startEditRow(row)"
-                                                class="rounded p-1 text-gray-400 hover:bg-indigo-50 hover:text-indigo-600 transition cursor-pointer"
+                                                class="rounded p-1 text-primary/45 hover:bg-ice hover:text-secondary transition cursor-pointer"
                                                 title="Edit attendance"
                                             >
                                                 <Pencil class="h-3.5 w-3.5" />
@@ -791,7 +791,7 @@ onMounted(fetchInitialData)
                                             <button
                                                 type="button"
                                                 @click="openMarkLeaveModal(row)"
-                                                class="rounded p-1 text-gray-400 hover:bg-amber-50 hover:text-amber-600 transition cursor-pointer"
+                                                class="rounded p-1 text-primary/45 hover:bg-amber-50 hover:text-amber-600 transition cursor-pointer"
                                                 title="Mark as a leave"
                                             >
                                                 <CalendarPlus class="h-3.5 w-3.5" />
@@ -802,8 +802,8 @@ onMounted(fetchInitialData)
                                                 @click="deleteRowRecord(row)"
                                                 :disabled="!row.attendance?.id"
                                                 :class="row.attendance?.id
-                                                        ? 'text-gray-400 hover:bg-rose-50 hover:text-rose-600 cursor-pointer'
-                                                        : 'text-gray-300 opacity-40 cursor-not-allowed'"
+                                                        ? 'text-primary/45 hover:bg-rose-50 hover:text-rose-600 cursor-pointer'
+                                                        : 'text-primary/25 opacity-40 cursor-not-allowed'"
                                                 class="rounded p-1 transition"
                                                 :title="row.attendance?.id ? 'Delete row' : 'No record to delete'"
                                             >
@@ -815,12 +815,12 @@ onMounted(fetchInitialData)
                                             <input
                                                 v-model="editForm.in_time"
                                                 type="time"
-                                                class="w-[76px] rounded border border-gray-300 px-1 py-0.5 text-xs"
+                                                class="w-[76px] rounded border border-blue-200 bg-ice-soft/60 px-1 py-0.5 text-xs text-primary"
                                             />
                                             <input
                                                 v-model="editForm.out_time"
                                                 type="time"
-                                                class="w-[76px] rounded border border-gray-300 px-1 py-0.5 text-xs"
+                                                class="w-[76px] rounded border border-blue-200 bg-ice-soft/60 px-1 py-0.5 text-xs text-primary"
                                             />
                                             <button
                                                 type="button"
@@ -834,7 +834,7 @@ onMounted(fetchInitialData)
                                             <button
                                                 type="button"
                                                 @click="cancelEditRow"
-                                                class="rounded bg-gray-100 p-1 text-gray-600 hover:bg-gray-200 cursor-pointer"
+                                                class="rounded bg-ice p-1 text-primary/70 hover:bg-blue-200 cursor-pointer"
                                                 title="Cancel"
                                             >
                                                 <X class="h-3.5 w-3.5" />
@@ -842,9 +842,9 @@ onMounted(fetchInitialData)
                                         </template>
                                     </div>
 
-                                    <span v-else class="text-gray-300 text-xs">-</span>
+                                    <span v-else class="text-primary/30 text-xs">-</span>
                                 </template>
-                                <span v-else class="text-gray-300 text-xs">-</span>
+                                <span v-else class="text-primary/30 text-xs">-</span>
                             </td>
                         </tr>
                         </tbody>
@@ -853,11 +853,11 @@ onMounted(fetchInitialData)
             </template>
 
             <div v-else class="flex min-h-[340px] flex-col items-center justify-center p-8 text-center">
-                <div class="mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-indigo-50 text-indigo-500">
+                <div class="mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-ice text-secondary">
                     <FileSpreadsheet class="h-7 w-7" />
                 </div>
-                <h2 class="text-sm font-bold text-gray-800">No Report Generated</h2>
-                <p class="mt-1 max-w-xs text-xs text-gray-500">
+                <h2 class="text-sm font-bold text-primary">No Report Generated</h2>
+                <p class="mt-1 max-w-xs text-xs text-primary/65">
                     Select an employee, year, and month, then click Generate Report.
                 </p>
             </div>
@@ -881,18 +881,18 @@ onMounted(fetchInitialData)
                 <p>{{ markLeaveError }}</p>
             </div>
 
-            <div class="rounded-xl border border-gray-100 bg-gray-50/70 p-3 text-xs space-y-1.5">
+            <div class="rounded-xl border border-blue-200/80 bg-ice/50 p-3 text-xs space-y-1.5">
                 <div class="flex justify-between">
-                    <span class="text-gray-500 font-medium">Employee:</span>
-                    <span class="font-bold text-gray-700">{{ markLeaveForm.employee_name }}</span>
+                    <span class="text-primary/65 font-medium">Employee:</span>
+                    <span class="font-bold text-primary">{{ markLeaveForm.employee_name }}</span>
                 </div>
                 <div class="flex justify-between">
-                    <span class="text-gray-500 font-medium">Date:</span>
-                    <span class="font-bold text-gray-700">{{ markLeaveForm.date_display }}</span>
+                    <span class="text-primary/65 font-medium">Date:</span>
+                    <span class="font-bold text-primary">{{ markLeaveForm.date_display }}</span>
                 </div>
                 <div
                     v-if="markLeaveForm.existing_attendance_id"
-                    class="mt-2 pt-2 border-t border-gray-200 text-amber-700 font-medium"
+                    class="mt-2 pt-2 border-t border-blue-200 text-amber-700 font-medium"
                 >
                     Existing attendance on this date will be replaced by the leave record.
                 </div>
@@ -913,18 +913,18 @@ onMounted(fetchInitialData)
 
             <div>
                 <div class="flex items-center justify-between mb-1.5">
-                    <label class="block text-xs font-semibold text-gray-700">
+                    <label class="block text-xs font-semibold text-primary/85">
                         Leave Type <span class="text-red-500">*</span>
                     </label>
-                    <span v-if="isCheckingBalance" class="text-[11px] text-indigo-600">Checking balance...</span>
-                    <span v-else-if="leaveBalanceInfo" class="text-[11px] font-medium text-indigo-600">
+                    <span v-if="isCheckingBalance" class="text-[11px] text-secondary">Checking balance...</span>
+                    <span v-else-if="leaveBalanceInfo" class="text-[11px] font-medium text-secondary">
                         Remaining: {{ leaveBalanceInfo.remaining_days }} / {{ leaveBalanceInfo.max_days }}d
                     </span>
                 </div>
                 <select
                     v-model="markLeaveForm.leave_type"
                     @change="onMarkLeaveTypeChange"
-                    class="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs text-gray-700 focus:outline-none focus:border-primary"
+                    class="w-full rounded-lg border border-blue-200 bg-ice-soft/60 px-3 py-2 text-xs text-primary focus:outline-none focus:border-secondary"
                 >
                     <option value="casual">Casual ({{ leaveCounts.casual ?? 0 }} days)</option>
                     <option value="Annual">Annual ({{ leaveCounts.Annual ?? 0 }} days)</option>
@@ -933,13 +933,13 @@ onMounted(fetchInitialData)
             </div>
 
             <div>
-                <label class="block text-xs font-semibold text-gray-700 mb-1.5">
+                <label class="block text-xs font-semibold text-primary/85 mb-1.5">
                     Status <span class="text-red-500">*</span>
                 </label>
                 <select
                     v-model="markLeaveForm.status"
                     required
-                    class="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs text-gray-700 focus:outline-none focus:border-primary"
+                    class="w-full rounded-lg border border-blue-200 bg-ice-soft/60 px-3 py-2 text-xs text-primary focus:outline-none focus:border-secondary"
                 >
                     <option value="approved">Approved</option>
                     <option value="pending">Pending</option>
@@ -947,7 +947,7 @@ onMounted(fetchInitialData)
             </div>
 
             <div>
-                <label class="block text-xs font-semibold text-gray-700 mb-1.5">
+                <label class="block text-xs font-semibold text-primary/85 mb-1.5">
                     Reason <span class="text-red-500">*</span>
                 </label>
                 <textarea
@@ -955,7 +955,7 @@ onMounted(fetchInitialData)
                     rows="2"
                     required
                     placeholder="Reason for leave"
-                    class="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs text-gray-700 focus:outline-none focus:border-primary"
+                    class="w-full rounded-lg border border-blue-200 bg-ice-soft/60 px-3 py-2 text-xs text-primary focus:outline-none focus:border-secondary"
                 ></textarea>
             </div>
         </BaseModal>

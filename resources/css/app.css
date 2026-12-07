@@ -4,15 +4,25 @@
 @source '../../storage/framework/views/*.php';
 
 @theme {
-    --color-primary: #1e293b;
-    --color-secondary: #0d68e5;
-    --color-accent: #1e293b;
-    --color-ice: #e0f2fe;
-    --color-ice-soft: #f0f9ff;
+    --color-primary: #0f2c59;
+    --color-secondary: #1d6ce0;
+    --color-accent: #164488;
+    --color-ice: #d6e6ff;
+    --color-ice-soft: #e8f1ff;
+    --color-surface: #f2f7ff;
+}
+
+:root {
+    --p-divider-border-color: #bfd6f6;
 }
 
 @layer base {
     html {
         font-size: 14px;
+    }
+
+    body {
+        background-color: #d6e6ff;
+        color: #0f2544;
     }
 }

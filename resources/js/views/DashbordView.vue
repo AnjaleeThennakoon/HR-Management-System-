@@ -135,12 +135,12 @@ onMounted(loadDashboardData)
 
 <template>
     <div class="space-y-6">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-blue-200/80 pb-4">
             <div>
                 <h1 class="text-2xl font-bold text-primary">Dashboard</h1>
-                <p class="text-secondary text-sm mt-0.5">Welcome back! Here is a quick overview of today.</p>
+                <p class="text-primary/70 text-sm mt-0.5">Welcome back! Here is a quick overview of today.</p>
             </div>
-            <span class="text-xs font-medium text-gray-500 bg-gray-50 border border-gray-200 px-3 py-1.5 rounded-lg">
+            <span class="text-xs font-medium text-primary/80 bg-surface border border-blue-200/90 px-3 py-1.5 rounded-lg">
                 {{ new Date().toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' }) }}
             </span>
         </div>
@@ -150,41 +150,41 @@ onMounted(loadDashboardData)
                 v-for="card in kpiCards"
                 :key="card.label"
                 :to="card.to"
-                class="rounded-xl border border-gray-200 bg-white p-4 hover:border-gray-400 transition-colors flex items-center justify-between"
+                class="rounded-xl border border-blue-200/90 bg-surface p-4 hover:border-secondary/60 hover:bg-ice/45 transition-colors flex items-center justify-between"
             >
                 <div>
-                    <p class="text-xs font-semibold uppercase tracking-wider text-gray-500">{{ card.label }}</p>
-                    <p class="mt-1.5 text-2xl font-bold text-gray-900">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-primary/65">{{ card.label }}</p>
+                    <p class="mt-1.5 text-2xl font-bold text-primary">
                         {{ isLoading ? '...' : card.value }}
                     </p>
                 </div>
-                <div class="flex h-10 w-10 items-center justify-center rounded-lg border border-gray-200 bg-gray-50 text-gray-800">
+                <div class="flex h-10 w-10 items-center justify-center rounded-lg border border-blue-200/80 bg-ice text-secondary">
                     <component :is="card.icon" class="w-5 h-5" />
                 </div>
             </RouterLink>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            <div class="lg:col-span-7 rounded-xl border border-gray-200 bg-white overflow-hidden">
-                <div class="flex items-center justify-between border-b border-gray-200 px-4 py-3">
-                    <h2 class="text-sm font-bold text-gray-900">Recent Leave Requests</h2>
-                    <RouterLink to="/leaves" class="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline">
+            <div class="lg:col-span-7 rounded-xl border border-blue-200/90 bg-surface overflow-hidden">
+                <div class="flex items-center justify-between border-b border-blue-200/80 bg-ice/60 px-4 py-3">
+                    <h2 class="text-sm font-bold text-primary">Recent Leave Requests</h2>
+                    <RouterLink to="/leaves" class="inline-flex items-center gap-1 text-xs font-semibold text-secondary hover:underline">
                         <span>View all</span>
                         <ArrowRight class="w-3.5 h-3.5" />
                     </RouterLink>
                 </div>
 
-                <div v-if="recentLeaves.length" class="divide-y divide-gray-100 text-xs">
+                <div v-if="recentLeaves.length" class="divide-y divide-blue-100 text-xs">
                     <div
                         v-for="lv in recentLeaves"
                         :key="lv.id"
                         class="flex items-center justify-between px-4 py-3"
                     >
                         <div class="min-w-0">
-                            <p class="font-semibold text-gray-900 truncate">
+                            <p class="font-semibold text-primary truncate">
                                 {{ lv.employee ? `${lv.employee.first_name} ${lv.employee.last_name}` : (lv.employee_name || 'Employee') }}
                             </p>
-                            <p class="text-gray-500 mt-0.5 capitalize">
+                            <p class="text-primary/65 mt-0.5 capitalize">
                                 {{ lv.leave_type }} • {{ String(lv.start_date || '').slice(0, 10) }}
                             </p>
                         </div>
@@ -200,57 +200,57 @@ onMounted(loadDashboardData)
                         </span>
                     </div>
                 </div>
-                <div v-else class="p-6 text-center text-xs text-gray-400">
+                <div v-else class="p-6 text-center text-xs text-primary/50">
                     No leave records to display.
                 </div>
             </div>
 
-            <div class="lg:col-span-5 rounded-xl border border-gray-200 bg-white overflow-hidden">
-                <div class="flex items-center justify-between border-b border-gray-200 px-4 py-3">
-                    <h2 class="text-sm font-bold text-gray-900">Upcoming Holidays</h2>
-                    <RouterLink to="/holidays" class="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline">
+            <div class="lg:col-span-5 rounded-xl border border-blue-200/90 bg-surface overflow-hidden">
+                <div class="flex items-center justify-between border-b border-blue-200/80 bg-ice/60 px-4 py-3">
+                    <h2 class="text-sm font-bold text-primary">Upcoming Holidays</h2>
+                    <RouterLink to="/holidays" class="inline-flex items-center gap-1 text-xs font-semibold text-secondary hover:underline">
                         <span>View all</span>
                         <ArrowRight class="w-3.5 h-3.5" />
                     </RouterLink>
                 </div>
 
-                <div v-if="upcomingHolidays.length" class="divide-y divide-gray-100 text-xs">
+                <div v-if="upcomingHolidays.length" class="divide-y divide-blue-100 text-xs">
                     <div
                         v-for="hol in upcomingHolidays"
                         :key="hol.id"
                         class="flex items-center justify-between px-4 py-3"
                     >
-                        <span class="font-semibold text-gray-900 truncate">{{ hol.name }}</span>
-                        <span class="rounded-md bg-gray-100 px-2 py-0.5 font-medium text-gray-700 shrink-0">
+                        <span class="font-semibold text-primary truncate">{{ hol.name }}</span>
+                        <span class="rounded-md bg-ice border border-blue-200/70 px-2 py-0.5 font-medium text-primary shrink-0">
                             {{ String(hol.date || '').slice(0, 10) }}
                         </span>
                     </div>
                 </div>
-                <div v-else class="p-6 text-center text-xs text-gray-400">
+                <div v-else class="p-6 text-center text-xs text-primary/50">
                     No upcoming holidays scheduled.
                 </div>
             </div>
         </div>
 
         <div>
-            <h2 class="text-sm font-bold text-gray-900 mb-3">Quick Shortcuts</h2>
+            <h2 class="text-sm font-bold text-primary mb-3">Quick Shortcuts</h2>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 <RouterLink
                     v-for="ql in quickLinks"
                     :key="ql.to"
                     :to="ql.to"
-                    class="rounded-xl border border-gray-200 bg-white p-3.5 hover:border-gray-400 transition-colors flex items-center justify-between gap-3"
+                    class="rounded-xl border border-blue-200/90 bg-surface p-3.5 hover:border-secondary/60 hover:bg-ice/45 transition-colors flex items-center justify-between gap-3"
                 >
                     <div class="flex items-center gap-3 min-w-0">
-                        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-gray-800">
+                        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-ice text-secondary">
                             <component :is="ql.icon" class="w-4 h-4" />
                         </div>
                         <div class="min-w-0">
-                            <p class="text-xs font-bold text-gray-900 truncate">{{ ql.label }}</p>
-                            <p class="text-[11px] text-gray-500 truncate">{{ ql.desc }}</p>
+                            <p class="text-xs font-bold text-primary truncate">{{ ql.label }}</p>
+                            <p class="text-[11px] text-primary/65 truncate">{{ ql.desc }}</p>
                         </div>
                     </div>
-                    <ArrowRight class="w-4 h-4 text-gray-400 shrink-0" />
+                    <ArrowRight class="w-4 h-4 text-secondary/70 shrink-0" />
                 </RouterLink>
             </div>
         </div>
