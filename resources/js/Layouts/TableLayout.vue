@@ -1,9 +1,11 @@
 <script setup>
+import { computed, useSlots } from 'vue'
 import SearchLayout from '@/Layouts/SearchLayout.vue'
 
 const search = defineModel('search', { type: String, default: '' })
+const slots = useSlots()
 
-defineProps({
+const props = defineProps({
     columns: {
         type: Array,
         required: true,
@@ -29,43 +31,59 @@ defineProps({
         default: 'Search...',
     },
 })
+
+const isCompactTable = computed(() => {
+    const totalCols = props.columns.length + (slots.actions ? 1 : 0)
+    return totalCols <= 4
+})
 </script>
 
 <template>
     <div>
-        <SearchLayout
-            v-if="searchable"
-            v-model="search"
-            :placeholder="searchPlaceholder"
-        />
+        <div class="bg-white p-2 rounded-lg border border-slate-200 mb-3 inline-block">
+            <SearchLayout
+                v-if="searchable"
+                v-model="search"
+                :placeholder="searchPlaceholder"
+            />
+        </div>
 
-        <div class="overflow-x-auto border border-gray-200 rounded-lg bg-white">
-            <table class="w-full text-left border-collapse text-sm">
-                <thead class="bg-gray-50 border-b border-gray-200 text-xs uppercase text-secondary">
+        <div
+            :class="isCompactTable ? 'w-fit min-w-[28rem] max-w-full' : 'w-full'"
+            class="overflow-x-auto border border-slate-200 rounded-lg bg-white"
+        >
+            <table
+                :class="isCompactTable ? 'w-auto min-w-full' : 'w-full'"
+                class="text-left border-collapse text-sm bg-white"
+            >
+                <thead class="bg-white border-b border-slate-200 text-xs uppercase text-secondary">
                 <tr>
                     <th
                         v-for="col in columns"
                         :key="col.key"
-                        :class="col.align === 'right' ? 'text-right' : 'text-left'"
-                        class="py-3 px-4 font-semibold"
+                        :class="[
+                            col.align === 'right' ? 'text-right' : 'text-left',
+                            col.width || ''
+                        ]"
+                        class="py-1.5 px-3 font-semibold whitespace-nowrap bg-white"
                     >
                         {{ col.label }}
                     </th>
-                    <th v-if="$slots.actions" class="py-3 px-4 font-semibold text-right">
+                    <th v-if="$slots.actions" class="py-1.5 px-3 font-semibold text-right whitespace-nowrap bg-white">
                         Actions
                     </th>
                 </tr>
                 </thead>
 
-                <tbody class="divide-y divide-gray-200">
+                <tbody class="divide-y divide-slate-200 bg-white">
                 <tr v-if="loading">
-                    <td :colspan="columns.length + ($slots.actions ? 1 : 0)" class="py-8 text-center text-secondary">
+                    <td :colspan="columns.length + ($slots.actions ? 1 : 0)" class="py-4 px-3 text-center text-slate-500 bg-white">
                         Loading data...
                     </td>
                 </tr>
 
                 <tr v-else-if="items.length === 0">
-                    <td :colspan="columns.length + ($slots.actions ? 1 : 0)" class="py-8 text-center text-secondary">
+                    <td :colspan="columns.length + ($slots.actions ? 1 : 0)" class="py-4 px-3 text-center text-slate-500 bg-white">
                         {{ emptyMessage }}
                     </td>
                 </tr>
@@ -74,13 +92,16 @@ defineProps({
                     v-else
                     v-for="(item, index) in items"
                     :key="item.id || index"
-                    class="hover:bg-gray-50 transition-colors"
+                    class="bg-white hover:bg-slate-50 transition-colors"
                 >
                     <td
                         v-for="col in columns"
                         :key="col.key"
-                        :class="col.align === 'right' ? 'text-right' : 'text-left'"
-                        class="py-3 px-4 text-gray-700"
+                        :class="[
+                            col.align === 'right' ? 'text-right' : 'text-left',
+                            col.width || ''
+                        ]"
+                        class="py-1.5 px-3 text-slate-700 whitespace-nowrap bg-white"
                     >
                         <slot
                             :name="`cell(${col.key})`"
@@ -92,7 +113,7 @@ defineProps({
                         </slot>
                     </td>
 
-                    <td v-if="$slots.actions" class="py-3 px-4 text-right">
+                    <td v-if="$slots.actions" class="py-1.5 px-3 text-right whitespace-nowrap bg-white">
                         <slot name="actions" :item="item" />
                     </td>
                 </tr>

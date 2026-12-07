@@ -2,12 +2,14 @@
 import { ref, computed, onMounted } from 'vue'
 import { RouterLink, RouterView, useRouter } from 'vue-router'
 import axios from 'axios'
+import Avatar from 'primevue/avatar'
+import Divider from 'primevue/divider'
 import ChangePasswordModal from './ChangePasswordModal.vue'
 import {
     LayoutDashboard,
     Users, KeyRound, Building2, BadgeCheck,
     Clock, CalendarDays, CalendarCheck, CreditCard, TrendingUp,
-    ChevronDown, Power, UserCircle2,
+    ChevronDown, LogOut,
 } from 'lucide-vue-next'
 
 const router = useRouter()
@@ -46,6 +48,18 @@ const currentUserName = computed(() => {
     if (u.email) return u.email
     return 'User'
 })
+
+const currentUserRole = computed(() => {
+    const u = currentUser.value
+    if (!u) return ''
+    if (Array.isArray(u.roles) && u.roles.length) {
+        const r = u.roles[0]
+        return r.name || r
+    }
+    return u.role || ''
+})
+
+const userInitial = computed(() => currentUserName.value.charAt(0).toUpperCase())
 
 const menuGroups = [
     {
@@ -155,90 +169,116 @@ onMounted(fetchCurrentUser)
 </script>
 
 <template>
-    <div class="grid grid-cols-1 md:grid-cols-12 grid-rows-[48px_1fr_36px] gap-1.5 h-screen p-1.5 bg-gray-100">
-        <header class="md:col-span-9 bg-primary text-white px-4 flex items-center font-semibold rounded">
-            <span>{{ appName }}</span>
+    <div
+        class="grid grid-cols-1 md:grid-cols-[195px_1fr] grid-rows-[40px_1fr_26px] gap-2 h-screen p-2 bg-gradient-to-br from-slate-100 to-white"
+    >
+        <header
+            class="md:col-span-2 bg-primary text-white px-3 flex items-center font-semibold rounded-lg shadow-sm"
+        >
+            <span class="tracking-wide">{{ appName }}</span>
         </header>
 
-        <aside class="md:col-span-3 bg-primary  px-2.5 flex items-center justify-between gap-2 text-xs font-medium rounded">
-            <button
-                type="button"
-                @click="isPasswordModalOpen = true"
-                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-white bg-primary   hover:bg-secondary transition-colors min-w-0 font-semibold cursor-pointer shrink"
-                title="Click to change password"
-            >
-                <UserCircle2 class="w-4 h-4 shrink-0 text-gray-900" :stroke-width="2" />
-                <span class="truncate">
-                    {{ currentUserName }}
-                </span>
-            </button>
+        <nav
+            class="row-span-2 bg-ice border border-slate-200 rounded-lg shadow-sm flex flex-col min-h-0"
+        >
+            <div class="flex-1 overflow-y-auto px-1.5 py-1.5 flex flex-col gap-1">
+                <div v-for="(group, gi) in visibleMenuGroups" :key="group.title">
+                    <Divider v-if="gi > 0" class="!my-1" />
+                    <h3
+                        class="px-1.5 mb-0.5 text-[11px] font-semibold tracking-wider text-slate-400 uppercase"
+                    >
+                        {{ group.title }}
+                    </h3>
 
-            <button
-                type="button"
-                @click="signOut"
-                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-white bg-primary   hover:bg-secondary transition-colors min-w-0 font-semibold cursor-pointer shrink"
-                title="Log out"
-            >
-                <Power class="w-3.5 h-3.5 shrink-0 text-gray-900" :stroke-width="2.2" />
-                <span>Logout</span>
-            </button>
-        </aside>
-
-        <nav class="md:col-span-3 md:row-span-2 bg-white border border-gray-200 p-4 rounded overflow-y-auto flex flex-col gap-6">
-            <div v-for="group in visibleMenuGroups" :key="group.title">
-                <h3 class="px-3 mb-2 text-xs font-semibold tracking-wider text-gray-400 uppercase">
-                    {{ group.title }}
-                </h3>
-                <div class="flex flex-col gap-1">
-                    <template v-for="item in group.items" :key="item.label">
-                        <div v-if="item.children">
-                            <button
-                                @click="toggleMenu(item.label)"
-                                type="button"
-                                class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors cursor-pointer"
-                            >
-                                <div class="flex items-center gap-3">
-                                    <component :is="item.icon" class="w-4 h-4 shrink-0" />
-                                    <span>{{ item.label }}</span>
-                                </div>
-                                <ChevronDown
-                                    :class="{ 'rotate-180': openMenus[item.label] }"
-                                    class="w-4 h-4 text-gray-400 transition-transform duration-200"
-                                />
-                            </button>
-
-                            <div v-if="openMenus[item.label]" class="mt-1 ml-7 flex flex-col gap-1 border-l border-gray-200 pl-3">
-                                <RouterLink
-                                    v-for="sub in item.children"
-                                    :key="sub.to"
-                                    :to="sub.to"
-                                    exact-active-class="text-primary font-semibold bg-primary/10"
-                                    class="px-2.5 py-1.5 rounded-md text-xs font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors"
+                    <div class="flex flex-col gap-0.5">
+                        <template v-for="item in group.items" :key="item.label">
+                            <div v-if="item.children">
+                                <button
+                                    type="button"
+                                    @click="toggleMenu(item.label)"
+                                    class="w-full flex items-center justify-between px-1.5 py-1 rounded-md text-[13px] font-medium text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
                                 >
-                                    {{ sub.label }}
-                                </RouterLink>
-                            </div>
-                        </div>
+                                    <div class="flex items-center gap-1.5 min-w-0">
+                                        <component :is="item.icon" class="w-4 h-4 shrink-0" />
+                                        <span class="truncate">{{ item.label }}</span>
+                                    </div>
+                                    <ChevronDown
+                                        :class="{ 'rotate-180': openMenus[item.label] }"
+                                        class="w-4 h-4 text-slate-400 transition-transform duration-200 shrink-0"
+                                    />
+                                </button>
 
-                        <RouterLink
-                            v-else
-                            :to="item.to"
-                            active-class="bg-primary/10 text-primary font-semibold"
-                            class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors"
-                        >
-                            <component :is="item.icon" class="w-4 h-4 shrink-0" />
-                            <span>{{ item.label }}</span>
-                        </RouterLink>
-                    </template>
+                                <div
+                                    v-if="openMenus[item.label]"
+                                    class="mt-0.5 ml-3 flex flex-col gap-0.5 border-l border-slate-200 pl-1.5"
+                                >
+                                    <RouterLink
+                                        v-for="sub in item.children"
+                                        :key="sub.to"
+                                        :to="sub.to"
+                                        exact-active-class="text-primary font-semibold bg-primary/10"
+                                        class="px-1.5 py-1 rounded-md text-[12.5px] font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors truncate"
+                                    >
+                                        {{ sub.label }}
+                                    </RouterLink>
+                                </div>
+                            </div>
+
+                            <RouterLink
+                                v-else
+                                :to="item.to"
+                                active-class="bg-primary/10 text-primary font-semibold"
+                                class="flex items-center gap-1.5 px-1.5 py-1 rounded-md text-[13px] font-medium text-slate-700 hover:bg-slate-100 transition-colors"
+                            >
+                                <component :is="item.icon" class="w-4 h-4 shrink-0" />
+                                <span class="truncate">{{ item.label }}</span>
+                            </RouterLink>
+                        </template>
+                    </div>
                 </div>
+            </div>
+
+            <div class="border-t border-slate-200 px-1.5 py-1.5 flex flex-col gap-1 bg-white rounded-b-lg">
+                <button
+                    type="button"
+                    @click="signOut"
+                    title="Log out"
+                    class="w-full flex items-center gap-1.5 px-1.5 py-1 rounded-md text-[13px] font-medium text-slate-700 hover:bg-red-50 hover:text-red-600 transition-colors cursor-pointer"
+                >
+                    <LogOut class="w-4 h-4 shrink-0" />
+                    <span>Logout</span>
+                </button>
+
+                <Divider class="!my-0" />
+
+                <button
+                    type="button"
+                    @click="isPasswordModalOpen = true"
+                    title="Click to change password"
+                    class="w-full flex items-center gap-2 px-1.5 py-1 rounded-md hover:bg-slate-100 transition-colors cursor-pointer text-left min-w-0"
+                >
+                    <Avatar
+                        :label="userInitial"
+                        shape="circle"
+                        class="!w-8 !h-8 !text-sm !bg-primary !text-white shrink-0"
+                    />
+                    <span class="flex flex-col min-w-0 leading-tight">
+                        <span class="text-[13px] font-bold text-slate-800 truncate">{{ currentUserName }}</span>
+                        <span class="text-[11px] text-slate-500 capitalize truncate">{{ currentUserRole }}</span>
+                    </span>
+                </button>
             </div>
         </nav>
 
-        <main class="md:col-span-9 bg-white border border-gray-200 p-5 overflow-y-auto rounded">
+        <main
+            class="bg-ice-soft border border-ice p-3 overflow-y-auto rounded-lg shadow-sm"
+        >
             <RouterView />
         </main>
 
-        <footer class="md:col-span-9 bg-accent text-white px-4 flex items-center justify-center text-xs rounded">
+        <footer
+            class="bg-accent text-white px-3 flex items-center justify-center text-xs rounded-lg"
+        >
             © {{ new Date().getFullYear() }} {{ appName }}
         </footer>
 

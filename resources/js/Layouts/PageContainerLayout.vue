@@ -1,4 +1,3 @@
-<!-- resources/js/components/PageContainer.vue -->
 <script setup>
 defineProps({
     title: {
