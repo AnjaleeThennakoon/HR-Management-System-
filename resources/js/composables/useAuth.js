@@ -13,10 +13,7 @@ export function useAuth() {
     const isAdmin = computed(() => {
         const u = user.value
         if (!u) return false
-        if (Array.isArray(u.roles)) {
-            return u.roles.some((r) => (r.name || r) === 'admin')
-        }
-        return u.role === 'admin'
+        return u.role === 'admin' || (Array.isArray(u.roles) && u.roles.some((r) => (r.name || r) === 'admin'))
     })
 
     return { user, isAdmin }

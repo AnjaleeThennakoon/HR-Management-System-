@@ -22,67 +22,22 @@ const isLoading = ref(true)
 const isAdmin = computed(() => {
     const u = currentUser.value
     if (!u) return false
-    if (Array.isArray(u.roles)) {
-        return u.roles.some((r) => (r.name || r) === 'admin')
-    }
-    return u.role === 'admin'
+    return u.role === 'admin' || (Array.isArray(u.roles) && u.roles.some((r) => (r.name || r) === 'admin'))
 })
 
 const loadDashboardData = async () => {
     isLoading.value = true
     try {
-        const rawUser = localStorage.getItem('user')
-        if (rawUser) {
-            currentUser.value = JSON.parse(rawUser)
-        }
-    } catch {
-        currentUser.value = null
+        const { data } = await axios.get('/api/dashboard')
+        currentUser.value = data.user
+        stats.value = { ...stats.value, ...data.stats }
+        recentLeaves.value = data.recentLeaves || []
+        upcomingHolidays.value = data.upcomingHolidays || []
+    } catch (error) {
+        console.error('Error fetching dashboard data:', error)
+    } finally {
+        isLoading.value = false
     }
-
-    const todayStr = new Date().toISOString().slice(0, 10)
-
-    const [empRes, attRes, leaveRes, holRes, payRes] = await Promise.allSettled([
-        axios.get('/api/employees'),
-        axios.get('/api/attendance', { params: { date: todayStr } }),
-        axios.get('/api/leaves'),
-        axios.get('/api/holidays'),
-        axios.get('/api/payrolls'),
-    ])
-
-    if (empRes.status === 'fulfilled') {
-        const list = empRes.value.data?.employees?.data || empRes.value.data?.employees || empRes.value.data?.data || []
-        stats.value.employees = empRes.value.data?.employees?.total ?? list.length
-    }
-
-    if (attRes.status === 'fulfilled') {
-        const list = attRes.value.data?.attendances?.data || attRes.value.data?.attendances || attRes.value.data?.data || []
-        stats.value.presentToday = Array.isArray(list)
-            ? list.filter((a) => Boolean(a.in_time)).length
-            : 0
-    }
-
-    if (leaveRes.status === 'fulfilled') {
-        const list = leaveRes.value.data?.leaves?.data || leaveRes.value.data?.leaves || leaveRes.value.data?.data || []
-        const arr = Array.isArray(list) ? list : []
-        stats.value.pendingLeaves = arr.filter((l) => String(l.status).toLowerCase() === 'pending').length
-        recentLeaves.value = arr.slice(0, 5)
-    }
-
-    if (holRes.status === 'fulfilled') {
-        const list = holRes.value.data?.holidays?.data || holRes.value.data?.holidays || holRes.value.data?.data || []
-        const arr = Array.isArray(list) ? list : []
-        stats.value.holidays = arr.length
-        upcomingHolidays.value = arr
-            .filter((h) => String(h.date || '').slice(0, 10) >= todayStr)
-            .slice(0, 5)
-    }
-
-    if (payRes.status === 'fulfilled') {
-        const list = payRes.value.data?.payrolls?.data || payRes.value.data?.payrolls || payRes.value.data?.data || []
-        stats.value.payrolls = payRes.value.data?.payrolls?.total ?? (Array.isArray(list) ? list.length : 0)
-    }
-
-    isLoading.value = false
 }
 
 const kpiCards = computed(() => {
@@ -138,7 +93,9 @@ onMounted(loadDashboardData)
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-blue-200/80 pb-4">
             <div>
                 <h1 class="text-2xl font-bold text-primary">Dashboard</h1>
-                <p class="text-primary/70 text-sm mt-0.5">Welcome back! Here is a quick overview of today.</p>
+                <p class="text-primary/70 text-sm mt-0.5">
+                    Welcome back{{ currentUser?.name ? `, ${currentUser.name}` : '' }}! Here is a quick overview of today.
+                </p>
             </div>
             <span class="text-xs font-medium text-primary/80 bg-surface border border-blue-200/90 px-3 py-1.5 rounded-lg">
                 {{ new Date().toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' }) }}

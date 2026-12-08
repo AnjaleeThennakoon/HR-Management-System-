@@ -19,6 +19,7 @@ class ProfileController extends Controller
                 'name' => $user->name,
                 'email' => $user->email,
                 'role' => $user->role,
+                'roles' => $user->getRoleNames()->values(),
                 'employee_id' => $user->employee_id,
             ],
         ]);

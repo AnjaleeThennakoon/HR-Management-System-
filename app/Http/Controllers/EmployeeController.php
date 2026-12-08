@@ -30,6 +30,8 @@ class EmployeeController extends Controller
 
     public function store(EmployeeRequest $employeeRequest, StoreEmployeeInteractor $storeEmployeeInteractor): JsonResponse
     {
+        abort_unless(auth()->user()?->hasApplicationRole('admin'), 403);
+
         $employee = $storeEmployeeInteractor->execute($employeeRequest->validated());
 
         return response()->json([
@@ -40,9 +42,17 @@ class EmployeeController extends Controller
 
     public function update(string $id, EmployeeRequest $employeeRequest, UpdateEmployeeInteractor $updateEmployeeInteractor): JsonResponse
     {
-        $employee = Employee::findOrFail($id);
+        $user = auth()->user();
+        $isAdmin = $user?->hasApplicationRole('admin') ?? false;
+        $employeeQuery = Employee::query();
 
-        $updatedEmployee = $updateEmployeeInteractor->execute($employeeRequest, $employee);
+        if (! $isAdmin) {
+            $employeeQuery->whereKey($user?->employee?->id ?? 0);
+        }
+
+        $employee = $employeeQuery->findOrFail($id);
+
+        $updatedEmployee = $updateEmployeeInteractor->execute($employeeRequest, $employee, $isAdmin);
 
         return response()->json([
             'message' => 'Employee has been successfully updated.',
@@ -52,6 +62,8 @@ class EmployeeController extends Controller
 
     public function destroy(string $id, DeleteEmployeeInteractor $deleteEmployeeInteractor): JsonResponse
     {
+        abort_unless(auth()->user()?->hasApplicationRole('admin'), 403);
+
         $deleteEmployeeInteractor->execute($id);
 
         return response()->json([

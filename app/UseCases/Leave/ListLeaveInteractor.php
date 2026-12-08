@@ -12,6 +12,11 @@ class ListLeaveInteractor
     {
         $query = Leave::with(['employee', 'user.employee'])->latest();
 
+        $user = request()->user();
+        if ($user && ! $user->hasApplicationRole('admin')) {
+            $query->where('employee_id', $user->employee?->id ?? 0);
+        }
+
         if ($search) {
             $query->where(function ($q) use ($search) {
                 $q->where('leave_type', 'like', "%{$search}%")

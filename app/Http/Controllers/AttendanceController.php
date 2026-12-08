@@ -24,20 +24,25 @@ class AttendanceController extends Controller
         $importId = request()->integer('import') ?: 0;
         $user = auth()->user();
 
-        $userEmployeeId = ($user && $user->hasApplicationRole('admin')) ? null : $user?->id;
+        $userEmployeeId = ($user && $user->hasApplicationRole('admin'))
+            ? null
+            : ($user?->employee?->id ?? 0);
 
         $attendances = $listAttendanceInteractor->execute(
             search: request('search'),
             perPage: request('per_page'),
             importId: $importId,
-            userEmployeeId: $userEmployeeId ? (string) $userEmployeeId : null
+            userEmployeeId: $userEmployeeId,
+            date: request('date')
         );
 
-        $attendanceImport = $listAttendanceInteractor->getImportStatus($importId, $userEmployeeId ? (string) $userEmployeeId : null);
+        $attendanceImport = $listAttendanceInteractor->getImportStatus($importId, $userEmployeeId);
 
         return response()->json([
             'attendances' => $attendances,
-            'employees' => Employee::select('id', 'employee_id', 'first_name', 'last_name')->get(),
+            'employees' => ($user && $user->hasApplicationRole('admin'))
+                ? Employee::select('id', 'employee_id', 'first_name', 'last_name')->get()
+                : Employee::query()->whereKey($userEmployeeId)->select('id', 'employee_id', 'first_name', 'last_name')->get(),
             'attendanceImport' => $attendanceImport,
         ]);
     }
@@ -45,7 +50,9 @@ class AttendanceController extends Controller
     public function importStatus(Request $request, $id, ListAttendanceInteractor $interactor): JsonResponse
     {
         $user = auth()->user();
-        $userEmployeeId = ($user && $user->hasApplicationRole('admin')) ? null : $user?->employee_id;
+        $userEmployeeId = ($user && $user->hasApplicationRole('admin'))
+            ? null
+            : ($user?->employee?->id ?? 0);
 
         $status = $interactor->getImportStatus((int) $id, $userEmployeeId);
 
@@ -54,6 +61,8 @@ class AttendanceController extends Controller
 
     public function store(AttendanceRequest $attendanceRequest, StoreAttendanceInteractor $storeAttendanceInteractor): JsonResponse
     {
+        $this->authorizeAdmin();
+
         $attendance = $storeAttendanceInteractor->execute($attendanceRequest->validated());
 
         return response()->json([
@@ -64,6 +73,8 @@ class AttendanceController extends Controller
 
     public function update(string $attendance, AttendanceRequest $attendanceRequest, UpdateAttendanceInteractor $updateAttendanceInteractor): JsonResponse
     {
+        $this->authorizeAdmin();
+
         $attendanceModel = Attendance::findOrFail($attendance);
         $updatedAttendance = $updateAttendanceInteractor->execute($attendanceRequest, $attendanceModel);
 
@@ -75,6 +86,8 @@ class AttendanceController extends Controller
 
     public function destroy(DeleteAttendanceInteractor $deleteAttendanceInteractor, string $attendance): JsonResponse
     {
+        $this->authorizeAdmin();
+
         $deleteAttendanceInteractor->execute($attendance);
 
         return response()->json([
@@ -84,9 +97,11 @@ class AttendanceController extends Controller
 
     public function upload(AttendanceCsvRequest $attendanceCsvRequest, UploadAttendanceInteractor $uploadAttendanceInteractor): JsonResponse
     {
+        $this->authorizeAdmin();
+
         $attendanceImport = $uploadAttendanceInteractor->upload(
             $attendanceCsvRequest->file('csv_file'),
-            auth()->user()?->employee_id
+            auth()->user()?->employee?->id
         );
 
         return response()->json([
@@ -97,6 +112,8 @@ class AttendanceController extends Controller
 
     public function monthlyReport(MonthlyReportRequest $monthlyReportRequest, MonthlyReportInteractor $monthlyReportInteractor): JsonResponse
     {
+        $this->authorizeAdmin();
+
         $data = $monthlyReportInteractor->execute($monthlyReportRequest);
 
         return response()->json($data);
@@ -104,10 +121,17 @@ class AttendanceController extends Controller
 
     public function finalizedMonth(MonthlyReportRequest $monthlyReportRequest, MonthlyAttendanceFinalizedInteractor $finalizedMonthInteractor): JsonResponse
     {
+        $this->authorizeAdmin();
+
         $finalizedMonthInteractor->execute($monthlyReportRequest);
 
         return response()->json([
             'message' => 'Month finalized successfully!',
         ]);
+    }
+
+    private function authorizeAdmin(): void
+    {
+        abort_unless(auth()->user()?->hasApplicationRole('admin'), 403);
     }
 }

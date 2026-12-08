@@ -7,13 +7,15 @@ use App\UseCases\Employee\Request\EmployeeRequest;
 
 class UpdateEmployeeInteractor
 {
-    public function execute(EmployeeRequest $employeeRequest, Employee $employee): Employee
+    public function execute(EmployeeRequest $employeeRequest, Employee $employee, bool $isAdmin = true): Employee
     {
-        $data = collect($employeeRequest->validated())
-            ->except(['employee_id', 'nic'])
-            ->all();
+        $data = collect($employeeRequest->validated());
 
-        $employee->update($data);
+        $data = $isAdmin
+            ? $data->except(['employee_id', 'nic'])
+            : $data->only(['first_name', 'last_name', 'date_of_birth', 'gender', 'phone', 'address']);
+
+        $employee->update($data->all());
 
         return $employee->fresh();
     }

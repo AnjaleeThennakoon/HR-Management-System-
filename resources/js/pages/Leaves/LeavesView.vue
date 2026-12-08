@@ -20,14 +20,18 @@ const columns = [
     { key: 'approved_user', label: 'Approved User' },
 ]
 
-const currentUser = computed(() => {
+const currentUser = ref(null)
+
+const loadStoredUser = () => {
     try {
         const raw = localStorage.getItem('user')
-        return raw ? JSON.parse(raw) : null
+        currentUser.value = raw ? JSON.parse(raw) : null
     } catch {
-        return null
+        currentUser.value = null
     }
-})
+}
+
+loadStoredUser()
 
 const isAdmin = computed(() => {
     const u = currentUser.value
@@ -38,16 +42,45 @@ const isAdmin = computed(() => {
     return u.role === 'admin'
 })
 
-const currentEmployeeId = computed(() => {
-    const u = currentUser.value
-    return u?.employee_id || u?.employee?.id || null
-})
+const toIntegerId = (value) => {
+    if (value === null || value === undefined || value === '') return null
+    const parsed = Number(value)
+    return Number.isInteger(parsed) && parsed > 0 ? parsed : null
+}
+
+const extractEmployeeIdFromUser = (u) => {
+    if (!u) return null
+    return (
+        toIntegerId(u.employee_id) ??
+        toIntegerId(u.employee?.id) ??
+        toIntegerId(u.data?.employee_id) ??
+        toIntegerId(u.data?.employee?.id) ??
+        null
+    )
+}
 
 const leaves = ref([])
 const employees = ref([])
 const leaveCounts = ref({ Annual: 14, Medical: 7, casual: 7 })
 const searchQuery = ref('')
 const isLoading = ref(false)
+
+const currentEmployeeId = computed(() => {
+    const fromUser = extractEmployeeIdFromUser(currentUser.value)
+    if (fromUser) return fromUser
+
+    const matchedEmp = employees.value.find(
+        (emp) => Number(emp.user_id) === Number(currentUser.value?.id)
+    )
+    if (toIntegerId(matchedEmp?.id)) {
+        return toIntegerId(matchedEmp.id)
+    }
+
+    const matchedLeave = leaves.value.find(
+        (item) => Number(item.user_id) === Number(currentUser.value?.id)
+    )
+    return toIntegerId(matchedLeave?.employee_id) ?? toIntegerId(matchedLeave?.employee?.id) ?? null
+})
 
 const isModalOpen = ref(false)
 const isSaving = ref(false)
@@ -59,8 +92,8 @@ const generalModalError = ref('')
 const balances = ref(null)
 const isBalanceLoading = ref(false)
 
-const defaultForm = () => ({
-    employee_id: !isAdmin.value && currentEmployeeId.value ? currentEmployeeId.value : '',
+const defaultForm = (employeeId = '') => ({
+    employee_id: employeeId || (!isAdmin.value && currentEmployeeId.value ? currentEmployeeId.value : ''),
     leave_type: '',
     start_date: new Date().toISOString().slice(0, 10),
     end_date: new Date().toISOString().slice(0, 10),
@@ -81,8 +114,11 @@ const approvalForm = ref({
 })
 
 const filteredLeaves = computed(() => {
-    if (isAdmin.value || !currentEmployeeId.value) {
+    if (isAdmin.value) {
         return leaves.value
+    }
+    if (!currentEmployeeId.value) {
+        return []
     }
     return leaves.value.filter((item) => {
         const itemEmpId = item.employee_id || item.employee?.id
@@ -158,14 +194,39 @@ const fetchEmployeesDropdown = async () => {
     }
 }
 
+const resolveEmployeeId = async () => {
+    const existing = currentEmployeeId.value
+    if (existing) return existing
+
+    try {
+        const response = await axios.get('/api/profile')
+        const userData = response.data.user || response.data.data || response.data
+        if (userData && typeof userData === 'object') {
+            currentUser.value = userData
+            localStorage.setItem('user', JSON.stringify(userData))
+            const fromProfile = extractEmployeeIdFromUser(userData)
+            if (fromProfile) return fromProfile
+        }
+    } catch {
+        // Fallback to leaves/employees lookup below
+    }
+
+    if (leaves.value.length === 0) {
+        await fetchLeaves(searchQuery.value)
+    }
+
+    return currentEmployeeId.value
+}
+
 const fetchEmployeeBalance = async (employeeId) => {
-    if (!employeeId) {
+    const validId = toIntegerId(employeeId)
+    if (!validId) {
         balances.value = null
         return
     }
     isBalanceLoading.value = true
     try {
-        const params = { employee_id: employeeId }
+        const params = { employee_id: validId }
         if (editingId.value) {
             params.exclude_leave_id = editingId.value
         }
@@ -197,10 +258,15 @@ const openAddModal = async () => {
     balances.value = null
     form.value = defaultForm()
     isModalOpen.value = true
+
     if (isAdmin.value) {
         await fetchEmployeesDropdown()
-    } else if (currentEmployeeId.value) {
-        await fetchEmployeeBalance(currentEmployeeId.value)
+    } else {
+        const resolvedId = await resolveEmployeeId()
+        if (resolvedId) {
+            form.value.employee_id = resolvedId
+            await fetchEmployeeBalance(resolvedId)
+        }
     }
 }
 
@@ -214,8 +280,10 @@ const openEditModal = async (item) => {
         ? 'casual'
         : rawType.charAt(0).toUpperCase() + rawType.slice(1).toLowerCase()
 
+    const itemEmployeeId = toIntegerId(item.employee_id) ?? toIntegerId(item.employee?.id) ?? currentEmployeeId.value ?? ''
+
     form.value = {
-        employee_id: item.employee_id || item.employee?.id || currentEmployeeId.value || '',
+        employee_id: itemEmployeeId,
         leave_type: normalizedType,
         start_date: item.start_date ? item.start_date.slice(0, 10) : '',
         end_date: item.end_date ? item.end_date.slice(0, 10) : '',
@@ -235,8 +303,12 @@ const saveLeave = async () => {
     errors.value = {}
     generalModalError.value = ''
     try {
+        const rawEmployeeId = !isAdmin.value && !editingId.value
+            ? (toIntegerId(form.value.employee_id) ?? await resolveEmployeeId())
+            : toIntegerId(form.value.employee_id)
+
         const payload = {
-            employee_id: form.value.employee_id,
+            employee_id: rawEmployeeId,
             leave_type: form.value.leave_type,
             start_date: form.value.start_date,
             end_date: form.value.end_date || null,
@@ -266,7 +338,7 @@ const openApprovalModal = (item) => {
     approvalGeneralError.value = ''
     approvalForm.value = {
         leave_id: item.id,
-        employee_id: item.employee_id || item.employee?.id || '',
+        employee_id: toIntegerId(item.employee_id) ?? toIntegerId(item.employee?.id) ?? '',
         remarks: item.remarks || '',
     }
     isApprovalModalOpen.value = true
@@ -280,7 +352,7 @@ const submitApproval = async (status) => {
     try {
         await axios.post('/api/leaves/approval', {
             leave_id: approvalForm.value.leave_id,
-            employee_id: approvalForm.value.employee_id,
+            employee_id: toIntegerId(approvalForm.value.employee_id),
             status,
             remarks: approvalForm.value.remarks,
         })
@@ -754,3 +826,4 @@ onUnmounted(() => clearTimeout(searchTimeout))
         </BaseModal>
     </PageContainer>
 </template>
+

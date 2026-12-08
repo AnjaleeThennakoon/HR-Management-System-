@@ -13,12 +13,17 @@ class ListAttendanceInteractor
         ?string $search = null,
         ?int $perPage = null,
         ?int $importId = null,
-        ?string $userEmployeeId = null
+        ?int $userEmployeeId = null,
+        ?string $date = null
     ): LengthAwarePaginator|Collection {
         $query = Attendance::with('employee');
 
-        if ($userEmployeeId) {
+        if ($userEmployeeId !== null) {
             $query->where('employee_id', $userEmployeeId);
+        }
+
+        if ($date) {
+            $query->whereDate('date', $date);
         }
 
         if ($search) {
@@ -42,14 +47,14 @@ class ListAttendanceInteractor
             : $query->get();
     }
 
-    public function getImportStatus(?int $importId, ?string $userEmployeeId = null): ?AttendanceImport
+    public function getImportStatus(?int $importId, ?int $userEmployeeId = null): ?AttendanceImport
     {
         if (! $importId || $importId <= 0) {
             return null;
         }
 
         return AttendanceImport::query()
-            ->when($userEmployeeId, fn ($q, $empId) => $q->where('employee_id', $empId))
+            ->when($userEmployeeId !== null, fn ($q) => $q->where('employee_id', $userEmployeeId))
             ->findOrFail($importId);
     }
 }

@@ -24,12 +24,18 @@ class LeaveController extends Controller
             request('search'),
             request('per_page')
         );
+        $user = request()->user();
+        $employees = ($user && $user->hasApplicationRole('admin'))
+            ? Employee::select('id', 'employee_id', 'first_name', 'last_name')->get()
+            : Employee::query()->whereKey($user?->employee?->id ?? 0)
+                ->select('id', 'employee_id', 'first_name', 'last_name')
+                ->get();
 
         $leaves->each(fn (Leave $leave) => $leave->user?->append('name'));
 
         return response()->json([
             'leaves' => $leaves,
-            'employees' => Employee::select('id', 'employee_id', 'first_name', 'last_name')->get(),
+            'employees' => $employees,
             'leaveCounts' => [
                 'Annual' => SystemConfiguration::getLeaveCount('Annual'),
                 'Medical' => SystemConfiguration::getLeaveCount('Medical'),
@@ -50,7 +56,12 @@ class LeaveController extends Controller
 
     public function update(string $leave, LeaveRequest $leaveRequest, UpdateLeaveInteractor $updateLeaveInteractor): JsonResponse
     {
-        $leaveModel = Leave::findOrFail($leave);
+        $user = request()->user();
+        $leaveQuery = Leave::query();
+        if ($user && ! $user->hasApplicationRole('admin')) {
+            $leaveQuery->where('employee_id', $user->employee?->id ?? 0);
+        }
+        $leaveModel = $leaveQuery->findOrFail($leave);
 
         $updatedLeave = $updateLeaveInteractor->execute($leaveRequest, $leaveModel);
 
@@ -62,6 +73,8 @@ class LeaveController extends Controller
 
     public function LeaveAuthorizer(Request $request, LeaveAuthorizedInteractor $leaveAuthorizedInteractor): JsonResponse
     {
+        abort_unless($request->user()?->hasApplicationRole('admin'), 403);
+
         $validated = $request->validate([
             'leave_id' => ['required', 'integer', 'exists:leaves,id'],
             'status' => ['required', 'string', Rule::in(['pending', 'approved', 'rejected'])],
@@ -77,7 +90,13 @@ class LeaveController extends Controller
 
     public function destroy(string $leave, DeleteLeaveInteractor $deleteLeaveInteractor): JsonResponse
     {
-        $deleteLeaveInteractor->execute($leave);
+        $user = request()->user();
+        $leaveQuery = Leave::query();
+        if ($user && ! $user->hasApplicationRole('admin')) {
+            $leaveQuery->where('employee_id', $user->employee?->id ?? 0);
+        }
+        $leaveModel = $leaveQuery->findOrFail($leave);
+        $deleteLeaveInteractor->execute((string) $leaveModel->id);
 
         return response()->json([
             'message' => 'Leave has been successfully deleted.',
@@ -91,6 +110,11 @@ class LeaveController extends Controller
             'leave_type' => ['nullable', 'string', Rule::in(['Annual', 'Medical', 'casual'])],
             'exclude_leave_id' => ['nullable', 'integer', 'exists:leaves,id'],
         ]);
+
+        $user = $request->user();
+        if ($user && ! $user->hasApplicationRole('admin')) {
+            abort_unless($user->employee?->id === (int) $validated['employee_id'], 403);
+        }
 
         $result = $leaveBalanceInteractor->execute($validated);
 

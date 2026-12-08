@@ -16,7 +16,7 @@ class ListPayrollInteractor
     ): LengthAwarePaginator {
         $query = Payroll::with(['employee.department', 'employee.designation']);
 
-        if ($userEmployeeId) {
+        if ($userEmployeeId !== null) {
             $query->where('employee_id', $userEmployeeId);
         }
 

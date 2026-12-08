@@ -32,10 +32,7 @@ const openMenus = ref({
 const isAdmin = computed(() => {
     const u = props.user
     if (!u) return false
-    if (Array.isArray(u.roles)) {
-        return u.roles.some((r) => (r.name || r) === 'admin')
-    }
-    return u.role === 'admin'
+    return u.role === 'admin' || (Array.isArray(u.roles) && u.roles.some((r) => (r.name || r) === 'admin'))
 })
 
 const currentUserName = computed(() => {
@@ -59,7 +56,7 @@ const currentUserRole = computed(() => {
 
 const userInitial = computed(() => currentUserName.value.charAt(0).toUpperCase())
 
-const menuGroups = [
+const menuGroups = computed(() => [
     {
         title: 'OVERVIEW',
         items: [
@@ -68,9 +65,12 @@ const menuGroups = [
     },
     {
         title: 'PEOPLE',
-        adminOnly: true,
         items: [
-            { label: 'Employees', to: '/employees', icon: Users, adminOnly: true },
+            {
+                label: isAdmin.value ? 'Employees' : 'My Profile',
+                to: '/employees',
+                icon: Users,
+            },
             { label: 'Departments', to: '/departments', icon: Building2, adminOnly: true },
             { label: 'Designations', to: '/designations', icon: BadgeCheck, adminOnly: true },
             { label: 'User Accounts', to: '/user-accounts', icon: KeyRound, adminOnly: true },
@@ -114,7 +114,7 @@ const menuGroups = [
             },
         ],
     },
-]
+])
 
 const visibleMenuGroups = computed(() => {
     return menuGroups

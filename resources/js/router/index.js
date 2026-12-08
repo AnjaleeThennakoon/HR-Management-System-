@@ -23,7 +23,6 @@ const router = createRouter({
                 {
                     path: 'employees',
                     name: 'employees.index',
-                    meta: { adminOnly: true },
                     component: () => import('@/pages/Employee/EmployeeView.vue'),
                 },
                 {
@@ -113,9 +112,8 @@ router.beforeEach((to, from, next) => {
     }
 
     if (to.matched.some((record) => record.meta.adminOnly)) {
-        const isAdmin = Array.isArray(user?.roles)
-            ? user.roles.some((r) => (r.name || r) === 'admin')
-            : user?.role === 'admin'
+        const isAdmin = user?.role === 'admin'
+            || (Array.isArray(user?.roles) && user.roles.some((r) => (r.name || r) === 'admin'))
 
         if (!isAdmin) {
             return next('/dashboard')

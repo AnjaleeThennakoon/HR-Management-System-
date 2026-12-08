@@ -13,14 +13,19 @@ class StoreLeaveInteractor
     public function execute(LeaveRequest $leaveRequest): Leave
     {
         $data = $leaveRequest->validated();
+        $user = $leaveRequest->user();
+        $isAdmin = $user?->hasApplicationRole('admin') ?? false;
+        $employeeId = $user?->employee?->id;
+
+        abort_unless($isAdmin || $employeeId !== null, 403, 'Employee profile is not linked to this account.');
 
         $leave = Leave::create([
-            'employee_id' => $data['employee_id'],
+            'employee_id' => $isAdmin ? $data['employee_id'] : $employeeId,
             'leave_type' => $data['leave_type'],
             'start_date' => $data['start_date'],
             'end_date' => $data['end_date'] ?? $data['start_date'],
             'reason' => $data['reason'],
-            'status' => $data['status'] ?? 'pending',
+            'status' => $isAdmin ? ($data['status'] ?? 'pending') : 'pending',
         ]);
 
         $admins = User::role('admin')->get();

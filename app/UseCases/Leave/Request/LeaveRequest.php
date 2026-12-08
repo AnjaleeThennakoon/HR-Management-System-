@@ -2,6 +2,7 @@
 
 namespace App\UseCases\Leave\Request;
 
+use App\Models\User;
 use App\UseCases\Leave\Request\Validators\LeaveValidator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -20,17 +21,30 @@ class LeaveRequest extends FormRequest
                 'end_date' => $this->input('start_date'),
             ]);
         }
+
+        $user = $this->user();
+        if ($user instanceof User && ! $user->hasApplicationRole('admin')) {
+            $employeeId = $user->employee?->id;
+            abort_unless($employeeId !== null, 403, 'Employee profile is not linked to this account.');
+
+            $this->merge(['employee_id' => $employeeId]);
+        }
     }
 
     public function rules(): array
     {
+        $user = $this->user();
+        $isAdmin = $user instanceof User && $user->hasApplicationRole('admin');
+
         $rules = [
             'employee_id' => ['required', 'integer', 'exists:employees,id'],
             'leave_type' => ['required', 'string', Rule::in(['Annual', 'Medical', 'casual'])],
             'start_date' => ['required', 'date'],
             'end_date' => ['nullable', 'date', 'after_or_equal:start_date'],
             'reason' => ['required', 'string'],
-            'status' => ['sometimes', 'required', 'string', Rule::in(['pending', 'approved', 'rejected'])],
+            'status' => $isAdmin
+                ? ['sometimes', 'required', 'string', Rule::in(['pending', 'approved', 'rejected'])]
+                : ['prohibited'],
             'remarks' => ['nullable', 'string'],
         ];
 

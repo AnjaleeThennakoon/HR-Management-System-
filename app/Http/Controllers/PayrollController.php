@@ -15,7 +15,9 @@ class PayrollController extends Controller
     {
         $user = auth()->user();
 
-        $userEmployeeId = ($user && $user->hasApplicationRole('admin')) ? null : $user?->id;
+        $userEmployeeId = ($user && $user->hasApplicationRole('admin'))
+            ? null
+            : ($user?->employee?->id ?? 0);
 
         $payrolls = $listPayrollInteractor->execute(
             search: request('search'),
@@ -27,12 +29,16 @@ class PayrollController extends Controller
 
         return response()->json([
             'payrolls' => $payrolls,
-            'employees' => Employee::select('id', 'employee_id', 'first_name', 'last_name')->orderBy('first_name')->get(),
+            'employees' => ($user && $user->hasApplicationRole('admin'))
+                ? Employee::select('id', 'employee_id', 'first_name', 'last_name')->orderBy('first_name')->get()
+                : Employee::query()->whereKey($userEmployeeId)->select('id', 'employee_id', 'first_name', 'last_name')->get(),
         ]);
     }
 
     public function store(PayrollRequest $payrollRequest, StorePayrollInteractor $storePayrollInteractor): JsonResponse
     {
+        $this->authorizeAdmin();
+
         $payroll = $storePayrollInteractor->execute($payrollRequest);
 
         return response()->json([
@@ -43,11 +49,18 @@ class PayrollController extends Controller
 
     public function generate(PayrollRequest $payrollRequest, GeneratePayrollInteractor $generatePayrollInteractor): JsonResponse
     {
+        $this->authorizeAdmin();
+
         $result = $generatePayrollInteractor->execute($payrollRequest);
 
         return response()->json([
             'message' => 'Payroll generated successfully.',
             'data' => $result,
         ], 201);
+    }
+
+    private function authorizeAdmin(): void
+    {
+        abort_unless(auth()->user()?->hasApplicationRole('admin'), 403);
     }
 }

@@ -12,6 +12,11 @@ class ListEmployeeInteractor
     {
         $query = Employee::with(['department', 'designation']);
 
+        $user = request()->user();
+        if ($user && ! $user->hasApplicationRole('admin')) {
+            $query->whereKey($user->employee?->id ?? 0);
+        }
+
         if ($search) {
             $query->where(function ($query) use ($search) {
                 $query->where('first_name', 'like', "%{$search}%")

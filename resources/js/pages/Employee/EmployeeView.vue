@@ -7,7 +7,7 @@ import BaseModal from '@/Layouts/FormModalLayout.vue'
 import { useAuth } from '@/composables/useAuth'
 import { Plus, Pencil, Trash2 } from 'lucide-vue-next'
 
-const { user, isAdmin } = useAuth()
+const { isAdmin } = useAuth()
 
 const columns = [
     { key: 'employee_id', label: 'Emp ID' },
@@ -35,18 +35,7 @@ const editingId = ref(null)
 const errors = ref({})
 
 const visibleEmployees = computed(() => {
-    if (isAdmin.value) return employees.value
-
-    const currentEmpId = user.value?.employee_id || user.value?.employee?.id
-    const currentEmpCode = user.value?.employee?.employee_id
-
-    if (!currentEmpId && !currentEmpCode) return []
-
-    return employees.value.filter(
-        (emp) =>
-            (currentEmpId && Number(emp.id) === Number(currentEmpId)) ||
-            (currentEmpCode && String(emp.employee_id) === String(currentEmpCode))
-    )
+    return employees.value
 })
 
 const defaultForm = () => ({
@@ -260,8 +249,9 @@ onMounted(() => fetchEmployees())
                         v-model="form.nic"
                         type="text"
                         placeholder="200012345678"
+                        :disabled="!isAdmin"
                         required
-                        class="w-full border border-blue-200 rounded-lg bg-ice-soft/60 px-3 py-2 text-sm text-primary focus:outline-none focus:border-secondary"
+                        class="w-full border border-blue-200 rounded-lg bg-ice-soft/60 px-3 py-2 text-sm text-primary focus:outline-none focus:border-secondary disabled:bg-ice/60 disabled:text-primary/55"
                     />
                     <p v-if="errors.nic" class="mt-1 text-xs text-red-600">{{ errors.nic[0] }}</p>
                 </div>
