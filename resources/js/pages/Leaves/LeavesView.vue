@@ -36,10 +36,8 @@ loadStoredUser()
 const isAdmin = computed(() => {
     const u = currentUser.value
     if (!u) return false
-    if (Array.isArray(u.roles)) {
-        return u.roles.some((r) => (r.name || r) === 'admin')
-    }
-    return u.role === 'admin'
+    const hasAdminRole = Array.isArray(u.roles) && u.roles.some((r) => (r.name || r) === 'admin')
+    return hasAdminRole || u.role === 'admin'
 })
 
 const toIntegerId = (value) => {
@@ -114,15 +112,34 @@ const approvalForm = ref({
 })
 
 const filteredLeaves = computed(() => {
-    if (isAdmin.value) {
-        return leaves.value
-    }
-    if (!currentEmployeeId.value) {
-        return []
-    }
-    return leaves.value.filter((item) => {
-        const itemEmpId = item.employee_id || item.employee?.id
-        return Number(itemEmpId) === Number(currentEmployeeId.value)
+    const baseList = isAdmin.value
+        ? leaves.value
+        : (!currentEmployeeId.value
+            ? []
+            : leaves.value.filter((item) => {
+                const itemEmpId = item.employee_id || item.employee?.id
+                return Number(itemEmpId) === Number(currentEmployeeId.value)
+            }))
+
+    const query = searchQuery.value.trim().toLowerCase()
+    if (!query) return baseList
+
+    return baseList.filter((item) => {
+        const empName = item.employee
+            ? `${item.employee.first_name || ''} ${item.employee.last_name || ''}`.toLowerCase()
+            : ''
+        const empCode = String(item.employee?.employee_id || item.emp_id || '').toLowerCase()
+        const leaveType = String(item.leave_type || item.type || '').toLowerCase()
+        const reason = String(item.reason || '').toLowerCase()
+        const status = String(item.status || '').toLowerCase()
+
+        return (
+            empName.includes(query) ||
+            empCode.includes(query) ||
+            leaveType.includes(query) ||
+            reason.includes(query) ||
+            status.includes(query)
+        )
     })
 })
 
@@ -826,4 +843,3 @@ onUnmounted(() => clearTimeout(searchTimeout))
         </BaseModal>
     </PageContainer>
 </template>
-
