@@ -44,7 +44,6 @@ Route::middleware('auth:sanctum')->group(function () {
         ->parameters(['leaves' => 'leave']);
     Route::get('/leaves/balance', [LeaveController::class, 'LeaveBalance']);
     Route::post('/leaves/approval', [LeaveController::class, 'LeaveAuthorizer']);
-
     Route::get('/payrolls', [PayrollController::class, 'index']);
     Route::post('/payrolls', [PayrollController::class, 'store']);
     Route::post('/payrolls/generate', [PayrollController::class, 'generatePayroll']);

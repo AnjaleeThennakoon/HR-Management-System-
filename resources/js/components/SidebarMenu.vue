@@ -117,7 +117,7 @@ const menuGroups = computed(() => [
 ])
 
 const visibleMenuGroups = computed(() => {
-    return menuGroups
+    return menuGroups.value
         .filter((group) => !group.adminOnly || isAdmin.value)
         .map((group) => ({
             ...group,
