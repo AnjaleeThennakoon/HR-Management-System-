@@ -5,6 +5,8 @@ use App\Models\Leave;
 use App\Models\Support\LeaveSupport;
 use App\Models\SystemConfiguration;
 use App\Models\User;
+use App\Notifications\LeaveRequestedNotification;
+use App\UseCases\Leave\Request\LeaveRequest;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Role;
 
@@ -619,4 +621,40 @@ test('updating leave status to approved sets approved_at and user_id', function 
         'approved_at' => '2026-10-27 10:00:00',
         'user_id' => $user->id,
     ]);
+});
+
+test('employee leave submission sends database and broadcast notification to admin', function () {
+    Notification::fake();
+
+    Role::findOrCreate('admin', 'web');
+    $admin = User::factory()->create();
+    $admin->assignRole('admin');
+
+    $user = User::factory()->create();
+    $employee = Employee::factory()->create();
+
+    $this->actingAs($user)
+        ->postJson('/api/leaves', [
+            'employee_id' => $employee->id,
+            'leave_type' => 'Annual',
+            'start_date' => now()->addDay()->toDateString(),
+            'end_date' => now()->addDays(2)->toDateString(),
+            'reason' => 'Family emergency',
+        ])
+        ->assertCreated();
+
+    $leave = Leave::query()->orderByDesc('id')->firstOrFail();
+
+    Notification::assertSentTo(
+        $admin,
+        LeaveRequestedNotification::class,
+        function (LeaveRequestedNotification $notification, array $channels) use ($leave) {
+            return $channels === ['database', 'broadcast']
+                && $notification->leaveId === $leave->id
+                && $notification->employeeId === $leave->employee_id
+                && $notification->reason === 'Family emergency';
+        }
+    );
+
+    Notification::assertNotSentTo($user, LeaveRequestedNotification::class);
 });

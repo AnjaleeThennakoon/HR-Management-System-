@@ -5,6 +5,7 @@ import PrimeVue from 'primevue/config'
 import { definePreset } from '@primeuix/themes'
 import Aura from '@primeuix/themes/aura'
 import App from './App.vue'
+import './echo';
 
 axios.defaults.withCredentials = true
 axios.defaults.withXSRFToken = true
