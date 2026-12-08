@@ -11,7 +11,10 @@ class ListDesignationInteractor
     {
         return Designation::query()
             ->when($search, function ($query) use ($search) {
-                $query->where('name', 'like', "%{$search}%");
+                $query->where(function ($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%")
+                        ->orWhere('description', 'like', "%{$search}%");
+                });
             })
             ->orderBy('level')
             ->orderBy('upper_level')

@@ -10,12 +10,24 @@ class ListEmployeeInteractor
 {
     public function execute(?string $search = null, ?int $perPage = null): LengthAwarePaginator|Collection
     {
-
         $query = Employee::with(['department', 'designation']);
+
         if ($search) {
             $query->where(function ($query) use ($search) {
                 $query->where('first_name', 'like', "%{$search}%")
-                    ->orWhere('last_name', 'like', "%{$search}%");
+                    ->orWhere('last_name', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('phone', 'like', "%{$search}%")
+                    ->orWhere('nic', 'like', "%{$search}%")
+                    ->orWhere('address', 'like', "%{$search}%")
+                    ->orWhere('date_of_birth', 'like', "%{$search}%")
+                    ->orWhere('salary', 'like', "%{$search}%")
+                    ->orWhereHas('department', function ($q) use ($search) {
+                        $q->where('name', 'like', "%{$search}%");
+                    })
+                    ->orWhereHas('designation', function ($q) use ($search) {
+                        $q->where('name', 'like', "%{$search}%");
+                    });
             });
         }
 

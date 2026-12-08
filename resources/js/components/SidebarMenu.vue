@@ -4,6 +4,7 @@ import { RouterLink, useRouter } from 'vue-router'
 import axios from 'axios'
 import Avatar from 'primevue/avatar'
 import Divider from 'primevue/divider'
+import { usePendingLeavesCount } from '@/composables/usePendingLeavesCount'
 import {
     LayoutDashboard,
     Users, KeyRound, Building2, BadgeCheck,
@@ -21,6 +22,8 @@ const props = defineProps({
 const emit = defineEmits(['open-password-modal', 'logged-out'])
 
 const router = useRouter()
+const { pendingCount } = usePendingLeavesCount()
+
 const openMenus = ref({
     Attendance: true,
     Reports: false,
@@ -200,10 +203,19 @@ const signOut = async () => {
                             v-else
                             :to="item.to"
                             active-class="bg-secondary text-white font-semibold shadow-xs"
-                            class="flex items-center gap-1.5 px-1.5 py-1 rounded-md text-[13px] font-medium text-primary/85 hover:bg-ice-soft/80 hover:text-primary transition-colors"
+                            class="flex items-center justify-between gap-1.5 px-1.5 py-1 rounded-md text-[13px] font-medium text-primary/85 hover:bg-ice-soft/80 hover:text-primary transition-colors"
                         >
-                            <component :is="item.icon" class="w-4 h-4 shrink-0" />
-                            <span class="truncate">{{ item.label }}</span>
+                            <span class="flex items-center gap-1.5 min-w-0">
+                                <component :is="item.icon" class="w-4 h-4 shrink-0" />
+                                <span class="truncate">{{ item.label }}</span>
+                            </span>
+
+                            <span
+                                v-if="item.to === '/leaves' && isAdmin"
+                                class="inline-flex h-7 min-w-7 shrink-0 items-center justify-center rounded-full bg-emerald-500 px-2 text-xs font-semibold leading-none text-white"
+                            >
+                                {{ pendingCount }}
+                            </span>
                         </RouterLink>
                     </template>
                 </div>

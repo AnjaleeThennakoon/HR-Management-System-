@@ -13,7 +13,10 @@ class ListDepartmentInteractor
         $query = Department::query();
 
         if ($search) {
-            $query->where('name', 'like', "%{$search}%");
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('code', 'like', "%{$search}%");
+            });
         }
 
         if ($perPage) {

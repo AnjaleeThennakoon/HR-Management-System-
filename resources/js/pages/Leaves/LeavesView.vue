@@ -247,6 +247,7 @@ const saveLeave = async () => {
         } else {
             await axios.post('/api/leaves', payload)
         }
+        window.dispatchEvent(new Event('leaves-updated'))
         isModalOpen.value = false
         fetchLeaves(searchQuery.value)
     } catch (error) {
@@ -283,6 +284,7 @@ const submitApproval = async (status) => {
             status,
             remarks: approvalForm.value.remarks,
         })
+        window.dispatchEvent(new Event('leaves-updated'))
         isApprovalModalOpen.value = false
         fetchLeaves(searchQuery.value)
     } catch (error) {
@@ -298,6 +300,7 @@ const deleteLeave = async (id) => {
     if (!confirm('Are you sure you want to delete this leave request?')) return
     try {
         await axios.delete(`/api/leaves/${id}`)
+        window.dispatchEvent(new Event('leaves-updated'))
         fetchLeaves(searchQuery.value)
     } catch (error) {
         console.error('Error deleting leave:', error)

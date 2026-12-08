@@ -1,40 +1,44 @@
-<!-- resources/js/Layouts/SearchLayout.vue -->
 <script setup>
-import { Search, X } from 'lucide-vue-next'
+import { ref } from 'vue'
+import AutoComplete from 'primevue/autocomplete'
 
-const model = defineModel({ type: String, default: '' })
+const selectedValue = defineModel()
 
-defineProps({
+const props = defineProps({
+    options: {
+        type: Array,
+        default: () => [],
+    },
+    labelField: {
+        type: String,
+        default: 'label',
+    },
     placeholder: {
         type: String,
-        default: 'Search...',
+        default: 'Type to search...',
     },
 })
 
-const clearSearch = () => {
-    model.value = ''
+const suggestions = ref([])
+
+const search = (event) => {
+    const query = (event.query || '').toLowerCase()
+
+    suggestions.value = props.options.filter((item) => {
+        const text = String(item[props.labelField] || '').toLowerCase()
+        return text.includes(query)
+    })
 }
 </script>
 
 <template>
-    <div class="mb-4 max-w-sm relative">
-        <Search class="w-4 h-4 text-secondary/70 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-
-        <input
-            v-model="model"
-            type="text"
-            :placeholder="placeholder"
-            class="w-full pl-9 pr-8 py-2 bg-ice-soft/70 border border-blue-200 rounded-lg text-sm text-primary placeholder-primary/45 focus:outline-none focus:border-secondary focus:bg-surface transition-colors"
-        />
-
-        <button
-            v-if="model"
-            @click="clearSearch"
-            type="button"
-            class="absolute right-2.5 top-1/2 -translate-y-1/2 text-primary/50 hover:text-primary cursor-pointer"
-            title="Clear search"
-        >
-            <X class="w-4 h-4" />
-        </button>
-    </div>
+    <AutoComplete
+        v-model="selectedValue"
+        :suggestions="suggestions"
+        :optionLabel="labelField"
+        :placeholder="placeholder"
+        dropdown
+        fluid
+        @complete="search"
+    />
 </template>

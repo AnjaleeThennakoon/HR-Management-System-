@@ -1,5 +1,7 @@
 <script setup>
 import { useSlots } from 'vue'
+import DataTable from 'primevue/datatable'
+import Column from 'primevue/column'
 import SearchLayout from '@/Layouts/SearchLayout.vue'
 
 const search = defineModel('search', { type: String, default: '' })
@@ -30,11 +32,19 @@ const props = defineProps({
         type: String,
         default: 'Search...',
     },
+    rows: {
+        type: Number,
+        default: 5,
+    },
+    rowsPerPageOptions: {
+        type: Array,
+        default: () => [5, 10, 20, 50],
+    },
 })
 </script>
 
 <template>
-    <div class="w-full">
+    <div>
         <div
             v-if="searchable"
             class="bg-surface p-2 rounded-lg border border-blue-200/80 mb-3 inline-block"
@@ -45,83 +55,46 @@ const props = defineProps({
             />
         </div>
 
-        <div class="w-full overflow-x-auto border border-blue-200/90 rounded-lg bg-surface shadow-2xs">
-            <table class="w-full text-left border-collapse text-sm bg-surface">
-                <thead class="bg-ice/80 border-b border-blue-200 text-xs uppercase text-primary">
-                <tr>
-                    <th
-                        v-for="col in columns"
-                        :key="col.key"
-                        :class="[
-                            col.align === 'right' ? 'text-right' : col.align === 'center' ? 'text-center' : 'text-left',
-                            col.width || ''
-                        ]"
-                        class="py-1.5 px-3 font-semibold whitespace-nowrap bg-ice/80"
-                    >
-                        {{ col.label }}
-                    </th>
-                    <th
-                        v-if="$slots.actions"
-                        class="py-1.5 px-3 font-semibold text-right whitespace-nowrap bg-ice/80"
-                    >
-                        Actions
-                    </th>
-                </tr>
-                </thead>
-
-                <tbody class="divide-y divide-blue-100 bg-surface">
-                <tr v-if="loading">
-                    <td
-                        :colspan="columns.length + ($slots.actions ? 1 : 0)"
-                        class="py-4 px-3 text-center text-primary/60 bg-surface"
-                    >
-                        Loading data...
-                    </td>
-                </tr>
-
-                <tr v-else-if="items.length === 0">
-                    <td
-                        :colspan="columns.length + ($slots.actions ? 1 : 0)"
-                        class="py-4 px-3 text-center text-primary/60 bg-surface"
-                    >
+        <div class="card overflow-x-auto border border-blue-200/90 rounded-lg bg-surface">
+            <DataTable
+                :value="items"
+                :loading="loading"
+                paginator
+                :rows="rows"
+                :rowsPerPageOptions="rowsPerPageOptions"
+                tableStyle="min-width: 50rem"
+            >
+                <template #empty>
+                    <div class="py-4 px-3 text-center text-primary/60">
                         {{ emptyMessage }}
-                    </td>
-                </tr>
+                    </div>
+                </template>
 
-                <tr
-                    v-else
-                    v-for="(item, index) in items"
-                    :key="item.id || index"
-                    class="bg-surface hover:bg-ice/45 transition-colors"
+                <Column
+                    v-for="col in columns"
+                    :key="col.key"
+                    :field="col.key"
+                    :header="col.label"
+                    :style="col.width ? { width: col.width } : undefined"
                 >
-                    <td
-                        v-for="col in columns"
-                        :key="col.key"
-                        :class="[
-                            col.align === 'right' ? 'text-right' : col.align === 'center' ? 'text-center' : 'text-left',
-                            col.width || ''
-                        ]"
-                        class="py-1.5 px-3 text-primary/85 whitespace-nowrap"
-                    >
+                    <template #body="slotProps">
                         <slot
                             :name="`cell(${col.key})`"
-                            :item="item"
-                            :value="item[col.key]"
-                            :index="index"
+                            :item="slotProps.data"
+                            :value="slotProps.data[col.key]"
+                            :index="slotProps.index"
                         >
-                            {{ item[col.key] ?? '-' }}
+                            {{ slotProps.data[col.key] ?? '-' }}
                         </slot>
-                    </td>
+                    </template>
+                </Column>
 
-                    <td
-                        v-if="$slots.actions"
-                        class="py-1.5 px-3 text-right whitespace-nowrap"
-                    >
-                        <slot name="actions" :item="item" />
-                    </td>
-                </tr>
-                </tbody>
-            </table>
+                <Column v-if="slots.actions" header="Actions">
+                    <template #body="slotProps">
+                        <slot name="actions" :item="slotProps.data" />
+                    </template>
+                </Column>
+            </DataTable>
         </div>
     </div>
 </template>
