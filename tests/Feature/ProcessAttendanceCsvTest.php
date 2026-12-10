@@ -96,10 +96,13 @@ test('queued CSV processing logs invalid rows without failing the job', function
 test('attendance upload queues import and dispatches its job', function () {
     Storage::fake('local');
     Queue::fake([ProcessAttendanceCsv::class]);
+    Role::findOrCreate('admin', 'web');
     $employee = Employee::factory()->create();
-    $user = User::factory()->create(['employee_id' => (string) $employee->id]);
-    $user->assignRole('employee');
-
+    $user = User::factory()->create([
+        'employee_id' => $employee->employee_id,
+        'role' => 'admin',
+    ]);
+    $user->assignRole('admin');
     $file = UploadedFile::fake()->createWithContent(
         'attendance.csv',
         "employee_id,date,in_time,out_time\n"
@@ -109,9 +112,8 @@ test('attendance upload queues import and dispatches its job', function () {
         ->postJson('/api/attendance/upload', [
             'csv_file' => $file,
         ]);
-
-    $attendanceImport = AttendanceImport::query()->firstOrFail();
     $response->assertSuccessful();
+    $attendanceImport = AttendanceImport::query()->firstOrFail();
     $this->assertDatabaseHas('attendance_imports', [
         'id' => $attendanceImport->id,
         'employee_id' => $employee->id,
@@ -125,16 +127,27 @@ test('attendance upload queues import and dispatches its job', function () {
 });
 
 test('only the owner can check an attendance import status', function () {
+    Role::findOrCreate('employee', 'web');
+
     $owner = Employee::factory()->create();
-    $otherUser = Employee::factory()->create();
-    $ownerUser = User::factory()->create(['employee_id' => (string) $owner->id]);
+    $otherEmployee = Employee::factory()->create();
+
+    $ownerUser = User::factory()->create([
+        'employee_id' => $owner->employee_id,
+        'role' => 'employee',
+    ]);
     $ownerUser->assignRole('employee');
-    $otherEmployeeUser = User::factory()->create(['employee_id' => (string) $otherUser->id]);
+
+    $otherEmployeeUser = User::factory()->create([
+        'employee_id' => $otherEmployee->employee_id,
+        'role' => 'employee',
+    ]);
     $otherEmployeeUser->assignRole('employee');
 
     $attendanceImport = AttendanceImport::query()->create([
         'employee_id' => $owner->id,
         'file_path' => 'temp/private.csv',
+        'status' => 'queued',
     ]);
 
     $this->actingAs($ownerUser)
@@ -158,15 +171,18 @@ test('attendance page loads successfully', function () {
 });
 
 test('failed attendance imports return a useful status message', function () {
-    $user = Employee::factory()->create();
+    Role::findOrCreate('employee', 'web');
+    $employee = Employee::factory()->create();
     $attendanceImport = AttendanceImport::query()->create([
-        'employee_id' => $user->id,
+        'employee_id' => $employee->id,
         'file_path' => 'temp/missing.csv',
         'status' => 'failed',
         'error_message' => 'CSV processing failed. Please check the file and try again.',
     ]);
-
-    $account = User::factory()->create(['employee_id' => (string) $user->id]);
+    $account = User::factory()->create([
+        'employee_id' => $employee->employee_id,
+        'role' => 'employee',
+    ]);
     $account->assignRole('employee');
 
     $this->actingAs($account)
@@ -177,9 +193,10 @@ test('failed attendance imports return a useful status message', function () {
 });
 
 test('completed imports return row errors', function () {
-    $user = Employee::factory()->create();
+    Role::findOrCreate('employee', 'web');
+    $employee = Employee::factory()->create();
     $attendanceImport = AttendanceImport::query()->create([
-        'employee_id' => $user->id,
+        'employee_id' => $employee->id,
         'file_path' => 'temp/invalid.csv',
         'status' => 'completed',
         'summary' => '1 of 1 rows failed. 0 imported successfully.',
@@ -192,8 +209,10 @@ test('completed imports return row errors', function () {
             ],
         ],
     ]);
-
-    $account = User::factory()->create(['employee_id' => (string) $user->id]);
+    $account = User::factory()->create([
+        'employee_id' => $employee->employee_id,
+        'role' => 'employee',
+    ]);
     $account->assignRole('employee');
 
     $this->actingAs($account)
@@ -232,24 +251,28 @@ test('permanently failed CSV jobs update their import status', function () {
 test('uploaded CSV rows are imported successfully', function () {
     Storage::fake('local');
     Config::set('queue.default', 'sync');
-    $user = Employee::factory()->create();
-    $account = User::factory()->create(['employee_id' => (string) $user->id]);
-    $account->assignRole('employee');
+    Role::findOrCreate('admin', 'web');
+    Role::findOrCreate('employee', 'web');
+    $uploader = Employee::factory()->create();
+    $account = User::factory()->create([
+        'employee_id' => $uploader->employee_id,
+        'role' => 'admin',
+    ]);
+    $account->assignRole('admin');
     $employee = Employee::factory()->create();
-
-    $fileContent = "employee_id,date,in_time,out_time\n".
-        "{$employee->employee_id},2024-01-01,08:00,17:30\n";
+    $fileContent = "employee_id,date,in_time,out_time\n"
+        . "{$employee->employee_id},2024-01-01,08:00,17:30\n";
     $file = UploadedFile::fake()->createWithContent('attendance.csv', $fileContent);
 
     $response = $this->actingAs($account)
         ->postJson('/api/attendance/upload', ['csv_file' => $file]);
-
-    $attendanceImport = AttendanceImport::query()->firstOrFail();
     $response->assertSuccessful();
+    $attendanceImport = AttendanceImport::query()->firstOrFail();
     $this->assertDatabaseHas('attendance_imports', [
         'id' => $attendanceImport->id,
         'status' => 'completed',
     ]);
+
     $this->assertDatabaseHas('attendances', [
         'employee_id' => $employee->id,
         'date' => '2024-01-01',

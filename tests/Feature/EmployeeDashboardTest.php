@@ -122,14 +122,14 @@ test('employee cannot access another employee profile or change restricted profi
     $user->assignRole('employee');
 
     $profileData = [
-        'employee_id' => $employee->employee_id,
+        'employee_id' => 'EMP' . fake()->unique()->numerify('####'),
         'department_id' => $employee->department_id,
         'designation_id' => $employee->designation_id,
         'first_name' => 'Updated',
         'last_name' => $employee->last_name,
-        'date_of_birth' => $employee->date_of_birth,
+        'date_of_birth' => optional($employee->date_of_birth)->format('Y-m-d') ?? (string) $employee->date_of_birth,
         'gender' => $employee->gender,
-        'nic' => $employee->nic,
+        'nic' => fake()->unique()->numerify('199#########'),
         'phone' => '0771234567',
         'address' => 'Updated address',
         'salary' => 250000,
@@ -151,6 +151,8 @@ test('employee cannot access another employee profile or change restricted profi
 });
 
 test('employee leave requests are bound to their own profile and cannot set approval status', function () {
+    Role::findOrCreate('admin', 'web');
+    Role::findOrCreate('employee', 'web');
     $employee = Employee::factory()->create();
     $otherEmployee = Employee::factory()->create();
     $user = User::factory()->create([
@@ -161,7 +163,6 @@ test('employee leave requests are bound to their own profile and cannot set appr
     SystemConfiguration::query()->where('key', 'leave')->update([
         'value' => ['Annual' => 12, 'Medical' => 12, 'casual' => 6],
     ]);
-
     $payload = [
         'employee_id' => $otherEmployee->id,
         'leave_type' => 'Annual',

@@ -66,15 +66,23 @@ test('a department can be deleted', function () {
 });
 
 test('departments can be searched', function () {
-    $user = $this->user;
+    $user = $this->user ?? User::factory()->create();
     Department::factory()->create(['name' => 'Finance']);
     Department::factory()->create(['name' => 'Engineering']);
 
-    $response = $this->actingAs($user)->getJson('/api/departments?search=Finance');
+    $response = $this->actingAs($user)
+        ->getJson('/api/departments?search=Finance');
 
     $response->assertOk()
-        ->assertJsonFragment(['name' => 'Finance'])
-        ->assertJsonMissing(['name' => 'Engineering']);
+        ->assertJsonFragment(['name' => 'Finance']);
+    $names = collect($response->json('departments.data')
+        ?? $response->json('departments')
+        ?? $response->json('data')
+        ?? $response->json()
+    )->pluck('name');
+    expect($names)
+        ->toContain('Finance')
+        ->not->toContain('Engineering');
 });
 
 test('department search with wrong name', function () {

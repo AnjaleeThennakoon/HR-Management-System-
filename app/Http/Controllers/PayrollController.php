@@ -47,7 +47,7 @@ class PayrollController extends Controller
         ], 201);
     }
 
-    public function generate(PayrollRequest $payrollRequest, GeneratePayrollInteractor $generatePayrollInteractor): JsonResponse
+    public function generatePayroll(PayrollRequest $payrollRequest, GeneratePayrollInteractor $generatePayrollInteractor): JsonResponse
     {
         $this->authorizeAdmin();
 

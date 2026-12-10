@@ -39,16 +39,13 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/attendance/monthly-report', [AttendanceController::class, 'monthlyReport']);
     Route::post('/attendance/finalize-month', [AttendanceController::class, 'finalizedMonth']);
 
-    Route::apiResource('leaves', LeaveController::class)
-        ->except(['show'])
-        ->parameters(['leaves' => 'leave']);
+    Route::apiResource('leaves', LeaveController::class)->except(['show'])->parameters(['leaves' => 'leave']);
     Route::get('/leaves/balance', [LeaveController::class, 'LeaveBalance']);
     Route::post('/leaves/approval', [LeaveController::class, 'LeaveAuthorizer']);
     Route::get('/payrolls', [PayrollController::class, 'index']);
     Route::post('/payrolls', [PayrollController::class, 'store']);
     Route::post('/payrolls/generate', [PayrollController::class, 'generatePayroll']);
 
-    Route::get('/reports', [ReportController::class, 'index']);
     Route::get('/reports/daily/{date?}', [ReportController::class, 'show']);
     Route::get('/reports/monthly/{month?}', [ReportController::class, 'monthlyReport']);
     Route::get('/reports/leave/{month?}', [ReportController::class, 'leaveMonthlyReport']);

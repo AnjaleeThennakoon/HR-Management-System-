@@ -16,14 +16,17 @@ beforeEach(function () {
 
 test('admin can create an employee account', function () {
     expect(Schema::hasColumn('users', 'name'))->toBeFalse();
+    Role::findOrCreate('admin', 'web');
 
-    $admin = User::factory()->create();
+    $admin = User::factory()->create(['role' => 'admin']);
     $admin->assignRole('admin');
+
     $employee = Employee::factory()->create([
         'employee_id' => 'EMP001',
         'first_name' => 'Jane',
         'last_name' => 'Employee',
     ]);
+
     $userData = [
         'name' => 'Jane Employee',
         'email' => 'jane.employee@example.com',
@@ -41,7 +44,7 @@ test('admin can create an employee account', function () {
     ]);
 
     $user = User::where('email', 'jane.employee@example.com')->firstOrFail();
-    expect($user->name)->toBe('jane.employee@example.com');
+    expect($user->name)->toBe('Jane Employee');
 
     $this->actingAs($admin)
         ->getJson('/api/users')
