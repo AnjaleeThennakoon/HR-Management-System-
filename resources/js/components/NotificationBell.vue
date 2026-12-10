@@ -10,6 +10,8 @@ const props = defineProps({
     },
 });
 
+const emit = defineEmits(['new-notification']);
+
 const isOpen = ref(false);
 
 const { latestNotification, notifications, unreadCount, markAllAsRead } =
@@ -25,6 +27,14 @@ const toggleDropdown = () => {
 watch(latestNotification, (item) => {
     if (!item) return;
     console.log('New leave request:', item);
+
+    const empLabel = item.employeeName || `Emp #${item.employeeId || ''}`.trim();
+    const leaveLabel = item.leaveId ? `Leave #${item.leaveId}` : 'New Leave';
+
+    emit('new-notification', {
+        title: `${leaveLabel} • ${empLabel}`,
+        message: item.reason || 'An employee submitted a new leave request.',
+    });
 });
 </script>
 

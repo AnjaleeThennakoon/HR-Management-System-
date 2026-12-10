@@ -46,15 +46,9 @@ const toIntegerId = (value) => {
     return Number.isInteger(parsed) && parsed > 0 ? parsed : null
 }
 
-const extractEmployeeIdFromUser = (u) => {
-    if (!u) return null
-    return (
-        toIntegerId(u.employee_id) ??
-        toIntegerId(u.employee?.id) ??
-        toIntegerId(u.data?.employee_id) ??
-        toIntegerId(u.data?.employee?.id) ??
-        null
-    )
+const normalizeCode = (value) => {
+    if (value === null || value === undefined) return ''
+    return String(value).trim().toLowerCase()
 }
 
 const leaves = ref([])
@@ -63,21 +57,52 @@ const leaveCounts = ref({ Annual: 14, Medical: 7, casual: 7 })
 const searchQuery = ref('')
 const isLoading = ref(false)
 
+const matchedEmployeeRecord = computed(() => {
+    const u = currentUser.value
+    if (!u || !Array.isArray(employees.value) || employees.value.length === 0) return null
+
+    const userEmpCode = normalizeCode(u.employee_id || u.employee?.employee_id || u.data?.employee_id)
+    const userEmpNumericId = toIntegerId(u.employee_id) ?? toIntegerId(u.employee?.id) ?? toIntegerId(u.data?.employee_id)
+    const userId = toIntegerId(u.id)
+    const userEmail = normalizeCode(u.email)
+    const userName = normalizeCode(u.name)
+
+    return (
+        employees.value.find((emp) => {
+            if (userId && toIntegerId(emp.user_id) === userId) return true
+            if (userEmpNumericId && toIntegerId(emp.id) === userEmpNumericId) return true
+            if (userEmpCode && normalizeCode(emp.employee_id) === userEmpCode) return true
+            if (userEmail && normalizeCode(emp.email) === userEmail) return true
+            const fullName = normalizeCode(`${emp.first_name || ''} ${emp.last_name || ''}`)
+            if (userName && fullName && fullName === userName) return true
+            return false
+        }) || null
+    )
+})
+
 const currentEmployeeId = computed(() => {
-    const fromUser = extractEmployeeIdFromUser(currentUser.value)
-    if (fromUser) return fromUser
+    const u = currentUser.value
+    if (!u) return null
 
-    const matchedEmp = employees.value.find(
-        (emp) => Number(emp.user_id) === Number(currentUser.value?.id)
+    return (
+        toIntegerId(matchedEmployeeRecord.value?.id) ??
+        toIntegerId(u.employee?.id) ??
+        toIntegerId(u.data?.employee?.id) ??
+        toIntegerId(u.employee_id) ??
+        toIntegerId(u.data?.employee_id) ??
+        null
     )
-    if (toIntegerId(matchedEmp?.id)) {
-        return toIntegerId(matchedEmp.id)
-    }
+})
 
-    const matchedLeave = leaves.value.find(
-        (item) => Number(item.user_id) === Number(currentUser.value?.id)
+const currentEmployeeCode = computed(() => {
+    const u = currentUser.value
+    return normalizeCode(
+        matchedEmployeeRecord.value?.employee_id ||
+        u?.employee_id ||
+        u?.employee?.employee_id ||
+        u?.data?.employee_id ||
+        ''
     )
-    return toIntegerId(matchedLeave?.employee_id) ?? toIntegerId(matchedLeave?.employee?.id) ?? null
 })
 
 const isModalOpen = ref(false)
@@ -111,15 +136,22 @@ const approvalForm = ref({
     remarks: '',
 })
 
+const isLeaveOwnedByCurrentUser = (item) => {
+    const empId = toIntegerId(item.employee_id) ?? toIntegerId(item.employee?.id)
+    const empCode = normalizeCode(item.employee?.employee_id || item.emp_id || item.employee_id)
+    const itemUserId = toIntegerId(item.user_id) ?? toIntegerId(item.employee?.user_id)
+    const currentUserId = toIntegerId(currentUser.value?.id)
+
+    if (currentEmployeeId.value && empId && empId === currentEmployeeId.value) return true
+    if (currentEmployeeCode.value && empCode && empCode === currentEmployeeCode.value) return true
+    if (currentUserId && itemUserId && itemUserId === currentUserId) return true
+    return false
+}
+
 const filteredLeaves = computed(() => {
     const baseList = isAdmin.value
         ? leaves.value
-        : (!currentEmployeeId.value
-            ? []
-            : leaves.value.filter((item) => {
-                const itemEmpId = item.employee_id || item.employee?.id
-                return Number(itemEmpId) === Number(currentEmployeeId.value)
-            }))
+        : leaves.value.filter(isLeaveOwnedByCurrentUser)
 
     const query = searchQuery.value.trim().toLowerCase()
     if (!query) return baseList
@@ -221,8 +253,6 @@ const resolveEmployeeId = async () => {
         if (userData && typeof userData === 'object') {
             currentUser.value = userData
             localStorage.setItem('user', JSON.stringify(userData))
-            const fromProfile = extractEmployeeIdFromUser(userData)
-            if (fromProfile) return fromProfile
         }
     } catch {
         // Fallback to leaves/employees lookup below

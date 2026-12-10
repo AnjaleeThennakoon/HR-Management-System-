@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { RouterView } from 'vue-router';
 import axios from 'axios';
 import SidebarMenu from '../Components/SidebarMenu.vue';
@@ -19,17 +19,55 @@ const getStoredUser = () => {
 
 const currentUser = ref(getStoredUser());
 const isPasswordModalOpen = ref(false);
+const popupNotification = ref(null);
+let toastTimer = null;
 
 const isAdmin = computed(() => {
     const user = currentUser.value;
     if (!user) return false;
 
-    if (Array.isArray(user.roles)) {
-        return user.roles.some((r) => (typeof r === 'string' ? r === 'admin' : r?.name === 'admin'));
+    const hasAdminRole = Array.isArray(user.roles)
+        && user.roles.some((r) => (typeof r === 'string' ? r === 'admin' : r?.name === 'admin'));
+
+    return hasAdminRole || user.role === 'admin';
+});
+
+const triggerPopupNotification = (payload) => {
+    if (!payload) return;
+    const title = typeof payload === 'string'
+        ? 'New Notification'
+        : (payload.title || 'New Leave Request');
+    const message = typeof payload === 'string'
+        ? payload
+        : (payload.message || payload.body || 'An employee submitted a new leave request.');
+
+    popupNotification.value = {
+        id: Date.now(),
+        title,
+        message,
+    };
+
+    if (toastTimer) {
+        clearTimeout(toastTimer);
     }
 
-    return user.role === 'admin';
-});
+    toastTimer = setTimeout(() => {
+        popupNotification.value = null;
+    }, 6000);
+};
+
+const dismissPopup = () => {
+    if (toastTimer) {
+        clearTimeout(toastTimer);
+    }
+    popupNotification.value = null;
+};
+
+const handleWindowNotification = (event) => {
+    if (isAdmin.value && event?.detail) {
+        triggerPopupNotification(event.detail);
+    }
+};
 
 const fetchCurrentUser = async () => {
     try {
@@ -43,7 +81,17 @@ const fetchCurrentUser = async () => {
     }
 };
 
-onMounted(fetchCurrentUser);
+onMounted(() => {
+    fetchCurrentUser();
+    window.addEventListener('app-notification', handleWindowNotification);
+});
+
+onUnmounted(() => {
+    window.removeEventListener('app-notification', handleWindowNotification);
+    if (toastTimer) {
+        clearTimeout(toastTimer);
+    }
+});
 </script>
 
 <template>
@@ -58,6 +106,7 @@ onMounted(fetchCurrentUser);
             <NotificationBell
                 v-if="isAdmin && currentUser?.id"
                 :user-id="currentUser.id"
+                @new-notification="triggerPopupNotification"
             />
         </header>
 
@@ -84,5 +133,39 @@ onMounted(fetchCurrentUser);
             :user="currentUser"
             @close="isPasswordModalOpen = false"
         />
+
+        <Teleport to="body">
+            <Transition
+                enter-active-class="transition duration-200 ease-out"
+                enter-from-class="translate-y-2 opacity-0 scale-95"
+                enter-to-class="translate-y-0 opacity-100 scale-100"
+                leave-active-class="transition duration-150 ease-in"
+                leave-from-class="translate-y-0 opacity-100 scale-100"
+                leave-to-class="translate-y-2 opacity-0 scale-95"
+            >
+                <div
+                    v-if="popupNotification && isAdmin"
+                    :key="popupNotification.id"
+                    class="fixed top-14 right-4 z-50 max-w-sm w-full bg-white border border-blue-200 rounded-xl shadow-lg p-3.5 flex items-start justify-between gap-3"
+                >
+                    <div class="min-w-0">
+                        <p class="text-xs font-bold text-primary uppercase tracking-wide">
+                            {{ popupNotification.title }}
+                        </p>
+                        <p class="text-sm text-primary/85 mt-0.5 break-words">
+                            {{ popupNotification.message }}
+                        </p>
+                    </div>
+                    <button
+                        type="button"
+                        @click="dismissPopup"
+                        class="text-xs font-semibold text-primary/60 hover:text-primary px-1.5 py-0.5 rounded cursor-pointer shrink-0"
+                        aria-label="Close notification"
+                    >
+                        ✕
+                    </button>
+                </div>
+            </Transition>
+        </Teleport>
     </div>
 </template>

@@ -630,8 +630,10 @@ test('employee leave submission sends database and broadcast notification to adm
     $admin = User::factory()->create();
     $admin->assignRole('admin');
 
-    $user = User::factory()->create();
     $employee = Employee::factory()->create();
+    $user = User::factory()->create([
+        'employee_id' => $employee->employee_id,
+    ]);
 
     $this->actingAs($user)
         ->postJson('/api/leaves', [
