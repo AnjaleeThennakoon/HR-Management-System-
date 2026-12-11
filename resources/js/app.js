@@ -29,8 +29,8 @@ const BluePreset = definePreset(Aura, {
 })
 
 const appElement = document.getElementById('app')
-const page = appElement.dataset.page
-const adminOnly = appElement.dataset.adminOnly === 'true'
+const page = window.hrAppPage
+const adminOnly = window.hrAppAdminOnly
 const user = (() => {
     try {
         return JSON.parse(localStorage.getItem('user') || 'null')

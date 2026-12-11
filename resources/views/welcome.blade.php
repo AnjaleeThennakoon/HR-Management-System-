@@ -7,10 +7,10 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body>
-<div
-    id="app"
-    data-page="{{ $page ?? '' }}"
-    data-admin-only="{{ ($adminOnly ?? false) ? 'true' : 'false' }}"
-></div>
+<script>
+    window.hrAppPage = @json($page ?? 'views/DashbordView');
+    window.hrAppAdminOnly = @json($adminOnly ?? false);
+</script>
+<div id="app"></div>
 </body>
 </html>
