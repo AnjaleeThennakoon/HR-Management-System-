@@ -2,7 +2,7 @@
 
 namespace App\Actions\Fortify;
 
-use App\Models\user;
+use App\User\Entities\Models\user;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;

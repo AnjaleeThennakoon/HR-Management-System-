@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Attendance;
-use App\Models\Employee;
-use App\Models\Holiday;
-use App\Models\Leave;
-use App\Models\Payroll;
-use App\Models\User;
+use App\Attendance\Entities\Models\Attendance;
+use App\Employee\Entities\Models\Employee;
+use App\Holiday\Entities\Models\Holiday;
+use App\Leave\Entities\Models\Leave;
+use App\Payroll\Entities\Models\Payroll;
+use App\User\Entities\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 

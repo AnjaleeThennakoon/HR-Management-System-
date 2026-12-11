@@ -2,8 +2,8 @@
 
 namespace App\Jobs;
 
-use App\Models\AttendanceImport;
-use App\UseCases\Attendance\UploadAttendanceInteractor;
+use App\Attendance\Entities\Models\AttendanceImport;
+use App\Attendance\UseCases\UploadAttendanceInteractor;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;

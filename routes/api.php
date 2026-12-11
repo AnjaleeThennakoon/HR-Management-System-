@@ -1,17 +1,17 @@
 <?php
 
-use App\Http\Controllers\AttendanceController;
-use App\Http\Controllers\Auth\AuthController;
+use App\Attendance\IO\Http\Controllers\AttendanceController;
+use App\Auth\IO\Http\AuthController;
+use App\Auth\IO\Http\ProfileController;
+use App\Department\IO\Http\Controllers\DepartmentController;
+use App\Designation\IO\Http\Controllers\DesignationController;
+use App\Employee\IO\Http\Controllers\EmployeeController;
+use App\Holiday\IO\Http\Controllers\HolidayController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\DepartmentController;
-use App\Http\Controllers\DesignationController;
-use App\Http\Controllers\EmployeeController;
-use App\Http\Controllers\HolidayController;
-use App\Http\Controllers\LeaveController;
-use App\Http\Controllers\PayrollController;
-use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\ReportController;
-use App\Http\Controllers\UserController;
+use App\Leave\IO\Http\Controllers\LeaveController;
+use App\Payroll\IO\Http\Controllers\PayrollController;
+use App\Report\IO\Http\Controllers\ReportController;
+use App\User\IO\Http\controllers\UserController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
