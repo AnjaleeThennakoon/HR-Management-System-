@@ -1,6 +1,5 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
 import axios from 'axios'
 import PageContainer from '@/Layouts/PageContainerLayout.vue'
 import BaseModal from '@/Layouts/FormModalLayout.vue'
@@ -9,9 +8,8 @@ import {
     Pencil, CalendarPlus, Trash2, Check, X, FileSpreadsheet, Loader2,
 } from 'lucide-vue-next'
 
-const router = useRouter()
-
 const currentYear = new Date().getFullYear()
+const goToAttendance = () => window.location.assign('/attendance')
 const years = Array.from({ length: 6 }, (_, i) => currentYear - 5 + i)
 const months = [
     { value: 1, label: 'January' },
@@ -426,7 +424,7 @@ onMounted(fetchInitialData)
         <template #actions>
             <button
                 type="button"
-                @click="router.push('/attendance')"
+                @click="goToAttendance"
                 class="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-surface px-3 py-1.5 text-xs font-semibold text-primary hover:border-secondary hover:text-secondary transition-colors cursor-pointer"
             >
                 <ArrowLeft class="w-3.5 h-3.5" />

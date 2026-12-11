@@ -1,6 +1,5 @@
 <script setup>
 import { ref, computed } from 'vue'
-import { RouterLink, useRouter } from 'vue-router'
 import axios from 'axios'
 import Avatar from 'primevue/avatar'
 import Divider from 'primevue/divider'
@@ -21,7 +20,6 @@ const props = defineProps({
 
 const emit = defineEmits(['open-password-modal', 'logged-out'])
 
-const router = useRouter()
 const { pendingCount } = usePendingLeavesCount()
 
 const openMenus = ref({
@@ -147,7 +145,7 @@ const signOut = async () => {
         localStorage.removeItem('user')
         delete axios.defaults.headers.common['Authorization']
         emit('logged-out')
-        router.push('/login')
+        window.location.assign('/login')
     }
 }
 </script>
@@ -187,22 +185,20 @@ const signOut = async () => {
                                 v-if="openMenus[item.label]"
                                 class="mt-0.5 ml-3 flex flex-col gap-0.5 border-l border-blue-300/70 pl-1.5"
                             >
-                                <RouterLink
+                                <a
                                     v-for="sub in item.children"
                                     :key="sub.to"
-                                    :to="sub.to"
-                                    exact-active-class="text-secondary font-semibold bg-secondary/12"
+                                    :href="sub.to"
                                     class="px-1.5 py-1 rounded-md text-[12.5px] font-medium text-primary/75 hover:text-primary hover:bg-ice-soft/80 transition-colors truncate"
                                 >
                                     {{ sub.label }}
-                                </RouterLink>
+                                </a>
                             </div>
                         </div>
 
-                        <RouterLink
+                        <a
                             v-else
-                            :to="item.to"
-                            active-class="bg-secondary text-white font-semibold shadow-xs"
+                            :href="item.to"
                             class="flex items-center justify-between gap-1.5 px-1.5 py-1 rounded-md text-[13px] font-medium text-primary/85 hover:bg-ice-soft/80 hover:text-primary transition-colors"
                         >
                             <span class="flex items-center gap-1.5 min-w-0">
@@ -216,7 +212,7 @@ const signOut = async () => {
                             >
                                 {{ pendingCount }}
                             </span>
-                        </RouterLink>
+                        </a>
                     </template>
                 </div>
             </div>

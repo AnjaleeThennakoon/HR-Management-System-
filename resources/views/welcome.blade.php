@@ -7,6 +7,10 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body>
-<div id="app"></div>
+<div
+    id="app"
+    data-page="{{ $page ?? '' }}"
+    data-admin-only="{{ ($adminOnly ?? false) ? 'true' : 'false' }}"
+></div>
 </body>
 </html>

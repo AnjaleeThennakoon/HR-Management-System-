@@ -1,7 +1,21 @@
 <script setup>
-import { RouterLink, RouterView } from 'vue-router'
+import DefaultLayout from '@/Layouts/DefaultLayout.vue'
+
+defineProps({
+    pageComponent: {
+        type: [Object, Function],
+        required: true,
+    },
+    requiresLayout: {
+        type: Boolean,
+        required: true,
+    },
+})
 </script>
 
 <template>
-    <RouterView></RouterView>
+    <DefaultLayout v-if="requiresLayout">
+        <component :is="pageComponent" />
+    </DefaultLayout>
+    <component v-else :is="pageComponent" />
 </template>

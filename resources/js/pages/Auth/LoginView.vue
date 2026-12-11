@@ -1,13 +1,11 @@
 <script setup>
 import { ref } from 'vue'
-import { useRouter } from 'vue-router'
 import axios from 'axios'
 import ModalErrorSummary from '@/components/ModalErrorSummary.vue'
 import UserAccountModal from '@/pages/UserAccounts/UserAccountModal.vue'
 import { parseApiError } from '@/utils/apiErrors'
 import { LogIn, CheckCircle2 } from 'lucide-vue-next'
 
-const router = useRouter()
 const appName = import.meta.env.VITE_APP_NAME || 'WorkForce Pro'
 
 const form = ref({
@@ -47,7 +45,7 @@ const submitLogin = async () => {
             localStorage.setItem('user', JSON.stringify(userData))
         }
 
-        await router.push('/dashboard')
+        window.location.assign('/dashboard')
     } catch (error) {
         const parsed = parseApiError(error, 'Invalid username or password.')
         errors.value = parsed.errors

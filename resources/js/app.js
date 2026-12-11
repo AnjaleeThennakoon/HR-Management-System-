@@ -1,6 +1,5 @@
 import axios from 'axios'
-import router from './router'
-import { createApp } from 'vue'
+import { createApp, defineAsyncComponent } from 'vue'
 import PrimeVue from 'primevue/config'
 import { definePreset } from '@primeuix/themes'
 import Aura from '@primeuix/themes/aura'
@@ -29,8 +28,44 @@ const BluePreset = definePreset(Aura, {
     },
 })
 
-const app = createApp(App)
-app.use(router)
+const appElement = document.getElementById('app')
+const page = appElement.dataset.page
+const adminOnly = appElement.dataset.adminOnly === 'true'
+const user = (() => {
+    try {
+        return JSON.parse(localStorage.getItem('user') || 'null')
+    } catch {
+        return null
+    }
+})()
+let pageComponent = null
+let isAuthorized = true
+
+if (page !== 'pages/Auth/LoginView' && !user) {
+    isAuthorized = false
+    window.location.replace('/login')
+} else if (adminOnly && user?.role !== 'admin'
+    && !(Array.isArray(user?.roles) && user.roles.some((role) => (role.name || role) === 'admin'))) {
+    isAuthorized = false
+    window.location.replace('/dashboard')
+} else {
+    const pageModules = import.meta.glob([
+        './pages/**/*.vue',
+        './views/**/*.vue',
+    ])
+    const pageLoader = pageModules[`./${page}.vue`]
+
+    if (!pageLoader) {
+        throw new Error(`No Vue page is registered for "${page}".`)
+    }
+
+    pageComponent = defineAsyncComponent(pageLoader)
+}
+
+const app = createApp(App, {
+    pageComponent,
+    requiresLayout: page !== 'pages/Auth/LoginView',
+})
 app.use(PrimeVue, {
     theme: {
         preset: BluePreset,
@@ -39,4 +74,7 @@ app.use(PrimeVue, {
         },
     },
 })
-app.mount('#app')
+
+if (isAuthorized) {
+    app.mount('#app')
+}

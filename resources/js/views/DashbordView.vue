@@ -1,6 +1,5 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { RouterLink } from 'vue-router'
 import axios from 'axios'
 import {
     Users, Clock, CalendarDays, CalendarCheck,
@@ -103,10 +102,10 @@ onMounted(loadDashboardData)
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <RouterLink
+            <a
                 v-for="card in kpiCards"
                 :key="card.label"
-                :to="card.to"
+                :href="card.to"
                 class="rounded-xl border border-blue-200/90 bg-surface p-4 hover:border-secondary/60 hover:bg-ice/45 transition-colors flex items-center justify-between"
             >
                 <div>
@@ -118,17 +117,17 @@ onMounted(loadDashboardData)
                 <div class="flex h-10 w-10 items-center justify-center rounded-lg border border-blue-200/80 bg-ice text-secondary">
                     <component :is="card.icon" class="w-5 h-5" />
                 </div>
-            </RouterLink>
+            </a>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
             <div class="lg:col-span-7 rounded-xl border border-blue-200/90 bg-surface overflow-hidden">
                 <div class="flex items-center justify-between border-b border-blue-200/80 bg-ice/60 px-4 py-3">
                     <h2 class="text-sm font-bold text-primary">Recent Leave Requests</h2>
-                    <RouterLink to="/leaves" class="inline-flex items-center gap-1 text-xs font-semibold text-secondary hover:underline">
+                    <a href="/leaves" class="inline-flex items-center gap-1 text-xs font-semibold text-secondary hover:underline">
                         <span>View all</span>
                         <ArrowRight class="w-3.5 h-3.5" />
-                    </RouterLink>
+                    </a>
                 </div>
 
                 <div v-if="recentLeaves.length" class="divide-y divide-blue-100 text-xs">
@@ -165,10 +164,10 @@ onMounted(loadDashboardData)
             <div class="lg:col-span-5 rounded-xl border border-blue-200/90 bg-surface overflow-hidden">
                 <div class="flex items-center justify-between border-b border-blue-200/80 bg-ice/60 px-4 py-3">
                     <h2 class="text-sm font-bold text-primary">Upcoming Holidays</h2>
-                    <RouterLink to="/holidays" class="inline-flex items-center gap-1 text-xs font-semibold text-secondary hover:underline">
+                    <a href="/holidays" class="inline-flex items-center gap-1 text-xs font-semibold text-secondary hover:underline">
                         <span>View all</span>
                         <ArrowRight class="w-3.5 h-3.5" />
-                    </RouterLink>
+                    </a>
                 </div>
 
                 <div v-if="upcomingHolidays.length" class="divide-y divide-blue-100 text-xs">
@@ -192,10 +191,10 @@ onMounted(loadDashboardData)
         <div>
             <h2 class="text-sm font-bold text-primary mb-3">Quick Shortcuts</h2>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                <RouterLink
+                <a
                     v-for="ql in quickLinks"
                     :key="ql.to"
-                    :to="ql.to"
+                    :href="ql.to"
                     class="rounded-xl border border-blue-200/90 bg-surface p-3.5 hover:border-secondary/60 hover:bg-ice/45 transition-colors flex items-center justify-between gap-3"
                 >
                     <div class="flex items-center gap-3 min-w-0">
@@ -208,7 +207,7 @@ onMounted(loadDashboardData)
                         </div>
                     </div>
                     <ArrowRight class="w-4 h-4 text-secondary/70 shrink-0" />
-                </RouterLink>
+                </a>
             </div>
         </div>
     </div>

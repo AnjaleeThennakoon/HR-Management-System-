@@ -1,6 +1,5 @@
 <script setup>
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
-import { RouterLink } from 'vue-router'
 import axios from 'axios'
 import PageContainer from '@/Layouts/PageContainerLayout.vue'
 import BaseTable from '@/Layouts/TableLayout.vue'
@@ -365,14 +364,14 @@ onUnmounted(() => clearTimeout(searchTimeout))
                         </option>
                     </select>
                     <p v-if="errors.month" class="mt-1 text-xs text-red-600">{{ errors.month[0] }}</p>
-                    <RouterLink
+                    <a
                         v-if="errors.month?.[0] === 'This month is not finalized yet.'"
-                        to="/attendance/monthly-report"
+                        href="/attendance/monthly-report"
                         class="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-amber-50 border border-amber-200 px-3 py-1.5 text-xs font-semibold text-amber-800 hover:bg-amber-100"
                     >
                         <ClipboardCheck class="w-3.5 h-3.5 shrink-0" />
                         <span>Go to Monthly Report</span>
-                    </RouterLink>
+                    </a>
                 </div>
 
                 <div>

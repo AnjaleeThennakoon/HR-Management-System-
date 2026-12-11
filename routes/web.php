@@ -15,7 +15,3 @@ $redirectToLanding = function (Request $request) {
 Route::get('/', $redirectToLanding)->middleware('auth');
 
 app(ModuleRouteLoader::class)->requireWebRoutes();
-
-Route::fallback(function () {
-    return view('welcome');
-});

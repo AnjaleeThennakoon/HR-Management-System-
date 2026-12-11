@@ -1,6 +1,5 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue';
-import { RouterView } from 'vue-router';
 import axios from 'axios';
 import SidebarMenu from '../Components/SidebarMenu.vue';
 import ChangePasswordModal from './ChangePasswordModal.vue';
@@ -119,7 +118,7 @@ onUnmounted(() => {
         <main
             class="bg-ice-soft border border-blue-200/90 p-3 overflow-y-auto rounded-lg shadow-sm"
         >
-            <RouterView />
+            <slot />
         </main>
 
         <footer
