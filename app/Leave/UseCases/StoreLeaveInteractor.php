@@ -4,8 +4,8 @@ namespace App\Leave\UseCases;
 
 use App\Leave\Entities\Models\Leave;
 use App\Leave\UseCases\Request\LeaveRequest;
+use App\Notifications\UseCases\LeaveRequestedNotification;
 use App\User\Entities\Models\User;
-use Cases\LeaveRequestedNotification;
 use Illuminate\Support\Facades\Notification;
 
 class StoreLeaveInteractor

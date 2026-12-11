@@ -12,7 +12,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\ValidationException;
 use RuntimeException;
 
-class UploadAttendanceInteractor
+readonly class UploadAttendanceInteractor
 {
     public function __construct(
         private StoreAttendanceInteractor $storeAttendanceInteractor
@@ -44,6 +44,8 @@ class UploadAttendanceInteractor
 
     /**
      * Process CSV from UploadedFile (Direct Upload)
+     *
+     * @throws Exception
      */
     public function execute(UploadedFile $file): array
     {
@@ -61,6 +63,8 @@ class UploadAttendanceInteractor
 
     /**
      * Process CSV from a file path (Used by Background Job)
+     *
+     * @throws Exception
      */
     public function executeFromPath(string $filePath): array
     {

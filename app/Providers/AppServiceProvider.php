@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use Illuminate\Database\Migrations\Migrator;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -17,8 +18,17 @@ class AppServiceProvider extends ServiceProvider
     /**
      * Bootstrap any application services.
      */
-    public function boot(): void
+    public function boot(Migrator $migrator): void
     {
-        //
+        $migrationPaths = glob(app_path('*/IO/Databases/Migrations')) ?: [];
+        $notificationMigrations = app_path('Notifications/IO/Databases/migrations');
+
+        if (is_dir($notificationMigrations)) {
+            $migrationPaths[] = $notificationMigrations;
+        }
+
+        foreach ($migrationPaths as $migrationPath) {
+            $migrator->path($migrationPath);
+        }
     }
 }

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Notifications\Use Cases;
+namespace App\Notifications\UseCases;
 
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;

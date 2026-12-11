@@ -1,7 +1,7 @@
 <?php
 
-use App\Dashboard\Entities\Models\Designation;
 use App\Department\Entities\Models\Department;
+use App\Designation\Entities\Models\Designation;
 use App\Employee\Entities\Models\Employee;
 use App\User\Entities\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -60,7 +60,7 @@ test('an employee can be created', function () {
         'phone' => '0771234567',
         'address' => 'Colombo, Sri Lanka',
     ]);
-});;
+});
 
 test('an employee can be created without a designation', function () {
     $user = $this->user;

@@ -3,8 +3,8 @@
 namespace App\Employee\Entities\Models;
 
 use App\Attendance\Entities\Models\Attendance;
-use App\Dashboard\Entities\Models\Designation;
 use App\Department\Entities\Models\Department;
+use App\Designation\Entities\Models\Designation;
 use App\Employee\IO\Databases\Factory\EmployeeFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;

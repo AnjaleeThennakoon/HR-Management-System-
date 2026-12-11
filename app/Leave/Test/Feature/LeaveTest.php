@@ -4,9 +4,8 @@ use App\Employee\Entities\Models\Employee;
 use App\Leave\Entities\Models\Leave;
 use App\Leave\Entities\Models\LeaveSupport;
 use App\Leave\Entities\Models\SystemConfiguration;
-use App\UseCases\Leave\Request\LeaveRequest;
+use App\Notifications\UseCases\LeaveRequestedNotification;
 use App\User\Entities\Models\User;
-use Cases\LeaveRequestedNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Role;
 
@@ -238,9 +237,9 @@ test('leave balance endpoint returns leave counts from system configuration', fu
     );
     $employee = Employee::factory()->create();
 
-    $response = $this->actingAs($user)->getJson('/api/leaves/balance?' . http_build_query([
-            'employee_id' => $employee->id,
-        ]));
+    $response = $this->actingAs($user)->getJson('/api/leaves/balance?'.http_build_query([
+        'employee_id' => $employee->id,
+    ]));
 
     $response->assertOk()->assertJson([
         'success' => true,
@@ -401,10 +400,10 @@ test('leave balance endpoint returns the employee balance for the current year',
         'status' => 'approved',
     ]);
 
-    $response = $this->actingAs($user)->getJson('/api/leaves/balance?' . http_build_query([
-            'employee_id' => $employee->id,
-            'leave_type' => 'Annual',
-        ]));
+    $response = $this->actingAs($user)->getJson('/api/leaves/balance?'.http_build_query([
+        'employee_id' => $employee->id,
+        'leave_type' => 'Annual',
+    ]));
 
     $response->assertOk()->assertJson([
         'success' => true,
@@ -421,10 +420,10 @@ test('leave balance endpoint rejects unsupported leave types', function () {
     $user = $this->user;
     $employee = Employee::factory()->create();
 
-    $response = $this->actingAs($user)->getJson('/api/leaves/balance?' . http_build_query([
-            'employee_id' => $employee->id,
-            'leave_type' => 'Unpaid',
-        ]));
+    $response = $this->actingAs($user)->getJson('/api/leaves/balance?'.http_build_query([
+        'employee_id' => $employee->id,
+        'leave_type' => 'Unpaid',
+    ]));
 
     $response->assertUnprocessable()
         ->assertJsonValidationErrors('leave_type');
@@ -433,10 +432,10 @@ test('leave balance endpoint rejects unsupported leave types', function () {
 test('leave balance endpoint returns 422 for an unknown employee', function () {
     $user = $this->user;
 
-    $response = $this->actingAs($user)->getJson('/api/leaves/balance?' . http_build_query([
-            'employee_id' => 999999,
-            'leave_type' => 'Annual',
-        ]));
+    $response = $this->actingAs($user)->getJson('/api/leaves/balance?'.http_build_query([
+        'employee_id' => 999999,
+        'leave_type' => 'Annual',
+    ]));
 
     $response->assertUnprocessable()
         ->assertJsonValidationErrors('employee_id');
@@ -484,9 +483,9 @@ test('leave balance endpoint returns all leave balances when leave_type is omitt
         'status' => 'approved',
     ]);
 
-    $response = $this->actingAs($user)->getJson('/api/leaves/balance?' . http_build_query([
-            'employee_id' => $employee->id,
-        ]));
+    $response = $this->actingAs($user)->getJson('/api/leaves/balance?'.http_build_query([
+        'employee_id' => $employee->id,
+    ]));
 
     $response->assertOk()->assertJson([
         'success' => true,
@@ -576,17 +575,17 @@ test('leave balance endpoint excludes current leave being updated when calculati
         'status' => 'approved',
     ]);
 
-    $respWithout = $this->actingAs($user)->getJson('/api/leaves/balance?' . http_build_query([
-            'employee_id' => $employee->id,
-            'leave_type' => 'Annual',
-        ]));
+    $respWithout = $this->actingAs($user)->getJson('/api/leaves/balance?'.http_build_query([
+        'employee_id' => $employee->id,
+        'leave_type' => 'Annual',
+    ]));
     $respWithout->assertOk()->assertJsonPath('balance.remaining_days', 10);
 
-    $respWith = $this->actingAs($user)->getJson('/api/leaves/balance?' . http_build_query([
-            'employee_id' => $employee->id,
-            'leave_type' => 'Annual',
-            'exclude_leave_id' => $leave->id,
-        ]));
+    $respWith = $this->actingAs($user)->getJson('/api/leaves/balance?'.http_build_query([
+        'employee_id' => $employee->id,
+        'leave_type' => 'Annual',
+        'exclude_leave_id' => $leave->id,
+    ]));
     $respWith->assertOk()->assertJsonPath('balance.remaining_days', 14);
 });
 
