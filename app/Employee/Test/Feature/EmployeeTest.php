@@ -1,6 +1,6 @@
 <?php
 
-use App\Designation\Entities\Models\Designation;
+use App\Dashboard\Entities\Models\Designation;
 use App\Department\Entities\Models\Department;
 use App\Employee\Entities\Models\Employee;
 use App\User\Entities\Models\User;

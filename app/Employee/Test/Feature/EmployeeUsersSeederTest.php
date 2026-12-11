@@ -1,8 +1,8 @@
 <?php
 
+use App\Employee\IO\Databases\Seeders\EmployeeRoleSeeder;
+use App\Employee\IO\Databases\Seeders\EmployeeUsersSeeder;
 use App\User\Entities\Models\User;
-use Database\Seeders\EmployeeRoleSeeder;
-use Database\Seeders\EmployeeUsersSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Spatie\Permission\PermissionRegistrar;

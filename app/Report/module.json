@@ -1,0 +1,6 @@
+{
+  "name": "Report",
+  "description": "Attendance, leave, and payroll reporting endpoints.",
+  "dependencies": [],
+  "system_configurations": []
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Auth",
+  "description": "Authentication and profile endpoints.",
+  "dependencies": [],
+  "system_configurations": []
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Attendance",
+  "description": "Attendance records, imports, and monthly attendance finalization.",
+  "dependencies": [],
+  "system_configurations": []
+}

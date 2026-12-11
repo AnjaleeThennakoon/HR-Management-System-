@@ -2,7 +2,7 @@
 
 namespace App\Employee\IO\Databases\Factory;
 
-use App\Designation\Entities\Models\Designation;
+use App\Dashboard\Entities\Models\Designation;
 use App\Department\Entities\Models\Department;
 use App\Employee\Entities\Models\Employee;
 use Illuminate\Database\Eloquent\Factories\Factory;

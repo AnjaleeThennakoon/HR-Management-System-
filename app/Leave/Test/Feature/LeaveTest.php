@@ -4,9 +4,9 @@ use App\Employee\Entities\Models\Employee;
 use App\Leave\Entities\Models\Leave;
 use App\Leave\Entities\Models\LeaveSupport;
 use App\Leave\Entities\Models\SystemConfiguration;
-use App\Notifications\LeaveRequestedNotification;
-use App\User\Entities\Models\User;
 use App\UseCases\Leave\Request\LeaveRequest;
+use App\User\Entities\Models\User;
+use Cases\LeaveRequestedNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Role;
 

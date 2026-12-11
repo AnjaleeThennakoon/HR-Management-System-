@@ -2,7 +2,7 @@
 
 namespace App\Attendance\Entities\Models;
 
-use App\Attendance\IO\Database\Factory\AttendanceFactory;
+use App\Attendance\IO\Databases\Factory\AttendanceFactory;
 use App\Employee\Entities\Models\Employee;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;

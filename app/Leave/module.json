@@ -1,0 +1,8 @@
+{
+  "name": "Leave",
+  "description": "Leave requests, approvals, and leave balances.",
+  "dependencies": [],
+  "system_configurations": {
+    "Leave": ["leave"]
+  }
+}
