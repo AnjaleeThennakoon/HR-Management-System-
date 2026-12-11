@@ -4,10 +4,13 @@ namespace App\Payroll\Entities\Models;
 
 use App\Attendance\Entities\Models\MonthlyAttendanceFinalized;
 use App\Employee\Entities\Models\Employee;
+use App\Payroll\IO\Databases\Factory\PayrollFactory;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+#[UseFactory(PayrollFactory::class)]
 class Payroll extends Model
 {
     use HasFactory;

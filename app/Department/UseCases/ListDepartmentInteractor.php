@@ -2,7 +2,7 @@
 
 namespace App\Department\UseCases;
 
-use App\UseCases\Department\Department;
+use App\Department\Entities\Models\Department;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 

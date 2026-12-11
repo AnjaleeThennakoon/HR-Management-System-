@@ -4,11 +4,14 @@ namespace App\Leave\Entities\Models;
 
 use App\Department\Entities\Models\Department;
 use App\Employee\Entities\Models\Employee;
+use App\Leave\IO\Databases\Factory\LeaveFactory;
 use App\User\Entities\Models\User;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\HigherOrderCollectionProxy;
 
+#[UseFactory(LeaveFactory::class)]
 class Leave extends LeaveSupport
 {
     use HasFactory;

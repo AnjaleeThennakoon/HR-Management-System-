@@ -2,17 +2,16 @@
 
 namespace App\Employee\IO\Http\Controllers;
 
+use App\Department\Entities\Models\Department;
 use App\Designation\Entities\Models\Designation;
 use App\Employee\Entities\Models\Employee;
+use App\Employee\UseCases\DeleteEmployeeInteractor;
 use App\Employee\UseCases\ListEmployeeInteractor;
 use App\Employee\UseCases\Request\EmployeeRequest;
 use App\Employee\UseCases\StoreEmployeeInteractor;
 use App\Employee\UseCases\UpdateEmployeeInteractor;
 use App\Http\Controllers\Controller;
-use App\Http\Controllers\DeleteEmployeeInteractor;
-use App\Http\Controllers\Department;
 use Illuminate\Http\JsonResponse;
-
 
 class EmployeeController extends Controller
 {

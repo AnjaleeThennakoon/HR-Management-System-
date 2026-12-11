@@ -2,11 +2,14 @@
 
 namespace App\Attendance\Entities\Models;
 
+use App\Attendance\IO\Database\Factory\MonthlyAttendanceFinalizedFactory;
 use App\Employee\Entities\Models\Employee;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+#[UseFactory(MonthlyAttendanceFinalizedFactory::class)]
 class MonthlyAttendanceFinalized extends Model
 {
     use HasFactory;

@@ -9,7 +9,16 @@
             <directory>tests/Unit</directory>
         </testsuite>
         <testsuite name="Feature">
-            <directory>tests/Feature</directory>
+            <directory>app/Attendance/Test/Feature</directory>
+            <directory>app/Employee/Test/Feature</directory>
+            <directory>app/Auth/Test/Feature</directory>
+            <directory>app/Department/Test/Feature</directory>
+            <directory>app/Designation/Test/Feature</directory>
+            <directory>app/Holiday/Test/Feature</directory>
+            <directory>app/Leave/Test/Feature</directory>
+            <directory>app/Payroll/Test/Feature</directory>
+            <directory>app/Report/Test/Feature</directory>
+            <directory>app/User/Test/Feature</directory>
         </testsuite>
     </testsuites>
     <source>
