@@ -4,6 +4,7 @@ import axios from 'axios'
 import PageContainer from '@/Layouts/PageContainerLayout.vue'
 import BaseTable from '@/Layouts/TableLayout.vue'
 import BaseModal from '@/Layouts/FormModalLayout.vue'
+import ConfirmDeleteModal from '@/components/ConfirmDeleteModal.vue'
 import { useAuth } from '@/composables/useAuth'
 import { Plus, Pencil, Trash2 } from 'lucide-vue-next'
 
@@ -33,6 +34,10 @@ const isModalOpen = ref(false)
 const isSaving = ref(false)
 const editingId = ref(null)
 const errors = ref({})
+
+const isDeleteModalOpen = ref(false)
+const isDeleting = ref(false)
+const employeeToDelete = ref(null)
 
 const visibleEmployees = computed(() => {
     return employees.value
@@ -125,14 +130,30 @@ const saveEmployee = async () => {
     }
 }
 
-const deleteEmployee = async (id) => {
+const openDeleteModal = (item) => {
     if (!isAdmin.value) return
-    if (!confirm('Are you sure you want to delete this employee?')) return
+    employeeToDelete.value = item
+    isDeleteModalOpen.value = true
+}
+
+const closeDeleteModal = () => {
+    if (isDeleting.value) return
+    isDeleteModalOpen.value = false
+    employeeToDelete.value = null
+}
+
+const confirmDeleteEmployee = async () => {
+    if (!isAdmin.value || !employeeToDelete.value) return
+    isDeleting.value = true
     try {
-        await axios.delete(`/api/employees/${id}`)
+        await axios.delete(`/api/employees/${employeeToDelete.value.id}`)
+        isDeleteModalOpen.value = false
+        employeeToDelete.value = null
         fetchEmployees(searchQuery.value)
     } catch (error) {
         console.error('Error deleting employee:', error)
+    } finally {
+        isDeleting.value = false
     }
 }
 
@@ -209,7 +230,7 @@ onMounted(() => fetchEmployees())
                     </button>
                     <button
                         v-if="isAdmin"
-                        @click="deleteEmployee(item.id)"
+                        @click="openDeleteModal(item)"
                         class="p-1.5 text-secondary hover:text-red-600 cursor-pointer"
                         title="Delete"
                     >
@@ -398,5 +419,17 @@ onMounted(() => fetchEmployees())
                 </div>
             </div>
         </BaseModal>
+
+        <ConfirmDeleteModal
+            :show="isDeleteModalOpen"
+            :loading="isDeleting"
+            title="Delete Employee"
+            subtitle="This action cannot be undone."
+            :message="employeeToDelete
+                ? `Are you sure you want to delete ${employeeToDelete.first_name} ${employeeToDelete.last_name}?`
+                : 'Are you sure you want to delete this employee?'"
+            @close="closeDeleteModal"
+            @confirm="confirmDeleteEmployee"
+        />
     </PageContainer>
 </template>

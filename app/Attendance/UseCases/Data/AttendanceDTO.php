@@ -15,8 +15,6 @@ readonly class AttendanceDTO
         public ?string $date = null,
         public ?string $inTime = null,
         public ?string $outTime = null,
-        public ?int    $lateMinutes = null,
-        public ?int    $otMinutes = null,
         public ?array  $employee = null,
     )
     {
@@ -32,8 +30,6 @@ readonly class AttendanceDTO
             outTime: array_key_exists('out_time', $data) && $data['out_time'] !== null
                 ? (string)$data['out_time']
                 : null,
-            lateMinutes: isset($data['late_minutes']) ? (int)$data['late_minutes'] : null,
-            otMinutes: isset($data['ot_minutes']) ? (int)$data['ot_minutes'] : null,
         );
     }
 
@@ -64,8 +60,6 @@ readonly class AttendanceDTO
                 : null,
             inTime: $attendance->in_time !== null ? (string)$attendance->in_time : null,
             outTime: $attendance->out_time !== null ? (string)$attendance->out_time : null,
-            lateMinutes: $attendance->late_minutes !== null ? (int)$attendance->late_minutes : 0,
-            otMinutes: $attendance->ot_minutes !== null ? (int)$attendance->ot_minutes : 0,
             employee: $employeeData,
         );
     }
@@ -87,8 +81,6 @@ readonly class AttendanceDTO
             'date' => $this->date,
             'in_time' => $this->inTime,
             'out_time' => $this->outTime,
-            'late_minutes' => $this->lateMinutes,
-            'ot_minutes' => $this->otMinutes,
         ], fn(mixed $value): bool => $value !== null);
     }
 
@@ -100,8 +92,6 @@ readonly class AttendanceDTO
             'date' => $this->date,
             'in_time' => $this->inTime,
             'out_time' => $this->outTime,
-            'late_minutes' => $this->lateMinutes,
-            'ot_minutes' => $this->otMinutes,
         ];
 
         if ($this->employee !== null) {

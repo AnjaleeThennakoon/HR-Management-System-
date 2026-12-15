@@ -6,23 +6,8 @@ export function usePendingLeavesCount() {
 
     const fetchPendingCount = async () => {
         try {
-            const { data } = await axios.get('/api/leaves')
-
-            const raw = Array.isArray(data?.leaves)
-                ? data.leaves
-                : Array.isArray(data?.leaves?.data)
-                    ? data.leaves.data
-                    : Array.isArray(data)
-                        ? data
-                        : Array.isArray(data?.data)
-                            ? data.data
-                            : Array.isArray(data?.data?.data)
-                                ? data.data.data
-                                : []
-
-            pendingCount.value = raw.filter(
-                (item) => String(item?.status ?? '').trim().toLowerCase() === 'pending'
-            ).length
+            const { data } = await axios.get('/api/leaves/pending-count')
+            pendingCount.value = Number(data?.pendingCount ?? 0)
         } catch (error) {
             console.error('Error fetching pending leave count:', error)
         }

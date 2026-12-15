@@ -4,6 +4,7 @@ import axios from 'axios'
 import PageContainer from '@/Layouts/PageContainerLayout.vue'
 import BaseTable from '@/Layouts/TableLayout.vue'
 import BaseModal from '@/Layouts/FormModalLayout.vue'
+import ConfirmDeleteModal from '@/components/ConfirmDeleteModal.vue'
 import ModalErrorSummary from '@/components/ModalErrorSummary.vue'
 import { useAuth } from '@/composables/useAuth'
 import { parseApiError } from '@/utils/apiErrors'
@@ -26,6 +27,10 @@ const isSaving = ref(false)
 const editingId = ref(null)
 const errors = ref({})
 const generalModalError = ref('')
+
+const isDeleteModalOpen = ref(false)
+const isDeleting = ref(false)
+const holidayToDelete = ref(null)
 
 const defaultForm = () => ({
     name: '',
@@ -93,14 +98,30 @@ const saveHoliday = async () => {
     }
 }
 
-const deleteHoliday = async (id) => {
+const openDeleteModal = (item) => {
     if (!isAdmin.value) return
-    if (!confirm('Are you sure you want to delete this holiday?')) return
+    holidayToDelete.value = item
+    isDeleteModalOpen.value = true
+}
+
+const closeDeleteModal = () => {
+    if (isDeleting.value) return
+    isDeleteModalOpen.value = false
+    holidayToDelete.value = null
+}
+
+const confirmDeleteHoliday = async () => {
+    if (!isAdmin.value || !holidayToDelete.value) return
+    isDeleting.value = true
     try {
-        await axios.delete(`/api/holidays/${id}`)
+        await axios.delete(`/api/holidays/${holidayToDelete.value.id}`)
+        isDeleteModalOpen.value = false
+        holidayToDelete.value = null
         fetchHolidays(searchQuery.value)
     } catch (error) {
         console.error('Error deleting holiday:', error)
+    } finally {
+        isDeleting.value = false
     }
 }
 
@@ -162,7 +183,7 @@ onUnmounted(() => clearTimeout(searchTimeout))
                         <Pencil class="w-4 h-4" />
                     </button>
                     <button
-                        @click="deleteHoliday(item.id)"
+                        @click="openDeleteModal(item)"
                         class="p-1.5 text-secondary hover:text-red-600 cursor-pointer"
                         title="Delete"
                     >
@@ -228,5 +249,18 @@ onUnmounted(() => clearTimeout(searchTimeout))
                 <p v-if="errors.type" class="mt-1 text-xs text-red-600">{{ errors.type[0] }}</p>
             </div>
         </BaseModal>
+
+        <ConfirmDeleteModal
+            :show="isDeleteModalOpen"
+            :loading="isDeleting"
+            title="Delete Holiday"
+            subtitle="This action cannot be undone."
+            :message="holidayToDelete
+                ? `Are you sure you want to delete holiday '${holidayToDelete.name}'?`
+                : 'Are you sure you want to delete this holiday?'"
+            @close="closeDeleteModal"
+            @confirm="confirmDeleteHoliday"
+        />
     </PageContainer>
 </template>
+

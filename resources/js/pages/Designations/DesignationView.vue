@@ -4,6 +4,7 @@ import axios from 'axios'
 import PageContainer from '@/Layouts/PageContainerLayout.vue'
 import BaseTable from '@/Layouts/TableLayout.vue'
 import BaseModal from '@/Layouts/FormModalLayout.vue'
+import ConfirmDeleteModal from '@/components/ConfirmDeleteModal.vue'
 import ModalErrorSummary from '@/components/ModalErrorSummary.vue'
 import { parseApiError } from '@/utils/apiErrors'
 import { Plus, Pencil, Trash2 } from 'lucide-vue-next'
@@ -24,6 +25,10 @@ const isSaving = ref(false)
 const editingId = ref(null)
 const errors = ref({})
 const generalModalError = ref('')
+
+const isDeleteModalOpen = ref(false)
+const isDeleting = ref(false)
+const designationToDelete = ref(null)
 
 const form = ref({
     name: '',
@@ -109,13 +114,29 @@ const saveDesignation = async () => {
     }
 }
 
-const deleteDesignation = async (id) => {
-    if (!confirm('Are you sure you want to delete this designation?')) return
+const openDeleteModal = (item) => {
+    designationToDelete.value = item
+    isDeleteModalOpen.value = true
+}
+
+const closeDeleteModal = () => {
+    if (isDeleting.value) return
+    isDeleteModalOpen.value = false
+    designationToDelete.value = null
+}
+
+const confirmDeleteDesignation = async () => {
+    if (!designationToDelete.value) return
+    isDeleting.value = true
     try {
-        await axios.delete(`/api/designations/${id}`)
+        await axios.delete(`/api/designations/${designationToDelete.value.id}`)
+        isDeleteModalOpen.value = false
+        designationToDelete.value = null
         fetchDesignations(searchQuery.value)
     } catch (error) {
         console.error('Error deleting designation:', error)
+    } finally {
+        isDeleting.value = false
     }
 }
 
@@ -185,7 +206,7 @@ onUnmounted(() => clearTimeout(searchTimeout))
                         <Pencil class="w-4 h-4" />
                     </button>
                     <button
-                        @click="deleteDesignation(item.id)"
+                        @click="openDeleteModal(item)"
                         class="p-1.5 text-secondary hover:text-red-600 cursor-pointer"
                         title="Delete"
                     >
@@ -243,5 +264,17 @@ onUnmounted(() => clearTimeout(searchTimeout))
                 <p v-if="errors.upper_level" class="mt-1 text-xs text-red-600">{{ errors.upper_level[0] }}</p>
             </div>
         </BaseModal>
+
+        <ConfirmDeleteModal
+            :show="isDeleteModalOpen"
+            :loading="isDeleting"
+            title="Delete Designation"
+            subtitle="This action cannot be undone."
+            :message="designationToDelete
+                ? `Are you sure you want to delete designation '${designationToDelete.name}'?`
+                : 'Are you sure you want to delete this designation?'"
+            @close="closeDeleteModal"
+            @confirm="confirmDeleteDesignation"
+        />
     </PageContainer>
 </template>

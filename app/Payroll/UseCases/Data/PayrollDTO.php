@@ -46,8 +46,8 @@ readonly class PayrollDTO
                 'employee_id' => $payroll->employee->employee_id,
                 'first_name' => $payroll->employee->first_name,
                 'last_name' => $payroll->employee->last_name,
-                'department' => $payroll->employee->relationLoaded('department') ? $payroll->employee->department : null,
-                'designation' => $payroll->employee->relationLoaded('designation') ? $payroll->employee->designation : null,
+//                'department' => $payroll->employee->relationLoaded('department') ? $payroll->employee->department : null,
+//                'designation' => $payroll->employee->relationLoaded('designation') ? $payroll->employee->designation : null,
             ];
         }
 

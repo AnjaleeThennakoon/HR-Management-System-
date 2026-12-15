@@ -3,6 +3,7 @@ import { ref, computed, onMounted } from 'vue'
 import axios from 'axios'
 import PageContainer from '@/Layouts/PageContainerLayout.vue'
 import BaseModal from '@/Layouts/FormModalLayout.vue'
+import ConfirmDeleteModal from '@/components/ConfirmDeleteModal.vue'
 import {
     ArrowLeft, CheckCircle2, AlertCircle,
     Pencil, CalendarPlus, Trash2, Check, X, FileSpreadsheet, Loader2,
@@ -42,6 +43,10 @@ const reportError = ref('')
 const editingDate = ref(null)
 const editForm = ref({ in_time: '', out_time: '' })
 const savingRowDate = ref(null)
+
+const isDeleteModalOpen = ref(false)
+const isDeletingRow = ref(false)
+const rowToDelete = ref(null)
 
 const isMarkLeaveModalOpen = ref(false)
 const isSavingLeave = ref(false)
@@ -91,6 +96,19 @@ const hasEmptyDays = computed(() => {
 const isSelectedLeaveExhausted = computed(() => {
     if (!leaveBalanceInfo.value) return false
     return Number(leaveBalanceInfo.value.remaining_days ?? leaveBalanceInfo.value.remaining ?? 0) <= 0
+})
+
+const deleteModalTitle = computed(() => {
+    if (!rowToDelete.value) return 'Confirm Delete'
+    return rowToDelete.value.leave?.id ? 'Delete Leave Record' : 'Delete Attendance Record'
+})
+
+const deleteModalMessage = computed(() => {
+    if (!rowToDelete.value) return 'Are you sure you want to delete this record?'
+    if (rowToDelete.value.leave?.id) {
+        return `Are you sure you want to delete the leave record for ${rowToDelete.value.fullDateDisplay}?`
+    }
+    return `Are you sure you want to delete the attendance record for ${rowToDelete.value.fullDateDisplay}?`
 })
 
 const dailyRows = computed(() => {
@@ -285,26 +303,36 @@ const saveRow = async (row) => {
     }
 }
 
-const deleteRowRecord = async (row) => {
-    if (row.leave?.id) {
-        if (!confirm(`Are you sure you want to delete the leave record for ${row.fullDateDisplay}?`)) return
-        try {
-            await axios.delete(`/api/leaves/${row.leave.id}`)
-            await generateReport()
-        } catch (error) {
-            alert(error.response?.data?.message || 'Could not delete leave record.')
-        }
-        return
-    }
+const openDeleteRowModal = (row) => {
+    if (!row?.leave?.id && !row?.attendance?.id) return
+    rowToDelete.value = row
+    isDeleteModalOpen.value = true
+}
 
-    if (row.attendance?.id) {
-        if (!confirm(`Are you sure you want to delete the attendance record for ${row.fullDateDisplay}?`)) return
-        try {
+const closeDeleteRowModal = () => {
+    if (isDeletingRow.value) return
+    isDeleteModalOpen.value = false
+    rowToDelete.value = null
+}
+
+const confirmDeleteRowRecord = async () => {
+    const row = rowToDelete.value
+    if (!row) return
+
+    isDeletingRow.value = true
+    try {
+        if (row.leave?.id) {
+            await axios.delete(`/api/leaves/${row.leave.id}`)
+        } else if (row.attendance?.id) {
             await axios.delete(`/api/attendance/${row.attendance.id}`)
-            await generateReport()
-        } catch (error) {
-            alert(error.response?.data?.message || 'Could not delete attendance record.')
         }
+        isDeleteModalOpen.value = false
+        rowToDelete.value = null
+        await generateReport()
+    } catch (error) {
+        alert(error.response?.data?.message || 'Could not delete record.')
+    } finally {
+        isDeletingRow.value = false
     }
 }
 
@@ -764,7 +792,7 @@ onMounted(fetchInitialData)
                                     <div v-if="row.rowType === 'leave'" class="inline-flex items-center justify-end gap-1">
                                         <button
                                             type="button"
-                                            @click="deleteRowRecord(row)"
+                                            @click="openDeleteRowModal(row)"
                                             class="rounded p-1 text-primary/45 hover:bg-rose-50 hover:text-rose-600 transition cursor-pointer"
                                             title="Delete leave record"
                                         >
@@ -797,7 +825,7 @@ onMounted(fetchInitialData)
 
                                             <button
                                                 type="button"
-                                                @click="deleteRowRecord(row)"
+                                                @click="openDeleteRowModal(row)"
                                                 :disabled="!row.attendance?.id"
                                                 :class="row.attendance?.id
                                                         ? 'text-primary/45 hover:bg-rose-50 hover:text-rose-600 cursor-pointer'
@@ -860,6 +888,16 @@ onMounted(fetchInitialData)
                 </p>
             </div>
         </div>
+
+        <ConfirmDeleteModal
+            :show="isDeleteModalOpen"
+            :loading="isDeletingRow"
+            :title="deleteModalTitle"
+            subtitle="This action cannot be undone."
+            :message="deleteModalMessage"
+            @close="closeDeleteRowModal"
+            @confirm="confirmDeleteRowRecord"
+        />
 
         <BaseModal
             :show="isMarkLeaveModalOpen"

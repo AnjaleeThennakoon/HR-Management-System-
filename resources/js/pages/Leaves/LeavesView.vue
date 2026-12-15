@@ -4,6 +4,7 @@ import axios from 'axios'
 import PageContainer from '@/Layouts/PageContainerLayout.vue'
 import BaseTable from '@/Layouts/TableLayout.vue'
 import BaseModal from '@/Layouts/FormModalLayout.vue'
+import ConfirmDeleteModal from '@/components/ConfirmDeleteModal.vue'
 import ModalErrorSummary from '@/components/ModalErrorSummary.vue'
 import { parseApiError } from '@/utils/apiErrors'
 import { Plus, Pencil, Trash2, CheckCircle, Loader2, ShieldCheck } from 'lucide-vue-next'
@@ -135,6 +136,10 @@ const approvalForm = ref({
     employee_id: '',
     remarks: '',
 })
+
+const isDeleteModalOpen = ref(false)
+const isDeleting = ref(false)
+const leaveToDelete = ref(null)
 
 const isLeaveOwnedByCurrentUser = (item) => {
     const empId = toIntegerId(item.employee_id) ?? toIntegerId(item.employee?.id)
@@ -415,14 +420,30 @@ const submitApproval = async (status) => {
     }
 }
 
-const deleteLeave = async (id) => {
-    if (!confirm('Are you sure you want to delete this leave request?')) return
+const openDeleteModal = (item) => {
+    leaveToDelete.value = item
+    isDeleteModalOpen.value = true
+}
+
+const closeDeleteModal = () => {
+    if (isDeleting.value) return
+    isDeleteModalOpen.value = false
+    leaveToDelete.value = null
+}
+
+const confirmDeleteLeave = async () => {
+    if (!leaveToDelete.value) return
+    isDeleting.value = true
     try {
-        await axios.delete(`/api/leaves/${id}`)
+        await axios.delete(`/api/leaves/${leaveToDelete.value.id}`)
         window.dispatchEvent(new Event('leaves-updated'))
+        isDeleteModalOpen.value = false
+        leaveToDelete.value = null
         fetchLeaves(searchQuery.value)
     } catch (error) {
         console.error('Error deleting leave:', error)
+    } finally {
+        isDeleting.value = false
     }
 }
 
@@ -572,7 +593,7 @@ onUnmounted(() => clearTimeout(searchTimeout))
                     </button>
                     <button
                         v-if="isAdmin || isPending(item.status)"
-                        @click="deleteLeave(item.id)"
+                        @click="openDeleteModal(item)"
                         class="p-1.5 text-secondary hover:text-red-600 cursor-pointer"
                         title="Delete"
                     >
@@ -872,5 +893,17 @@ onUnmounted(() => clearTimeout(searchTimeout))
                 </button>
             </template>
         </BaseModal>
+
+        <ConfirmDeleteModal
+            :show="isDeleteModalOpen"
+            :loading="isDeleting"
+            title="Delete Leave Request"
+            subtitle="This action cannot be undone."
+            :message="leaveToDelete
+                ? `Are you sure you want to delete leave #${leaveToDelete.id}?`
+                : 'Are you sure you want to delete this leave request?'"
+            @close="closeDeleteModal"
+            @confirm="confirmDeleteLeave"
+        />
     </PageContainer>
 </template>

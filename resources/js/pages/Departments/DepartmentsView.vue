@@ -5,6 +5,7 @@ import axios from 'axios'
 import PageContainer from '@/Layouts/PageContainerLayout.vue'
 import BaseTable from '@/Layouts/TableLayout.vue'
 import BaseModal from '@/Layouts/FormModalLayout.vue'
+import ConfirmDeleteModal from '@/components/ConfirmDeleteModal.vue'
 import { Pencil, Plus, Trash2 } from 'lucide-vue-next'
 
 const columns = [
@@ -19,6 +20,11 @@ const isModalOpen = ref(false)
 const isSaving = ref(false)
 const editingId = ref(null)
 const errors = ref({})
+
+// Delete Modal State
+const isDeleteModalOpen = ref(false)
+const isDeleting = ref(false)
+const departmentToDelete = ref(null)
 
 const form = ref({
     name: '',
@@ -72,13 +78,29 @@ const saveDepartment = async () => {
     }
 }
 
-const deleteDepartment = async (id) => {
-    if (!confirm('Are you sure you want to delete this department?')) return
+const openDeleteModal = (item) => {
+    departmentToDelete.value = item
+    isDeleteModalOpen.value = true
+}
+
+const closeDeleteModal = () => {
+    if (isDeleting.value) return
+    isDeleteModalOpen.value = false
+    departmentToDelete.value = null
+}
+
+const confirmDeleteDepartment = async () => {
+    if (!departmentToDelete.value) return
+    isDeleting.value = true
     try {
-        await axios.delete(`/api/departments/${id}`)
+        await axios.delete(`/api/departments/${departmentToDelete.value.id}`)
+        isDeleteModalOpen.value = false
+        departmentToDelete.value = null
         fetchDepartments()
     } catch (error) {
         console.error('Error deleting department:', error)
+    } finally {
+        isDeleting.value = false
     }
 }
 
@@ -111,7 +133,7 @@ onMounted(fetchDepartments)
                         <Pencil class="w-4 h-4" />
                     </button>
                     <button
-                        @click="deleteDepartment(item.id)"
+                        @click="openDeleteModal(item)"
                         class="p-1.5 text-secondary hover:text-red-600 cursor-pointer"
                         title="Delete"
                     >
@@ -142,5 +164,17 @@ onMounted(fetchDepartments)
                 <p v-if="errors.name" class="mt-1 text-xs text-red-600">{{ errors.name[0] }}</p>
             </div>
         </BaseModal>
+
+        <ConfirmDeleteModal
+            :show="isDeleteModalOpen"
+            :loading="isDeleting"
+            title="Delete Department"
+            subtitle="This action cannot be undone."
+            :message="departmentToDelete
+                ? `Are you sure you want to delete department '${departmentToDelete.name}'?`
+                : 'Are you sure you want to delete this department?'"
+            @close="closeDeleteModal"
+            @confirm="confirmDeleteDepartment"
+        />
     </PageContainer>
 </template>

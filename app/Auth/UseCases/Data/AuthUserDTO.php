@@ -11,8 +11,8 @@ readonly class AuthUserDTO
         public string $name,
         public string $email,
         public ?string $role,
-        public array $roles,
-        public ?int $employeeId,
+//        public array $roles,
+//        public ?int $employeeId,
     ) {}
 
     public static function fromModel(User $user): self
@@ -22,8 +22,8 @@ readonly class AuthUserDTO
             name: (string) $user->name,
             email: (string) $user->email,
             role: $user->role !== null ? (string) $user->role : null,
-            roles: $user->getRoleNames()->values()->all(),
-            employeeId: $user->employee_id !== null ? (int) $user->employee_id : null,
+//            roles: $user->getRoleNames()->values()->all(),
+//            employeeId: $user->employee_id !== null ? (int) $user->employee_id : null,
         );
     }
 
@@ -34,8 +34,8 @@ readonly class AuthUserDTO
             'name' => $this->name,
             'email' => $this->email,
             'role' => $this->role,
-            'roles' => $this->roles,
-            'employee_id' => $this->employeeId,
+//            'roles' => $this->roles,
+//            'employee_id' => $this->employeeId,
         ];
     }
 }

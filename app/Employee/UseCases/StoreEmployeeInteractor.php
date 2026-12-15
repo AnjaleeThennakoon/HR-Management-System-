@@ -18,6 +18,8 @@ class StoreEmployeeInteractor
             'address' => $dto->address,
             'date_of_birth' => $dto->dateOfBirth,
             'gender' => $dto->gender,
+            'shift_in' => $dto->shiftIn,
+            'shift_out' => $dto->shiftOut,
             'salary' => $dto->salary,
             'department_id' => $dto->departmentId,
             'designation_id' => $dto->designationId,

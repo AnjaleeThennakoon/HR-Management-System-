@@ -12,10 +12,14 @@ class ListUserInteractor
     public function execute(?string $search = null, ?int $perPage = null): LengthAwarePaginator|Collection
     {
         $query = User::with(['roles', 'employee'])
+            ->whereNotNull('employee_id')
             ->whereDoesntHave('roles', function ($roleQuery) {
                 $roleQuery->where('name', 'admin');
             })
-            ->where('role', '!=', 'admin')
+            ->where(function ($q) {
+                $q->whereNull('role')
+                    ->orWhere('role', '!=', 'admin');
+            })
             ->latest();
 
         if ($search) {

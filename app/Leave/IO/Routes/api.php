@@ -8,4 +8,6 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/leaves/balance', [LeaveController::class, 'LeaveBalance']);
     Route::post('/leaves/approval', [LeaveController::class, 'LeaveAuthorizer']);
 
+    Route::get('/leaves/pending-count', [LeaveController::class, 'pendingCount']);
+
 });

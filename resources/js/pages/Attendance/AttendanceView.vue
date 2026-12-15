@@ -4,6 +4,7 @@ import axios from 'axios'
 import PageContainer from '@/Layouts/PageContainerLayout.vue'
 import BaseTable from '@/Layouts/TableLayout.vue'
 import BaseModal from '@/Layouts/FormModalLayout.vue'
+import ConfirmDeleteModal from '@/components/ConfirmDeleteModal.vue'
 import ModalErrorSummary from '@/components/ModalErrorSummary.vue'
 import CsvImportReport from './CsvImportReport.vue'
 import { parseApiError } from '@/utils/apiErrors'
@@ -30,6 +31,10 @@ const isSaving = ref(false)
 const editingId = ref(null)
 const errors = ref({})
 const generalModalError = ref('')
+
+const isDeleteModalOpen = ref(false)
+const isDeleting = ref(false)
+const attendanceToDelete = ref(null)
 
 const defaultForm = () => ({
     employee_id: '',
@@ -150,14 +155,30 @@ const saveAttendance = async () => {
     }
 }
 
-const deleteAttendance = async (id) => {
+const openDeleteModal = (item) => {
     if (!isAdmin.value) return
-    if (!confirm('Are you sure you want to delete this attendance record?')) return
+    attendanceToDelete.value = item
+    isDeleteModalOpen.value = true
+}
+
+const closeDeleteModal = () => {
+    if (isDeleting.value) return
+    isDeleteModalOpen.value = false
+    attendanceToDelete.value = null
+}
+
+const confirmDeleteAttendance = async () => {
+    if (!isAdmin.value || !attendanceToDelete.value) return
+    isDeleting.value = true
     try {
-        await axios.delete(`/api/attendance/${id}`)
+        await axios.delete(`/api/attendance/${attendanceToDelete.value.id}`)
+        isDeleteModalOpen.value = false
+        attendanceToDelete.value = null
         fetchAttendance(searchQuery.value)
     } catch (error) {
         console.error('Error deleting attendance:', error)
+    } finally {
+        isDeleting.value = false
     }
 }
 
@@ -406,7 +427,7 @@ onUnmounted(() => {
                         <Pencil class="w-4 h-4" />
                     </button>
                     <button
-                        @click="deleteAttendance(item.id)"
+                        @click="openDeleteModal(item)"
                         class="p-1.5 text-secondary hover:text-red-600 cursor-pointer"
                         title="Delete"
                     >
@@ -555,5 +576,17 @@ onUnmounted(() => {
                 </p>
             </div>
         </BaseModal>
+
+        <ConfirmDeleteModal
+            :show="isDeleteModalOpen"
+            :loading="isDeleting"
+            title="Delete Attendance Record"
+            subtitle="This action cannot be undone."
+            :message="attendanceToDelete
+                ? `Are you sure you want to delete the attendance record for ${attendanceToDelete.employee ? `${attendanceToDelete.employee.first_name} ${attendanceToDelete.employee.last_name}` : (attendanceToDelete.employee_name || `#${attendanceToDelete.id}`)}${attendanceToDelete.date ? ` on ${attendanceToDelete.date.slice(0, 10)}` : ''}?`
+                : 'Are you sure you want to delete this attendance record?'"
+            @close="closeDeleteModal"
+            @confirm="confirmDeleteAttendance"
+        />
     </PageContainer>
 </template>

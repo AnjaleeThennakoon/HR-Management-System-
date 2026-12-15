@@ -4,6 +4,7 @@ import axios from 'axios'
 import PageContainer from '@/Layouts/PageContainerLayout.vue'
 import BaseTable from '@/Layouts/TableLayout.vue'
 import UserAccountModal from './UserAccountModal.vue'
+import ConfirmDeleteModal from '@/components/ConfirmDeleteModal.vue'
 import { Plus, Pencil, Trash2 } from 'lucide-vue-next'
 
 const columns = [
@@ -21,6 +22,10 @@ const isLoading = ref(false)
 
 const isModalOpen = ref(false)
 const editingUser = ref(null)
+
+const isDeleteModalOpen = ref(false)
+const isDeleting = ref(false)
+const userToDelete = ref(null)
 
 const employeeMap = computed(() => {
     const map = {}
@@ -62,13 +67,29 @@ const openEditModal = (user) => {
     isModalOpen.value = true
 }
 
-const deleteUser = async (id) => {
-    if (!confirm('Are you sure you want to delete this user account?')) return
+const openDeleteModal = (user) => {
+    userToDelete.value = user
+    isDeleteModalOpen.value = true
+}
+
+const closeDeleteModal = () => {
+    if (isDeleting.value) return
+    isDeleteModalOpen.value = false
+    userToDelete.value = null
+}
+
+const confirmDeleteUser = async () => {
+    if (!userToDelete.value) return
+    isDeleting.value = true
     try {
-        await axios.delete(`/api/users/${id}`)
+        await axios.delete(`/api/users/${userToDelete.value.id}`)
+        isDeleteModalOpen.value = false
+        userToDelete.value = null
         fetchUsers(searchQuery.value)
     } catch (error) {
         console.error('Error deleting user:', error)
+    } finally {
+        isDeleting.value = false
     }
 }
 
@@ -109,7 +130,6 @@ onUnmounted(() => clearTimeout(searchTimeout))
         >
             <template #cell(employee_name)="{ item }">
                 <div class="flex items-center gap-2.5">
-
                     <span class="font-semibold text-primary">{{ resolveEmployeeName(item) }}</span>
                 </div>
             </template>
@@ -140,7 +160,7 @@ onUnmounted(() => clearTimeout(searchTimeout))
                         <Pencil class="w-4 h-4" />
                     </button>
                     <button
-                        @click="deleteUser(item.id)"
+                        @click="openDeleteModal(item)"
                         class="p-1.5 text-secondary hover:text-red-600 cursor-pointer"
                         title="Delete"
                     >
@@ -157,6 +177,18 @@ onUnmounted(() => clearTimeout(searchTimeout))
             :assigned-employee-ids="assignedEmployeeIds"
             @close="isModalOpen = false"
             @saved="fetchUsers(searchQuery)"
+        />
+
+        <ConfirmDeleteModal
+            :show="isDeleteModalOpen"
+            :loading="isDeleting"
+            title="Delete User Account"
+            subtitle="This action cannot be undone."
+            :message="userToDelete
+                ? `Are you sure you want to delete the user account for '${resolveEmployeeName(userToDelete)}' (${userToDelete.email})?`
+                : 'Are you sure you want to delete this user account?'"
+            @close="closeDeleteModal"
+            @confirm="confirmDeleteUser"
         />
     </PageContainer>
 </template>

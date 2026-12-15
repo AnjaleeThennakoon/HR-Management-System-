@@ -10,6 +10,7 @@ use App\Leave\UseCases\Data\LeaveAuthorizationDTO;
 use App\Leave\UseCases\Data\LeaveBalanceQueryDTO;
 use App\Leave\UseCases\Data\LeaveDTO;
 use App\Leave\UseCases\DeleteLeaveInteractor;
+use App\Leave\UseCases\GetPendingLeaveCountInteractor;
 use App\Leave\UseCases\LeaveAuthorizedInteractor;
 use App\Leave\UseCases\LeaveBalanceInteractor;
 use App\Leave\UseCases\ListLeaveInteractor;
@@ -22,8 +23,9 @@ use Illuminate\Validation\Rule;
 
 class LeaveController extends Controller
 {
-    public function index(ListLeaveInteractor $listLeaveInteractions): JsonResponse
-    {
+    public function index(ListLeaveInteractor $listLeaveInteractions,
+                          GetPendingLeaveCountInteractor $getPendingLeaveCountInteractor
+    ): JsonResponse {
         $leaves = $listLeaveInteractions->execute(
             request('search'),
             request('per_page')
@@ -38,7 +40,8 @@ class LeaveController extends Controller
 
         return response()->json([
             'leaves' => $leaves,
-            'employees' => $employees,
+//      'employees' => $employees,
+            'pendingCount' => $getPendingLeaveCountInteractor->execute($user),
             'leaveCounts' => [
                 'Annual' => SystemConfiguration::getLeaveCount('Annual'),
                 'Medical' => SystemConfiguration::getLeaveCount('Medical'),
@@ -126,5 +129,11 @@ class LeaveController extends Controller
         $result = $leaveBalanceInteractor->execute($dto);
 
         return response()->json($result);
+    }
+    public function pendingCount(Request $request, GetPendingLeaveCountInteractor $getPendingLeaveCountInteractor): JsonResponse
+    {
+        return response()->json([
+            'pendingCount' => $getPendingLeaveCountInteractor->execute($request->user()),
+        ]);
     }
 }
