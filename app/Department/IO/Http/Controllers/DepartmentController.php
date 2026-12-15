@@ -3,6 +3,7 @@
 namespace App\Department\IO\Http\Controllers;
 
 use App\Department\UseCases\CreateDepartmentInteractor;
+use App\Department\UseCases\Data\DepartmentDTO;
 use App\Department\UseCases\DeleteDepartmentInteractor;
 use App\Department\UseCases\ListDepartmentInteractor;
 use App\Department\UseCases\Request\DepartmentRequest;
@@ -26,21 +27,23 @@ class DepartmentController extends Controller
 
     public function store(DepartmentRequest $departmentRequest, CreateDepartmentInteractor $createDepartmentInteractor): JsonResponse
     {
-        $department = $createDepartmentInteractor->execute($departmentRequest->validated());
+        $dto = DepartmentDTO::fromRequest($departmentRequest);
+        $createdDto = $createDepartmentInteractor->execute($dto);
 
         return response()->json([
             'message' => 'Department has been successfully created.',
-            'data' => $department,
+            'data' => $createdDto->toArray(),
         ], 201);
     }
 
     public function update(DepartmentRequest $request, string $id, UpdateDepartmentInteractor $updateDepartmentInteractor): JsonResponse
     {
-        $department = $updateDepartmentInteractor->execute($id, $request->validated());
+        $dto = DepartmentDTO::fromRequest($request, (int) $id);
+        $updatedDto = $updateDepartmentInteractor->execute($id, $dto);
 
         return response()->json([
             'message' => 'Department has been successfully updated.',
-            'data' => $department,
+            'data' => $updatedDto->toArray(),
         ]);
     }
 

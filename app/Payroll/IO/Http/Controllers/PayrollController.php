@@ -4,6 +4,7 @@ namespace App\Payroll\IO\Http\Controllers;
 
 use App\Employee\Entities\Models\Employee;
 use App\Http\Controllers\Controller;
+use App\Payroll\UseCases\Data\PayrollGenerateDTO;
 use App\Payroll\UseCases\GeneratePayrollInteractor;
 use App\Payroll\UseCases\ListPayrollInteractor;
 use App\Payroll\UseCases\Request\PayrollRequest;
@@ -40,11 +41,12 @@ class PayrollController extends Controller
     {
         $this->authorizeAdmin();
 
-        $payroll = $storePayrollInteractor->execute($payrollRequest);
+        $dto = PayrollGenerateDTO::fromRequest($payrollRequest);
+        $createdPayroll = $storePayrollInteractor->execute($dto);
 
         return response()->json([
             'message' => 'Monthly payroll has been generated.',
-            'data' => $payroll,
+            'data' => $createdPayroll->toArray(),
         ], 201);
     }
 
@@ -52,11 +54,12 @@ class PayrollController extends Controller
     {
         $this->authorizeAdmin();
 
-        $result = $generatePayrollInteractor->execute($payrollRequest);
+        $dto = PayrollGenerateDTO::fromRequest($payrollRequest);
+        $result = $generatePayrollInteractor->execute($dto);
 
         return response()->json([
             'message' => 'Payroll generated successfully.',
-            'data' => $result,
+            'data' => $result->toArray(),
         ], 201);
     }
 

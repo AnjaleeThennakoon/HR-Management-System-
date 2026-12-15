@@ -2,12 +2,12 @@
 
 namespace App\Report\UseCases;
 
-use App\Report\Entities\Models;
-use App\UseCases\Report\Report;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use SebastianBergmann\CodeCoverage\Report\Xml\Report;
 
 class ListReportInteractor
 {
-    public function execute(?string $search = null, int $perPage = 10)
+    public function execute(?string $search = null, int $perPage = 10): LengthAwarePaginator
     {
         return Report::query()
             ->when($search, function ($query, $search) {

@@ -3,20 +3,37 @@
 namespace App\Employee\UseCases;
 
 use App\Employee\Entities\Models\Employee;
-use App\Employee\UseCases\Request\EmployeeRequest;
+use App\Employee\UseCases\Data\EmployeeDTO;
 
 class UpdateEmployeeInteractor
 {
-    public function execute(EmployeeRequest $employeeRequest, Employee $employee, bool $isAdmin = true): Employee
+    public function execute(EmployeeDTO $dto, Employee $employee, bool $isAdmin = true): EmployeeDTO
     {
-        $data = collect($employeeRequest->validated());
+        $payload = $isAdmin
+            ? array_filter([
+                'first_name' => $dto->firstName,
+                'last_name' => $dto->lastName,
+                'phone' => $dto->phone,
+                'address' => $dto->address,
+                'date_of_birth' => $dto->dateOfBirth,
+                'gender' => $dto->gender,
+                'salary' => $dto->salary,
+                'department_id' => $dto->departmentId,
+                'designation_id' => $dto->designationId,
+            ], fn ($value) => $value !== null)
+            : array_filter([
+                'first_name' => $dto->firstName,
+                'last_name' => $dto->lastName,
+                'date_of_birth' => $dto->dateOfBirth,
+                'gender' => $dto->gender,
+                'phone' => $dto->phone,
+                'address' => $dto->address,
+            ], fn ($value) => $value !== null);
 
-        $data = $isAdmin
-            ? $data->except(['employee_id', 'nic'])
-            : $data->only(['first_name', 'last_name', 'date_of_birth', 'gender', 'phone', 'address']);
+        $employee->update($payload);
 
-        $employee->update($data->all());
+        $freshEmployee = $employee->fresh(['department', 'designation']);
 
-        return $employee->fresh();
+        return EmployeeDTO::fromModel($freshEmployee);
     }
 }

@@ -4,6 +4,7 @@ namespace App\Attendance\UseCases;
 
 use App\Attendance\Entities\Models\Attendance;
 use App\Attendance\Entities\Models\AttendanceImport;
+use App\Attendance\UseCases\Data\AttendanceDTO;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 
@@ -42,9 +43,15 @@ class ListAttendanceInteractor
 
         $query->latest('date');
 
-        return $perPage
-            ? $query->paginate($perPage)
-            : $query->get();
+        if ($perPage) {
+            return $query->paginate($perPage)->through(
+                fn (Attendance $attendance): array => AttendanceDTO::fromModel($attendance)->toArray()
+            );
+        }
+
+        return $query->get()->map(
+            fn (Attendance $attendance): array => AttendanceDTO::fromModel($attendance)->toArray()
+        );
     }
 
     public function getImportStatus(?int $importId, ?int $userEmployeeId = null): ?AttendanceImport

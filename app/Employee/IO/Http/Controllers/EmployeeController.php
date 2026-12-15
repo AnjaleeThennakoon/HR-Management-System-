@@ -5,6 +5,7 @@ namespace App\Employee\IO\Http\Controllers;
 use App\Department\Entities\Models\Department;
 use App\Designation\Entities\Models\Designation;
 use App\Employee\Entities\Models\Employee;
+use App\Employee\UseCases\Data\EmployeeDTO;
 use App\Employee\UseCases\DeleteEmployeeInteractor;
 use App\Employee\UseCases\ListEmployeeInteractor;
 use App\Employee\UseCases\Request\EmployeeRequest;
@@ -33,11 +34,12 @@ class EmployeeController extends Controller
     {
         abort_unless(auth()->user()?->hasApplicationRole('admin'), 403);
 
-        $employee = $storeEmployeeInteractor->execute($employeeRequest->validated());
+        $dto = EmployeeDTO::fromRequest($employeeRequest);
+        $createdDto = $storeEmployeeInteractor->execute($dto);
 
         return response()->json([
             'message' => 'Employee has been successfully created.',
-            'data' => $employee,
+            'data' => $createdDto-> toArray(),
         ], 201);
     }
 
@@ -53,11 +55,12 @@ class EmployeeController extends Controller
 
         $employee = $employeeQuery->findOrFail($id);
 
-        $updatedEmployee = $updateEmployeeInteractor->execute($employeeRequest, $employee, $isAdmin);
+        $dto = EmployeeDTO::fromRequest($employeeRequest,(int)$employee->id);
+        $updatedDto = $updateEmployeeInteractor->execute($dto,$employee,$isAdmin);
 
         return response()->json([
             'message' => 'Employee has been successfully updated.',
-            'data' => $updatedEmployee,
+            'data' => $updatedDto-> toArray(),
         ]);
     }
 

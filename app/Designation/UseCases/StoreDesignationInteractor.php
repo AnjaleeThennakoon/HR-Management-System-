@@ -3,17 +3,20 @@
 namespace App\Designation\UseCases;
 
 use App\Designation\Entities\Models\Designation;
-use App\Designation\UseCases\Request\DesignationRequest;
+use App\Designation\UseCases\Data\DesignationDTO;
 
 class StoreDesignationInteractor
 {
-    public function execute(DesignationRequest $designationRequest): Designation
+    public function execute(DesignationDTO $dto): DesignationDTO
     {
-        $designation = $this->getDesignationWithNewLevel(
-            $designationRequest->validated()
-        );
+        $designationData = $this->getDesignationWithNewLevel([
+            'name' => $dto->name,
+            'upper_level' => $dto->upperLevel,
+        ]);
 
-        return Designation::create($designation);
+        $designation = Designation::create($designationData);
+
+        return DesignationDTO::fromModel($designation);
     }
 
     private function getDesignationWithNewLevel(array $designation): array

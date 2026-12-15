@@ -4,23 +4,19 @@ namespace App\Payroll\UseCases;
 
 use App\Attendance\Entities\Models\MonthlyAttendanceFinalized;
 use App\Employee\Entities\Models\Employee;
-use App\Payroll\UseCases\Request\PayrollRequest;
+use App\Payroll\UseCases\Data\PayrollDTO;
+use App\Payroll\UseCases\Data\PayrollGenerateDTO;
 use Illuminate\Validation\ValidationException;
 
 class GeneratePayrollInteractor
 {
-    /**
-     * @return array{employee_id: int, month: int, year: int, basic_salary: float, allowances: float, deductions: float, net_salary: float, EPF: float}
-     */
-    public function execute(PayrollRequest $payrollRequest): array
+    public function execute(PayrollGenerateDTO $dto): PayrollDTO
     {
-        $validated = $payrollRequest->validated();
-
         if (
-            $validated['year'] > now()->year ||
+            $dto->year > now()->year ||
             (
-                $validated['year'] == now()->year &&
-                $validated['month'] > now()->month
+                $dto->year == now()->year &&
+                $dto->month > now()->month
             )
         ) {
             throw ValidationException::withMessages([
@@ -28,13 +24,13 @@ class GeneratePayrollInteractor
             ]);
         }
 
-        $employee = Employee::findOrFail($validated['employee_id']);
+        $employee = Employee::findOrFail($dto->employeeId);
         $basicSalary = (float) $employee->salary;
         $dailyRate = $basicSalary / 26;
 
         $finalizedMonth = MonthlyAttendanceFinalized::where('employee_id', $employee->id)
-            ->where('month', $validated['month'])
-            ->where('year', $validated['year'])
+            ->where('month', $dto->month)
+            ->where('year', $dto->year)
             ->first();
 
         if (! $finalizedMonth) {
@@ -56,15 +52,16 @@ class GeneratePayrollInteractor
         $deductions = $lateDeduction + $noPayDeduction + $epf;
         $netSalary = ($basicSalary + $allowances) - $deductions;
 
-        return [
-            'employee_id' => $employee->id,
-            'month' => (int) $validated['month'],
-            'year' => (int) $validated['year'],
-            'basic_salary' => $basicSalary,
-            'allowances' => $allowances,
-            'deductions' => $deductions,
-            'net_salary' => $netSalary,
-            'EPF' => $epf,
-        ];
+        return new PayrollDTO(
+            id: null,
+            employeeId: (int) $employee->id,
+            month: $dto->month,
+            year: $dto->year,
+            basicSalary: $basicSalary,
+            allowances: $allowances,
+            deductions: $deductions,
+            netSalary: $netSalary,
+            epf: $epf,
+        );
     }
 }

@@ -6,6 +6,9 @@ use App\Employee\Entities\Models\Employee;
 use App\Http\Controllers\Controller;
 use App\Leave\Entities\Models\Leave;
 use App\Leave\Entities\Models\SystemConfiguration;
+use App\Leave\UseCases\Data\LeaveAuthorizationDTO;
+use App\Leave\UseCases\Data\LeaveBalanceQueryDTO;
+use App\Leave\UseCases\Data\LeaveDTO;
 use App\Leave\UseCases\DeleteLeaveInteractor;
 use App\Leave\UseCases\LeaveAuthorizedInteractor;
 use App\Leave\UseCases\LeaveBalanceInteractor;
@@ -25,14 +28,13 @@ class LeaveController extends Controller
             request('search'),
             request('per_page')
         );
+
         $user = request()->user();
         $employees = ($user && $user->hasApplicationRole('admin'))
             ? Employee::select('id', 'employee_id', 'first_name', 'last_name')->get()
             : Employee::query()->whereKey($user?->employee?->id ?? 0)
                 ->select('id', 'employee_id', 'first_name', 'last_name')
                 ->get();
-
-        $leaves->each(fn (Leave $leave) => $leave->user?->append('name'));
 
         return response()->json([
             'leaves' => $leaves,
@@ -47,11 +49,12 @@ class LeaveController extends Controller
 
     public function store(LeaveRequest $leaveRequest, StoreLeaveInteractor $storeLeaveInteractor): JsonResponse
     {
-        $leave = $storeLeaveInteractor->execute($leaveRequest);
+        $dto = LeaveDTO::fromRequest($leaveRequest);
+        $createdDto = $storeLeaveInteractor->execute($dto, $leaveRequest->user());
 
         return response()->json([
             'message' => 'Leave has been successfully created.',
-            'data' => $leave,
+            'data' => $createdDto->toArray(),
         ], 201);
     }
 
@@ -64,11 +67,12 @@ class LeaveController extends Controller
         }
         $leaveModel = $leaveQuery->findOrFail($leave);
 
-        $updatedLeave = $updateLeaveInteractor->execute($leaveRequest, $leaveModel);
+        $dto = LeaveDTO::fromRequest($leaveRequest, (int) $leaveModel->id);
+        $updatedDto = $updateLeaveInteractor->execute($dto, $leaveModel);
 
         return response()->json([
             'message' => 'Leave has been successfully updated.',
-            'data' => $updatedLeave,
+            'data' => $updatedDto->toArray(),
         ]);
     }
 
@@ -82,7 +86,8 @@ class LeaveController extends Controller
             'remarks' => ['nullable', 'string'],
         ]);
 
-        $leaveAuthorizedInteractor->execute($validated, $request->user()?->id);
+        $dto = LeaveAuthorizationDTO::fromArray($validated, $request->user()?->id);
+        $leaveAuthorizedInteractor->execute($dto);
 
         return response()->json([
             'message' => 'Leave approval has been successfully updated.',
@@ -117,7 +122,8 @@ class LeaveController extends Controller
             abort_unless($user->employee?->id === (int) $validated['employee_id'], 403);
         }
 
-        $result = $leaveBalanceInteractor->execute($validated);
+        $dto = LeaveBalanceQueryDTO::fromArray($validated);
+        $result = $leaveBalanceInteractor->execute($dto);
 
         return response()->json($result);
     }

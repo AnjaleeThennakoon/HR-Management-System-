@@ -3,6 +3,7 @@
 namespace App\User\UseCases;
 
 use App\User\Entities\Models\User;
+use App\User\UseCases\Data\UserDTO;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 
@@ -27,10 +28,12 @@ class ListUserInteractor
             });
         }
 
-        if ($perPage) {
-            return $query->paginate($perPage);
-        }
+        $paginator = $perPage
+            ? $query->paginate($perPage)
+            : $query->paginate(10);
 
-        return $query->paginate(10);
+        return $paginator->through(
+            fn (User $user): array => UserDTO::fromModel($user)->toArray()
+        );
     }
 }

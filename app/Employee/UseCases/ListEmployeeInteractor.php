@@ -3,6 +3,7 @@
 namespace App\Employee\UseCases;
 
 use App\Employee\Entities\Models\Employee;
+use App\Employee\UseCases\Data\EmployeeDTO;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 
@@ -37,9 +38,13 @@ class ListEmployeeInteractor
         }
 
         if ($perPage) {
-            return $query->paginate($perPage);
+            return $query->paginate($perPage)->through(
+                fn (Employee $employee): array => EmployeeDTO::fromModel($employee)->toArray()
+            );
         }
 
-        return $query->get();
+        return $query->get()
+            ->map(fn (Employee $employee): array => EmployeeDTO::fromModel($employee)->toArray())
+            ->values();
     }
 }

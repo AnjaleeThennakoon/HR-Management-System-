@@ -3,6 +3,7 @@
 namespace App\Payroll\UseCases;
 
 use App\Payroll\Entities\Models\Payroll;
+use App\Payroll\UseCases\Data\PayrollDTO;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 class ListPayrollInteractor
@@ -40,6 +41,10 @@ class ListPayrollInteractor
             });
         }
 
-        return $query->latest('year')->latest('month')->latest('id')->paginate($perPage);
+        return $query->latest('year')
+            ->latest('month')
+            ->latest('id')
+            ->paginate($perPage)
+            ->through(fn (Payroll $payroll): array => PayrollDTO::fromModel($payroll)->toArray());
     }
 }

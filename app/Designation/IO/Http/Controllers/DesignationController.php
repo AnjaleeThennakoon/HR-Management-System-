@@ -3,6 +3,7 @@
 namespace App\Designation\IO\Http\Controllers;
 
 use App\Designation\Entities\Models\Designation;
+use App\Designation\UseCases\Data\DesignationDTO;
 use App\Designation\UseCases\DeleteDesignationInteractor;
 use App\Designation\UseCases\ListDesignationInteractor;
 use App\Designation\UseCases\Request\DesignationRequest;
@@ -20,10 +21,17 @@ class DesignationController extends Controller
             request('per_page')
         );
 
-        $allDesignations = Designation::select('id', 'name', 'level')
+        $allDesignations = Designation::query()
+            ->select(['id', 'name', 'level'])
             ->orderBy('level')
             ->orderBy('name')
-            ->get();
+            ->get()
+            ->map(fn (Designation $designation): array => [
+                'id' => (int) $designation->id,
+                'name' => (string) $designation->name,
+                'level' => $designation->level !== null ? (int) $designation->level : null,
+            ])
+            ->values();
 
         return response()->json([
             'designations' => $designations,
@@ -31,28 +39,37 @@ class DesignationController extends Controller
         ]);
     }
 
-    public function store(DesignationRequest $designationRequest, StoreDesignationInteractor $storeDesignationInteractor): JsonResponse
-    {
-        $designation = $storeDesignationInteractor->execute($designationRequest);
+    public function store(
+        DesignationRequest $designationRequest,
+        StoreDesignationInteractor $storeDesignationInteractor
+    ): JsonResponse {
+        $dto = DesignationDTO::fromRequest($designationRequest);
+        $createdDto = $storeDesignationInteractor->execute($dto);
 
         return response()->json([
             'message' => 'Designation created successfully.',
-            'data' => $designation,
+            'data' => $createdDto->toArray(),
         ], 201);
     }
 
-    public function update(DesignationRequest $designationRequest, string $designation, UpdateDesignationInteractor $updateDesignationInteractor): JsonResponse
-    {
-        $updated = $updateDesignationInteractor->execute($designationRequest);
+    public function update(
+        DesignationRequest $designationRequest,
+        string $designation,
+        UpdateDesignationInteractor $updateDesignationInteractor
+    ): JsonResponse {
+        $dto = DesignationDTO::fromRequest($designationRequest);
+        $updatedDto = $updateDesignationInteractor->execute($designation, $dto);
 
         return response()->json([
             'message' => 'Designation updated successfully.',
-            'data' => $updated,
+            'data' => $updatedDto->toArray(),
         ]);
     }
 
-    public function destroy(string $designation, DeleteDesignationInteractor $deleteDesignationInteractor): JsonResponse
-    {
+    public function destroy(
+        string $designation,
+        DeleteDesignationInteractor $deleteDesignationInteractor
+    ): JsonResponse {
         $deleteDesignationInteractor->execute($designation);
 
         return response()->json([

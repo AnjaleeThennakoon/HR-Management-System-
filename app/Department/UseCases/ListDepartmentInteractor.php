@@ -3,8 +3,9 @@
 namespace App\Department\UseCases;
 
 use App\Department\Entities\Models\Department;
-use Illuminate\Database\Eloquent\Collection;
+use App\Department\UseCases\Data\DepartmentDTO;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 
 class ListDepartmentInteractor
 {
@@ -15,14 +16,17 @@ class ListDepartmentInteractor
         if ($search) {
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%");
-
             });
         }
 
         if ($perPage) {
-            return $query->paginate($perPage);
+            return $query->paginate($perPage)->through(
+                fn (Department $department): array => DepartmentDTO::fromModel($department)->toArray()
+            );
         }
 
-        return $query->get();
+        return $query->get()
+            ->map(fn (Department $department): array => DepartmentDTO::fromModel($department)->toArray())
+            ->values();
     }
 }

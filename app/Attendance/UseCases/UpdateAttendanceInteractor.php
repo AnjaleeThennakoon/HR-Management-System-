@@ -3,16 +3,15 @@
 namespace App\Attendance\UseCases;
 
 use App\Attendance\Entities\Models\Attendance;
-use App\Attendance\UseCases\Request\AttendanceRequest;
+use App\Attendance\UseCases\Data\AttendanceDTO;
 
 class UpdateAttendanceInteractor
 {
-    public function execute(AttendanceRequest $attendanceRequest, Attendance $attendance): Attendance
+    public function execute(AttendanceDTO $dto, Attendance $attendance): AttendanceDTO
     {
         $attendance = Attendance::findOrFail($attendance->id);
+        $attendance->update($dto->toUpdateArray());
 
-        $attendance->update($attendanceRequest->validated());
-
-        return $attendance->refresh();
+        return AttendanceDTO::fromModel($attendance->refresh());
     }
 }

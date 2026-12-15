@@ -3,16 +3,18 @@
 namespace App\Payroll\UseCases;
 
 use App\Payroll\Entities\Models\Payroll;
-use App\Payroll\UseCases\Request\PayrollRequest;
+use App\Payroll\UseCases\Data\PayrollDTO;
+use App\Payroll\UseCases\Data\PayrollGenerateDTO;
 
 class StorePayrollInteractor
 {
     public function __construct(private GeneratePayrollInteractor $generatePayrollInteractor) {}
 
-    public function execute(PayrollRequest $payrollRequest): Payroll
+    public function execute(PayrollGenerateDTO $dto): PayrollDTO
     {
-        $payrollData = $this->generatePayrollInteractor->execute($payrollRequest);
+        $payrollDto = $this->generatePayrollInteractor->execute($dto);
+        $payroll = Payroll::create($payrollDto->toArray());
 
-        return Payroll::create($payrollData);
+        return PayrollDTO::fromModel($payroll);
     }
 }

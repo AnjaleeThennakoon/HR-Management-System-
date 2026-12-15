@@ -3,13 +3,25 @@
 namespace App\Leave\UseCases;
 
 use App\Leave\Entities\Models\Leave;
-use App\Leave\UseCases\Request\LeaveRequest;
+use App\Leave\UseCases\Data\LeaveDTO;
 
 class UpdateLeaveInteractor
 {
-    public function execute(LeaveRequest $leaveRequest, Leave $leave): Leave
+    public function execute(LeaveDTO $dto, Leave $leave): LeaveDTO
     {
-        $data = $leaveRequest->validated();
+        $data = array_filter([
+            'employee_id' => $dto->employeeId,
+            'department_id' => $dto->departmentId,
+            'leave_type' => $dto->leaveType,
+            'type' => $dto->type,
+            'date' => $dto->date,
+            'start_date' => $dto->startDate,
+            'end_date' => $dto->endDate,
+            'day' => $dto->day,
+            'reason' => $dto->reason,
+            'status' => $dto->status,
+            'remarks' => $dto->remarks,
+        ], fn ($value): bool => $value !== null);
 
         if (array_key_exists('status', $data)) {
             if (in_array($data['status'], ['approved', 'rejected'])) {
@@ -23,6 +35,6 @@ class UpdateLeaveInteractor
 
         $leave->update($data);
 
-        return $leave->refresh();
+        return LeaveDTO::fromModel($leave->refresh());
     }
 }

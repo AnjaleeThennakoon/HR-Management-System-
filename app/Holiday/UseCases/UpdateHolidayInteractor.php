@@ -3,15 +3,18 @@
 namespace App\Holiday\UseCases;
 
 use App\Holiday\Entities\Models\Holiday;
-use App\Holiday\UseCases\Request\HolidayRequest;
+use App\Holiday\UseCases\Data\HolidayDTO;
 
 class UpdateHolidayInteractor
 {
-    public function execute(HolidayRequest $holidayRequest, Holiday $holiday): Holiday
+    public function execute(HolidayDTO $dto, Holiday $holiday): HolidayDTO
     {
+        $holiday->update([
+            'name' => $dto->name,
+            'date' => $dto->date,
+            'type' => $dto->type,
+        ]);
 
-        $holiday->update($holidayRequest->validated());
-
-        return $holiday->refresh();
+        return HolidayDTO::fromModel($holiday->refresh());
     }
 }

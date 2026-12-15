@@ -3,29 +3,27 @@
 namespace App\Leave\UseCases;
 
 use App\Leave\Entities\Models\Leave;
-use App\Leave\UseCases\Request\LeaveRequest;
+use App\Leave\UseCases\Data\LeaveDTO;
 use App\Notifications\UseCases\LeaveRequestedNotification;
 use App\User\Entities\Models\User;
 use Illuminate\Support\Facades\Notification;
 
 class StoreLeaveInteractor
 {
-    public function execute(LeaveRequest $leaveRequest): Leave
+    public function execute(LeaveDTO $dto, ?User $user): LeaveDTO
     {
-        $data = $leaveRequest->validated();
-        $user = $leaveRequest->user();
         $isAdmin = $user?->hasApplicationRole('admin') ?? false;
         $employeeId = $user?->employee?->id;
 
         abort_unless($isAdmin || $employeeId !== null, 403, 'Employee profile is not linked to this account.');
 
         $leave = Leave::create([
-            'employee_id' => $isAdmin ? $data['employee_id'] : $employeeId,
-            'leave_type' => $data['leave_type'],
-            'start_date' => $data['start_date'],
-            'end_date' => $data['end_date'] ?? $data['start_date'],
-            'reason' => $data['reason'],
-            'status' => $isAdmin ? ($data['status'] ?? 'pending') : 'pending',
+            'employee_id' => $isAdmin ? $dto->employeeId : $employeeId,
+            'leave_type' => $dto->leaveType,
+            'start_date' => $dto->startDate,
+            'end_date' => $dto->endDate ?? $dto->startDate,
+            'reason' => $dto->reason,
+            'status' => $isAdmin ? ($dto->status ?? 'pending') : 'pending',
         ]);
 
         $admins = User::role('admin')->get();
@@ -38,6 +36,6 @@ class StoreLeaveInteractor
             ));
         }
 
-        return $leave;
+        return LeaveDTO::fromModel($leave);
     }
 }

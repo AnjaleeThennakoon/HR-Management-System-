@@ -3,18 +3,19 @@
 namespace App\Report\UseCases;
 
 use App\Attendance\Entities\Models\Attendance;
+use App\Report\UseCases\Data\DateRangeDTO;
+use App\Report\UseCases\Data\LateHourRecordDTO;
 use Carbon\Carbon;
 
 class ShowLateHoursReportInteractor
 {
     /**
-     * @param  array{start: string, end: string}  $dateRange
      * @return array{dateRange: array{start: string, end: string}, lateHours: array<int, array>}
      */
-    public function execute(array $dateRange): array
+    public function execute(DateRangeDTO $dateRange): array
     {
-        $start = Carbon::parse($dateRange['start'])->startOfDay();
-        $end = Carbon::parse($dateRange['end'])->endOfDay();
+        $start = $dateRange->startOfDay();
+        $end = $dateRange->endOfDay();
 
         $lateEmployees = [];
 
@@ -33,21 +34,26 @@ class ShowLateHoursReportInteractor
             if ($actualIn->greaterThan($scheduledIn)) {
                 $lateMinutes = (int) $scheduledIn->diffInMinutes($actualIn);
 
-                $lateEmployees[] = [
-                    'employee' => trim($attendance->employee->first_name.' '.$attendance->employee->last_name),
-                    'date' => $attendance->date,
-                    'scheduled_in' => $scheduledIn->format('H:i'),
-                    'actual_in' => $actualIn->format('H:i'),
-                    'late_minutes' => $lateMinutes,
-                    'employee_id' => $attendance->employee->id,
-                ];
+                $record = new LateHourRecordDTO(
+                    employee: trim($attendance->employee->first_name.' '.$attendance->employee->last_name),
+                    date: (string) $attendance->date,
+                    scheduledIn: $scheduledIn->format('H:i'),
+                    actualIn: $actualIn->format('H:i'),
+                    lateMinutes: $lateMinutes,
+                    employeeId: (int) $attendance->employee->id,
+                );
+
+                $lateEmployees[] = $record->toArray();
 
                 $attendance->update(['late_minutes' => $lateMinutes]);
             }
         }
 
         return [
-            'dateRange' => ['start' => $start->toDateString(), 'end' => $end->toDateString()],
+            'dateRange' => (new DateRangeDTO(
+                start: $start->toDateString(),
+                end: $end->toDateString(),
+            ))->toArray(),
             'lateHours' => $lateEmployees,
         ];
     }

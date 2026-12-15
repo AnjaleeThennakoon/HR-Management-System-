@@ -32,6 +32,7 @@ class Employee extends Model
         'salary',
         'shift_in',
         'shift_out',
+        'email',
     ];
 
     public function department(): BelongsTo

@@ -4,7 +4,7 @@ namespace App\Attendance\UseCases;
 
 use App\Attendance\Entities\Models\Attendance;
 use App\Attendance\Entities\Models\MonthlyAttendanceFinalized as FinalizedAttendanceRecord;
-use App\Attendance\UseCases\Request\MonthlyReportRequest;
+use App\Attendance\UseCases\Data\MonthlyReportInputDTO;
 use App\Employee\Entities\Models\Employee;
 use App\Holiday\Entities\Models\Holiday;
 use App\Leave\Entities\Models\Leave;
@@ -16,12 +16,11 @@ class MonthlyAttendanceFinalizedInteractor
     /**
      * @throws \JsonException
      */
-    public function execute(MonthlyReportRequest $monthlyReportRequest): FinalizedAttendanceRecord
+    public function execute(MonthlyReportInputDTO $dto): FinalizedAttendanceRecord
     {
-        $validated = $monthlyReportRequest->validated();
-        $employee = Employee::findOrFail($validated['employee_id']);
-        $month = (int) $validated['month'];
-        $year = (int) $validated['year'];
+        $employee = Employee::findOrFail((int) $dto->employeeId);
+        $month = (int) $dto->month;
+        $year = (int) $dto->year;
 
         $this->validateAllDaysAccountedFor($employee, $month, $year);
         $attendanceHash = $this->getMonthAttendanceHash($employee->id, $month, $year);
@@ -38,9 +37,9 @@ class MonthlyAttendanceFinalizedInteractor
         }
 
         $finalizationData = [
-            'total_late_minutes' => $validated['total_late_minutes'] ?? 0,
-            'total_ot_minutes' => $validated['total_ot_minutes'] ?? 0,
-            'total_no_pay_days' => $validated['total_no_pay_days'] ?? 0,
+            'total_late_minutes' => $dto->totalLateMinutes,
+            'total_ot_minutes' => $dto->totalOtMinutes,
+            'total_no_pay_days' => $dto->totalNoPayDays,
             'finalized_by' => auth()->id(),
             'finalized_at' => now(),
             'attendance_hash' => $attendanceHash,

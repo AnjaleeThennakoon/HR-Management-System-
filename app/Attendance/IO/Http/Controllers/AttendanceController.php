@@ -3,6 +3,8 @@
 namespace App\Attendance\IO\Http\Controllers;
 
 use App\Attendance\Entities\Models\Attendance;
+use App\Attendance\UseCases\Data\AttendanceDTO;
+use App\Attendance\UseCases\Data\MonthlyReportInputDTO;
 use App\Attendance\UseCases\DeleteAttendanceInteractor;
 use App\Attendance\UseCases\ListAttendanceInteractor;
 use App\Attendance\UseCases\MonthlyAttendanceFinalizedInteractor;
@@ -64,11 +66,12 @@ class AttendanceController extends Controller
     {
         $this->authorizeAdmin();
 
-        $attendance = $storeAttendanceInteractor->execute($attendanceRequest->validated());
+        $dto = AttendanceDTO::fromRequest($attendanceRequest);
+        $createdAttendance = $storeAttendanceInteractor->execute($dto);
 
         return response()->json([
             'message' => 'Attendance has been successfully created.',
-            'data' => $attendance,
+            'data' => $createdAttendance->toArray(),
         ], 201);
     }
 
@@ -77,11 +80,12 @@ class AttendanceController extends Controller
         $this->authorizeAdmin();
 
         $attendanceModel = Attendance::findOrFail($attendance);
-        $updatedAttendance = $updateAttendanceInteractor->execute($attendanceRequest, $attendanceModel);
+        $dto = AttendanceDTO::fromRequest($attendanceRequest, (int) $attendanceModel->id);
+        $updatedAttendance = $updateAttendanceInteractor->execute($dto, $attendanceModel);
 
         return response()->json([
             'message' => 'Attendance has been successfully updated.',
-            'data' => $updatedAttendance,
+            'data' => $updatedAttendance->toArray(),
         ]);
     }
 
@@ -115,7 +119,8 @@ class AttendanceController extends Controller
     {
         $this->authorizeAdmin();
 
-        $data = $monthlyReportInteractor->execute($monthlyReportRequest);
+        $dto = MonthlyReportInputDTO::fromRequest($monthlyReportRequest);
+        $data = $monthlyReportInteractor->execute($dto);
 
         return response()->json($data);
     }
@@ -124,7 +129,8 @@ class AttendanceController extends Controller
     {
         $this->authorizeAdmin();
 
-        $finalizedMonthInteractor->execute($monthlyReportRequest);
+        $dto = MonthlyReportInputDTO::fromRequest($monthlyReportRequest);
+        $finalizedMonthInteractor->execute($dto);
 
         return response()->json([
             'message' => 'Month finalized successfully!',

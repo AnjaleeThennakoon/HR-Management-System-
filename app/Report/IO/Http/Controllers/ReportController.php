@@ -3,6 +3,7 @@
 namespace App\Report\IO\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Report\UseCases\Data\DateRangeDTO;
 use App\Report\UseCases\LeveMonthlyReportInteractor;
 use App\Report\UseCases\Request\DateReportRequest;
 use App\Report\UseCases\Request\LateHoursReportRequest;
@@ -41,8 +42,10 @@ class ReportController extends Controller
         ]);
     }
 
-    public function leaveMonthlyReport(DateReportRequest $dateReportRequest, LeveMonthlyReportInteractor $leaveMonthlyReportInteractor): JsonResponse
-    {
+    public function leaveMonthlyReport(
+        DateReportRequest $dateReportRequest,
+        LeveMonthlyReportInteractor $leaveMonthlyReportInteractor
+    ): JsonResponse {
         $selectedMonth = $dateReportRequest->query('month') ?: $dateReportRequest->route('month');
         $selectedMonth = $selectedMonth ?: now()->format('Y-m');
 
@@ -54,14 +57,12 @@ class ReportController extends Controller
         ]);
     }
 
-    public function lateHoursReport(LateHoursReportRequest $request, ShowLateHoursReportInteractor $interactor): JsonResponse
-    {
-        $data = $request->validated();
-
-        $start = $data['start'] ?? now()->subDays(30)->toDateString();
-        $end = $data['end'] ?? now()->toDateString();
-
-        $result = $interactor->execute(['start' => $start, 'end' => $end]);
+    public function lateHoursReport(
+        LateHoursReportRequest $request,
+        ShowLateHoursReportInteractor $interactor
+    ): JsonResponse {
+        $dateRangeDto = DateRangeDTO::fromArray($request->validated());
+        $result = $interactor->execute($dateRangeDto);
 
         return response()->json([
             'report' => $result['lateHours'],

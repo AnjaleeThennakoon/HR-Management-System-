@@ -3,6 +3,7 @@
 namespace App\User\UseCases;
 
 use App\User\Entities\Models\User;
+use App\User\UseCases\Data\UserDTO;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Spatie\Permission\Models\Role;
@@ -13,14 +14,13 @@ class StoreUserInteractor
     /**
      * @throws Throwable
      */
-    public function execute(array $data): User
+    public function execute(UserDTO $dto): UserDTO
     {
-        return DB::transaction(function () use ($data) {
-
+        return DB::transaction(function () use ($dto) {
             $user = User::create([
-                'email' => $data['email'],
-                'password' => Hash::make($data['password']),
-                'employee_id' => $data['employee_id'],
+                'email' => $dto->email,
+                'password' => Hash::make((string) $dto->password),
+                'employee_id' => $dto->employeeId,
             ]);
 
             $role = Role::firstOrCreate([
@@ -29,8 +29,9 @@ class StoreUserInteractor
             ]);
 
             $user->assignRole($role);
+            $user->loadMissing('employee');
 
-            return $user;
+            return UserDTO::fromModel($user);
         });
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Designation\UseCases;
 
 use App\Designation\Entities\Models\Designation;
+use App\Designation\UseCases\Data\DesignationDTO;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 class ListDesignationInteractor
@@ -19,6 +20,7 @@ class ListDesignationInteractor
             ->orderBy('level')
             ->orderBy('upper_level')
             ->orderBy('name')
-            ->paginate($perPage);
+            ->paginate($perPage)
+            ->through(fn (Designation $designation): array => DesignationDTO::fromModel($designation)->toArray());
     }
 }

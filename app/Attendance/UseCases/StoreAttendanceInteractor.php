@@ -3,21 +3,24 @@
 namespace App\Attendance\UseCases;
 
 use App\Attendance\Entities\Models\Attendance;
+use App\Attendance\UseCases\Data\AttendanceDTO;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 
 class StoreAttendanceInteractor
 {
-    public function execute(array $attendanceRequest): Attendance
+    public function execute(AttendanceDTO $dto): AttendanceDTO
     {
-        $validated = $this->validate($attendanceRequest);
+        $validated = $this->validate($dto->toCreateArray());
+        $validatedDto = AttendanceDTO::fromArray($validated);
+        $attendance = Attendance::create($validatedDto->toCreateArray());
 
-        return Attendance::create($validated);
+        return AttendanceDTO::fromModel($attendance);
     }
 
-    private function validate(array $attendanceRequest): array
+    private function validate(array $attendanceData): array
     {
-        $validator = Validator::make($attendanceRequest, [
+        $validator = Validator::make($attendanceData, [
             'employee_id' => [
                 'required',
                 'integer',
@@ -48,6 +51,5 @@ class StoreAttendanceInteractor
         }
 
         return $validator->validated();
-
     }
 }

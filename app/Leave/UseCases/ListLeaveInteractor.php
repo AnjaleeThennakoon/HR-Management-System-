@@ -3,6 +3,7 @@
 namespace App\Leave\UseCases;
 
 use App\Leave\Entities\Models\Leave;
+use App\Leave\UseCases\Data\LeaveDTO;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 
@@ -29,8 +30,14 @@ class ListLeaveInteractor
             });
         }
 
-        return $perPage
-            ? $query->paginate($perPage)
-            : $query->get();
+        if ($perPage) {
+            return $query->paginate($perPage)->through(
+                fn (Leave $leave): array => LeaveDTO::fromModel($leave)->toArray()
+            );
+        }
+
+        return $query->get()->map(
+            fn (Leave $leave): array => LeaveDTO::fromModel($leave)->toArray()
+        );
     }
 }

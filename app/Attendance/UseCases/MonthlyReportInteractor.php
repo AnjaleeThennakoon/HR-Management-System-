@@ -4,8 +4,8 @@ namespace App\Attendance\UseCases;
 
 use App\Attendance\Entities\Models\Attendance;
 use App\Attendance\Entities\Models\MonthlyAttendanceFinalized;
+use App\Attendance\UseCases\Data\MonthlyReportInputDTO;
 use App\Attendance\UseCases\MonthlyAttendanceFinalizedInteractor as MonthlyAttendanceFinalizer;
-use App\Attendance\UseCases\Request\MonthlyReportRequest;
 use App\Employee\Entities\Models\Employee;
 use App\Holiday\Entities\Models\Holiday;
 use App\Leave\Entities\Models\Leave;
@@ -15,12 +15,11 @@ use Carbon\Carbon;
 
 class MonthlyReportInteractor
 {
-    public function execute(MonthlyReportRequest $monthlyReportRequest): array
+    public function execute(MonthlyReportInputDTO $dto): array
     {
-        $validated = $monthlyReportRequest->validated();
-        $month = (int) ($validated['month'] ?? now()->month);
-        $year = (int) ($validated['year'] ?? now()->year);
-        $employeeID = $validated['employee_id'] ?? null;
+        $month = $dto->month ?? (int) now()->month;
+        $year = $dto->year ?? (int) now()->year;
+        $employeeID = $dto->employeeId;
 
         $employee = $employeeID ? Employee::find($employeeID) : null;
         $monthName = Carbon::createFromDate($year, $month, 1)->format('F');

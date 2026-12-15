@@ -3,6 +3,7 @@
 namespace App\Attendance\UseCases;
 
 use App\Attendance\Entities\Models\AttendanceImport;
+use App\Attendance\UseCases\Data\AttendanceDTO;
 use App\Employee\Entities\Models\Employee;
 use App\Jobs\ProcessAttendanceCsv;
 use Carbon\Carbon;
@@ -164,12 +165,14 @@ readonly class UploadAttendanceInteractor
         }
 
         try {
-            $this->storeAttendanceInteractor->execute([
+            $dto = AttendanceDTO::fromArray([
                 'employee_id' => $employeeId,
                 'date' => Carbon::parse($data['date'])->format('Y-m-d'),
                 'in_time' => Carbon::parse($data['in_time'])->format('H:i'),
                 'out_time' => ! empty($data['out_time']) ? Carbon::parse($data['out_time'])->format('H:i') : null,
             ]);
+
+            $this->storeAttendanceInteractor->execute($dto);
 
             return [];
         } catch (QueryException $e) {

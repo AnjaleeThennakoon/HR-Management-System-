@@ -5,6 +5,7 @@ namespace App\User\IO\Http\controllers;
 use App\Employee\Entities\Models\Employee;
 use App\Http\Controllers\Controller;
 use App\User\Entities\Models\User;
+use App\User\UseCases\Data\UserDTO;
 use App\User\UseCases\DeleteUserInteractor;
 use App\User\UseCases\ListUserInteractor;
 use App\User\UseCases\Request\UserRequest;
@@ -40,24 +41,26 @@ class UserController extends Controller
      */
     public function store(UserRequest $userRequest, StoreUserInteractor $storeUserInteractor): JsonResponse
     {
-        $user = $storeUserInteractor->execute($userRequest->validated());
+        $dto = UserDTO::fromRequest($userRequest);
+        $createdDto = $storeUserInteractor->execute($dto);
 
         return response()->json([
             'message' => 'Employee account created successfully.',
-            'data' => $user,
+            'data' => $createdDto->toArray(),
         ], 201);
     }
 
+    /**
+     * @throws Throwable
+     */
     public function update(string $user, UserRequest $userRequest, UpdateUserInteractor $updateUserInteractor): JsonResponse
     {
-        $data = $userRequest->validated();
-        $data['id'] = $user;
-
-        $updatedUser = $updateUserInteractor->execute($data);
+        $dto = UserDTO::fromRequest($userRequest, (int) $user);
+        $updatedDto = $updateUserInteractor->execute($user, $dto);
 
         return response()->json([
             'message' => 'Employee account updated successfully.',
-            'data' => $updatedUser,
+            'data' => $updatedDto->toArray(),
         ]);
     }
 

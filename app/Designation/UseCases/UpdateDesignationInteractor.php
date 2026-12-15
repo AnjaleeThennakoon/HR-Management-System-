@@ -3,37 +3,29 @@
 namespace App\Designation\UseCases;
 
 use App\Designation\Entities\Models\Designation;
-use App\Designation\UseCases\Request\DesignationRequest;
+use App\Designation\UseCases\Data\DesignationDTO;
 use Illuminate\Support\Facades\DB;
 
 class UpdateDesignationInteractor
 {
-    public function execute(DesignationRequest $designationRequest): Designation
+    public function execute(string $id, DesignationDTO $dto): DesignationDTO
     {
-        $designationData = $designationRequest->validated();
-
-        return DB::transaction(function () use ($designationRequest, $designationData) {
-            $id = $designationRequest->route('designation')
-                ?? $designationRequest->route('id')
-                ?? $designationRequest->input('id');
-
+        return DB::transaction(function () use ($id, $dto) {
             $designation = Designation::findOrFail($id);
 
-            $newUpperLevel = array_key_exists('upper_level', $designationData)
-                ? ($designationData['upper_level'] ?: null)
-                : $designation->upper_level;
+            $newUpperLevel = $dto->upperLevel;
 
             if ($designation->upper_level != $newUpperLevel) {
                 $this->relinkHierarchy($designation, $newUpperLevel);
             }
 
             $designation->update([
-                'name' => $designationData['name'],
+                'name' => $dto->name,
             ]);
 
             $this->recalculateAllLevels();
 
-            return $designation->refresh();
+            return DesignationDTO::fromModel($designation->refresh());
         });
     }
 

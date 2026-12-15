@@ -2,6 +2,7 @@
 
 namespace App\Auth\IO\Http;
 
+use App\Auth\UseCases\Data\AuthUserDTO;
 use App\Http\Controllers\Controller;
 use App\User\Entities\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -15,14 +16,7 @@ class ProfileController extends Controller
         abort_unless($user instanceof User, 401);
 
         return response()->json([
-            'user' => [
-                'id' => $user->id,
-                'name' => $user->name,
-                'email' => $user->email,
-                'role' => $user->role,
-                'roles' => $user->getRoleNames()->values(),
-                'employee_id' => $user->employee_id,
-            ],
+            'user' => AuthUserDTO::fromModel($user)->toArray(),
         ]);
     }
 

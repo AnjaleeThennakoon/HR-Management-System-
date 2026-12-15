@@ -3,27 +3,25 @@
 namespace App\Leave\UseCases;
 
 use App\Leave\Entities\Models\LeaveSupport;
+use App\Leave\UseCases\Data\LeaveBalanceQueryDTO;
 
 class LeaveBalanceInteractor
 {
-    public function execute(array $validated): array
+    public function execute(LeaveBalanceQueryDTO $dto): array
     {
-        $employeeId = (int) $validated['employee_id'];
-        $excludeLeaveId = isset($validated['exclude_leave_id']) ? (int) $validated['exclude_leave_id'] : null;
-
-        if (! empty($validated['leave_type'])) {
+        if ($dto->leaveType !== null) {
             return [
                 'success' => true,
-                'balance' => LeaveSupport::getBalance($employeeId, $validated['leave_type'], null, $excludeLeaveId),
+                'balance' => LeaveSupport::getBalance($dto->employeeId, $dto->leaveType, null, $dto->excludeLeaveId),
             ];
         }
 
         return [
             'success' => true,
             'balances' => [
-                'Annual' => LeaveSupport::getBalance($employeeId, 'Annual', null, $excludeLeaveId),
-                'Medical' => LeaveSupport::getBalance($employeeId, 'Medical', null, $excludeLeaveId),
-                'casual' => LeaveSupport::getBalance($employeeId, 'casual', null, $excludeLeaveId),
+                'Annual' => LeaveSupport::getBalance($dto->employeeId, 'Annual', null, $dto->excludeLeaveId),
+                'Medical' => LeaveSupport::getBalance($dto->employeeId, 'Medical', null, $dto->excludeLeaveId),
+                'casual' => LeaveSupport::getBalance($dto->employeeId, 'casual', null, $dto->excludeLeaveId),
             ],
         ];
     }

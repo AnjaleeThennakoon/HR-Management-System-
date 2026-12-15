@@ -5,6 +5,7 @@ namespace App\Report\UseCases;
 use App\Attendance\Entities\Models\MonthlyAttendanceFinalized;
 use App\Employee\Entities\Models\Employee;
 use App\Leave\Entities\Models\Leave;
+use App\Report\UseCases\Data\MonthlyLeaveReportRowDTO;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 
@@ -37,13 +38,13 @@ class LeveMonthlyReportInteractor
             ->map(function (Employee $employee) use ($leavesByEmployee, $noPayDaysByEmployee, $monthStart, $monthEnd): array {
                 $employeeLeaves = $leavesByEmployee->get($employee->id, collect());
 
-                return [
-                    'employee_id' => $employee->employee_id,
-                    'first_name' => $employee->first_name,
-                    'last_name' => $employee->last_name,
-                    'no_pay_days' => $noPayDaysByEmployee->get($employee->id, 0),
-                    'leaves' => $this->mergeConsecutiveLeaves($employeeLeaves, $monthStart, $monthEnd),
-                ];
+                return (new MonthlyLeaveReportRowDTO(
+                    employeeId: (string) $employee->employee_id,
+                    firstName: (string) $employee->first_name,
+                    lastName: (string) $employee->last_name,
+                    noPayDays: $noPayDaysByEmployee->get($employee->id, 0),
+                    leaves: $this->mergeConsecutiveLeaves($employeeLeaves, $monthStart, $monthEnd),
+                ))->toArray();
             });
     }
 

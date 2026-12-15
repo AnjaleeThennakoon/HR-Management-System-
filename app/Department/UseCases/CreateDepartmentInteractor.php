@@ -3,11 +3,15 @@
 namespace App\Department\UseCases;
 
 use App\Department\Entities\Models\Department;
+use App\Department\UseCases\Data\DepartmentDTO;
 
 class CreateDepartmentInteractor
 {
-    public function execute(array $data): Department
+    public function execute(DepartmentDTO $dto): DepartmentDTO
     {
-        return Department::create($data);
+        $department = Department:: create([
+            'name' => $dto->name,
+        ]);
+        return DepartmentDTO::fromModel($department);
     }
 }

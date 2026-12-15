@@ -2,10 +2,13 @@
 
 namespace App\Auth\IO\Http;
 
+use App\Auth\UseCases\Data\AuthUserDTO;
+use App\Auth\UseCases\Data\LoginDTO;
 use App\Auth\UseCases\LoginInteractor;
 use App\Auth\UseCases\LogoutInteractor;
 use App\Auth\UseCases\Requests\LoginRequest;
 use App\Http\Controllers\Controller;
+use App\User\Entities\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
 
@@ -13,7 +16,8 @@ class AuthController extends Controller
 {
     public function login(LoginRequest $loginRequest, LoginInteractor $loginInteractor): JsonResponse
     {
-        $redirectUrl = $loginInteractor->execute($loginRequest->toArray());
+        $dto = LoginDTO::fromRequest($loginRequest);
+        $redirectUrl = $loginInteractor->execute($dto);
 
         if ($redirectUrl) {
             if ($loginRequest->hasSession()) {
@@ -24,14 +28,9 @@ class AuthController extends Controller
             return response()->json([
                 'message' => 'Signed in successfully.',
                 'redirect' => $redirectUrl,
-                'user' => [
-                    'id' => $user->id,
-                    'name' => $user->name,
-                    'email' => $user->email,
-                    'role' => $user->role,
-                    'roles' => $user->getRoleNames()->values(),
-                    'employee_id' => $user->employee_id,
-                ],
+                'user' => $user instanceof User
+                    ? AuthUserDTO::fromModel($user)->toArray()
+                    : null,
             ]);
         }
 
