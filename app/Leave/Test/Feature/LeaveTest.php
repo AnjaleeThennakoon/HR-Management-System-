@@ -39,7 +39,14 @@ test('leave list api returns created leaves', function () {
 });
 
 test('leave list displays the email of the user who approved it', function () {
-    $approver = User::factory()->create(['email' => 'leave.approver@example.com']);
+    $approverEmployee = Employee::factory()->create([
+        'first_name' => 'Alex',
+        'last_name' => 'Approver',
+    ]);
+    $approver = User::factory()->create([
+        'email' => 'leave.approver@example.com',
+        'employee_id' => $approverEmployee->employee_id,
+    ]);
     $approver->assignRole('admin');
     Leave::factory()->create([
         'status' => 'approved',
@@ -50,6 +57,8 @@ test('leave list displays the email of the user who approved it', function () {
     $response = $this->actingAs($approver)->getJson('/api/leaves');
 
     $response->assertOk()
+        ->assertJsonPath('leaves.0.user.name', 'Alex Approver')
+        ->assertJsonPath('leaves.0.approved_user', 'Alex Approver')
         ->assertJsonFragment(['email' => 'leave.approver@example.com']);
 });
 

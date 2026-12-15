@@ -11,7 +11,6 @@ class LeaveAuthorizedInteractor
     {
         $leave = Leave::query()->findOrFail($dto->leaveId);
         $approvedAt = in_array($dto->status, ['approved', 'rejected']) ? now() : null;
-
         $leave->update([
             'status' => $dto->status,
             'remarks' => $dto->remarks,

@@ -439,6 +439,7 @@ const formatApproverName = (item) => {
         }
         return item.user.email || '-'
     }
+    if (typeof item.approved_user === 'string') return item.approved_user
     return item.approved_user?.name || item.approver?.name || '-'
 }
 
