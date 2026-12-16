@@ -1,6 +1,5 @@
 <?php
 
-
 namespace App\Attendance\UseCases\Data;
 
 use App\Attendance\Entities\Models\Attendance;
@@ -10,25 +9,23 @@ use Carbon\Carbon;
 readonly class AttendanceDTO
 {
     public function __construct(
-        public ?int    $id = null,
-        public ?int    $employeeId = null,
+        public ?int $id = null,
+        public ?int $employeeId = null,
         public ?string $date = null,
         public ?string $inTime = null,
         public ?string $outTime = null,
-        public ?array  $employee = null,
-    )
-    {
-    }
+        public ?array $employee = null,
+    ) {}
 
     public static function fromArray(array $data, ?int $id = null): self
     {
         return new self(
             id: $id,
-            employeeId: isset($data['employee_id']) ? (int)$data['employee_id'] : null,
-            date: isset($data['date']) ? (string)$data['date'] : null,
-            inTime: isset($data['in_time']) ? (string)$data['in_time'] : null,
+            employeeId: isset($data['employee_id']) ? (int) $data['employee_id'] : null,
+            date: isset($data['date']) ? (string) $data['date'] : null,
+            inTime: isset($data['in_time']) ? (string) $data['in_time'] : null,
             outTime: array_key_exists('out_time', $data) && $data['out_time'] !== null
-                ? (string)$data['out_time']
+                ? (string) $data['out_time']
                 : null,
         );
     }
@@ -51,15 +48,15 @@ readonly class AttendanceDTO
         }
 
         return new self(
-            id: (int)$attendance->id,
-            employeeId: $attendance->employee_id !== null ? (int)$attendance->employee_id : null,
+            id: (int) $attendance->id,
+            employeeId: $attendance->employee_id !== null ? (int) $attendance->employee_id : null,
             date: $attendance->date !== null
                 ? ($attendance->date instanceof Carbon
                     ? $attendance->date->toDateString()
                     : Carbon::parse($attendance->date)->toDateString())
                 : null,
-            inTime: $attendance->in_time !== null ? (string)$attendance->in_time : null,
-            outTime: $attendance->out_time !== null ? (string)$attendance->out_time : null,
+            inTime: $attendance->in_time !== null ? (string) $attendance->in_time : null,
+            outTime: $attendance->out_time !== null ? (string) $attendance->out_time : null,
             employee: $employeeData,
         );
     }
@@ -81,7 +78,7 @@ readonly class AttendanceDTO
             'date' => $this->date,
             'in_time' => $this->inTime,
             'out_time' => $this->outTime,
-        ], fn(mixed $value): bool => $value !== null);
+        ], fn (mixed $value): bool => $value !== null);
     }
 
     public function toArray(): array
@@ -92,6 +89,7 @@ readonly class AttendanceDTO
             'date' => $this->date,
             'in_time' => $this->inTime,
             'out_time' => $this->outTime,
+
         ];
 
         if ($this->employee !== null) {
