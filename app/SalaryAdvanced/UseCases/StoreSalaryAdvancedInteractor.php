@@ -3,15 +3,18 @@
 namespace App\SalaryAdvanced\UseCases;
 
 use App\Employee\Entities\Models\Employee;
-use App\Notifications\UseCases\SalaryAdvancedRequestedNotification;
 use App\SalaryAdvanced\Entities\Models\SalaryAdvanced;
 use App\SalaryAdvanced\UseCases\Data\SalaryAdvancedDTO;
 use App\User\Entities\Models\User;
-use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
-class StoreSalaryAdvancedInteractor
+readonly class StoreSalaryAdvancedInteractor
 {
+    public function __construct(
+        private SalaryAdvanceNotificationInteractor $notificationInteractor,
+    ) {}
+
     public function execute(SalaryAdvancedDTO $dto, ?User $user): SalaryAdvancedDTO
     {
         $isAdmin = $user?->hasApplicationRole('admin') ?? false;
@@ -42,25 +45,22 @@ class StoreSalaryAdvancedInteractor
             }
         }
 
-        $salaryAdvanced = SalaryAdvanced::create([
-            'employee_id' => $targetEmployeeId,
-            'month' => $dto->month,
-            'year' => $dto->year,
-            'amount' => $dto->amount,
-            'reason' => $dto->reason,
-            'rejectReason' => $dto->rejectReason,
-            'status' => $isAdmin ? ($dto->status ?? 'Pending') : 'Pending',
-        ]);
+        $salaryAdvanced = DB::transaction(function () use ($dto, $targetEmployeeId, $isAdmin): SalaryAdvanced {
+            $record = SalaryAdvanced::create([
+                'employee_id' => $targetEmployeeId,
+                'month' => $dto->month,
+                'year' => $dto->year,
+                'amount' => $dto->amount,
+                'reason' => $dto->reason,
+                'rejectReason' => $dto->rejectReason,
+                'status' => $isAdmin ? ($dto->status ?? 'Pending') : 'Pending',
+            ]);
 
-        $admins = User::role('admin')->get();
+            $record->loadMissing('employee');
+            $this->notificationInteractor->notifyAdminsOnRequest($record);
 
-        if ($admins->isNotEmpty()) {
-            Notification::send($admins, new SalaryAdvancedRequestedNotification(
-                salaryAdvancedId: $salaryAdvanced->id,
-                employeeId: $salaryAdvanced->employee_id,
-                reason: $salaryAdvanced->reason,
-            ));
-        }
+            return $record;
+        });
 
         return SalaryAdvancedDTO::fromModel($salaryAdvanced);
     }

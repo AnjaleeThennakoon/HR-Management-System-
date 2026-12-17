@@ -72,7 +72,7 @@ const fetchRequests = async () => {
         const { data } = await axios.get('/api/salaryAdvanced', {
             params: { search: search.value || undefined },
         })
-        requests.value = Array.isArray(data.salary) ? data.salary : (data.salary?.data || [])
+        requests.value = Array.isArray(data) ? data : []
     } catch (error) {
         fetchError.value = error.response?.data?.message || 'Unable to load salary advance requests.'
     } finally {
@@ -436,4 +436,3 @@ onUnmounted(() => clearTimeout(searchTimeout))
         </BaseModal>
     </PageContainer>
 </template>
-

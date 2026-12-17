@@ -3,11 +3,11 @@
 namespace App\SalaryAdvanced\UseCases;
 
 use App\SalaryAdvanced\Entities\Models\SalaryAdvanced;
-use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
 
 class ListSalaryAdvancedInteractor
 {
-    public function execute(?string $search = null, ?int $perPage = 15, ?int $employeeId = null): LengthAwarePaginator
+    public function execute(?string $search = null, ?int $employeeId = null): Collection
     {
         $query = SalaryAdvanced::query()
             ->with(['employee', 'user.employee'])
@@ -29,8 +29,6 @@ class ListSalaryAdvancedInteractor
             });
         }
 
-        $limit = $perPage !== null && $perPage > 0 ? $perPage : 15;
-
-        return $query->paginate($limit);
+        return $query->get();
     }
 }

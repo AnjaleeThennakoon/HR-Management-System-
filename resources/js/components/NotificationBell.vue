@@ -1,8 +1,7 @@
 <script setup>
-import { ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { getCurrentInstance, ref, watch } from 'vue'
 import { Bell } from 'lucide-vue-next'
-import { useSystemNotifications } from '@/composables/useSystemNotifications'
+import { useSystemNotifications } from '../composables/useSystemNotifications'
 const props = defineProps({
     userId: {
         type: [Number, String],
@@ -11,7 +10,8 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['new-notification'])
-const router = useRouter()
+const instance = getCurrentInstance()
+const router = instance?.appContext?.config?.globalProperties?.$router || null
 const isOpen = ref(false)
 
 const { latestNotification, notifications, unreadCount, markAllAsRead } =
@@ -26,8 +26,12 @@ const toggleDropdown = () => {
 
 const handleSelectNotification = (item) => {
     isOpen.value = false
-    if (item?.url) {
+    if (!item?.url) return
+
+    if (router) {
         router.push(item.url)
+    } else {
+        window.location.assign(item.url)
     }
 }
 

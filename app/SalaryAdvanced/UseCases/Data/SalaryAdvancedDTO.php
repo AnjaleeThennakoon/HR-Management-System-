@@ -21,7 +21,6 @@ readonly class SalaryAdvancedDTO
         public ?string $approvedUser = null,
         public ?string $approvedAt = null,
         public ?array $employee = null,
-        public ?array $user = null,
     ) {}
 
     public static function fromRequest(SalaryAdvancedRequest $request, ?int $id = null): self
@@ -48,15 +47,6 @@ readonly class SalaryAdvancedDTO
                 'employee_id' => $salaryAdvanced->employee->employee_id,
                 'first_name' => $salaryAdvanced->employee->first_name,
                 'last_name' => $salaryAdvanced->employee->last_name,
-                'salary' => $salaryAdvanced->employee->salary,
-            ]
-            : null;
-
-        $userData = $salaryAdvanced->relationLoaded('user') && $salaryAdvanced->user !== null
-            ? [
-                'id' => $salaryAdvanced->user->id,
-                'name' => $salaryAdvanced->user->name,
-                'email' => $salaryAdvanced->user->email,
             ]
             : null;
 
@@ -72,7 +62,6 @@ readonly class SalaryAdvancedDTO
             approvedUser: $salaryAdvanced->user?->name ?? ($salaryAdvanced->approved_user !== null ? (string) $salaryAdvanced->approved_user : null),
             approvedAt: $salaryAdvanced->approved_at?->toDateTimeString(),
             employee: $employeeData,
-            user: $userData,
         );
     }
 
@@ -93,10 +82,6 @@ readonly class SalaryAdvancedDTO
 
         if ($this->employee !== null) {
             $data['employee'] = $this->employee;
-        }
-
-        if ($this->user !== null) {
-            $data['user'] = $this->user;
         }
 
         return $data;

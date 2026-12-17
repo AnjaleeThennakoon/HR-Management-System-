@@ -37,12 +37,21 @@ test('employee can view their salary advance requests', function () {
         'reason' => 'Emergency Issue',
         'status' => 'Pending',
     ]);
+    SalaryAdvanced::factory()->count(15)->create([
+        'employee_id' => $employee->id,
+        'month' => '2026-12-01',
+        'year' => 2026,
+        'status' => 'Pending',
+    ]);
 
     $response = $this->actingAs($employeeUser)->getJson('/api/salaryAdvanced');
 
     $response->assertOk()
-        ->assertJsonPath('salary.data.0.id', $salaryAdvanced->id)
-        ->assertJsonPath('salary.data.0.reason', 'Emergency Issue');
+        ->assertJsonCount(16)
+        ->assertJsonPath('0.id', $salaryAdvanced->id)
+        ->assertJsonPath('0.reason', 'Emergency Issue')
+        ->assertJsonMissingPath('salary')
+        ->assertJsonMissingPath('employees');
 });
 
 test('employee can request advance salary', function () {
@@ -234,7 +243,7 @@ test('employee can not request one moth for many request', function () {
         'reason' => 'Emergency Issue',
         'status' => 'Pending',
     ]);
-    $Payload  = [
+    $Payload = [
         'employee_id' => $employee->id,
         'month' => '2026-12-01',
         'year' => 2026,

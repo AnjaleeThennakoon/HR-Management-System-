@@ -2,7 +2,6 @@
 
 namespace App\SalaryAdvanced\IO\Http\Controllers;
 
-use App\Employee\Entities\Models\Employee;
 use App\Http\Controllers\Controller;
 use App\SalaryAdvanced\Entities\Models\SalaryAdvanced;
 use App\SalaryAdvanced\UseCases\Data\SalaryAdvancedDTO;
@@ -15,28 +14,21 @@ use Illuminate\Http\JsonResponse;
 
 class SalaryAdvancedController extends Controller
 {
-    public function List(SalaryAdvancedRequest $SalaryAdvancedRequest, ListSalaryAdvancedInteractor $ListSalaryAdvancedInteractor): JsonResponse
+    public function List(SalaryAdvancedRequest $request, ListSalaryAdvancedInteractor $listSalaryAdvancedInteractor): JsonResponse
     {
-        $user = request()->user();
-        $salaryAdvanced = $ListSalaryAdvancedInteractor->execute(
-            request('search'),
-            request('per_page'),
+        $user = $request->user();
+        $salaryAdvanced = $listSalaryAdvancedInteractor->execute(
+            $request->input('search'),
             $user && ! $user->hasApplicationRole('admin')
                 ? ($user->employee?->id ?? 0)
                 : null
         );
-        $employees = ($user && $user->hasApplicationRole('admin'))
-            ? Employee::select('id', 'employee_id', 'first_name', 'last_name')->get()
-            : Employee::query()->whereKey($user?->employee?->id ?? 0)
-                ->select('id', 'employee_id', 'first_name', 'last_name')
-                ->get();
 
-        return response()->json([
-            'salary' => $salaryAdvanced->through(
-                fn (SalaryAdvanced $request): array => SalaryAdvancedDTO::fromModel($request)->toArray()
-            ),
-            'employees' => $employees,
-        ]);
+        return response()->json(
+            $salaryAdvanced
+                ->map(fn (SalaryAdvanced $request): array => SalaryAdvancedDTO::fromModel($request)->toArray())
+                ->values()
+        );
 
     }
 
