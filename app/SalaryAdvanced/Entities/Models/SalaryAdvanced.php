@@ -26,7 +26,7 @@ class SalaryAdvanced extends Model
         'approved_at',
         'approved_user',
         'status',
-        'remarks',
+        'rejectReason',
         'amount',
     ];
 

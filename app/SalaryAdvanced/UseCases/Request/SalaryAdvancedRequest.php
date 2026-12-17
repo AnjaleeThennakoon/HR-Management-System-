@@ -14,6 +14,10 @@ class SalaryAdvancedRequest extends FormRequest
 
     public function rules(): array
     {
+        if ($this->isMethod('get')) {
+            return [];
+        }
+
         return [
             'employee_id' => ['nullable', 'integer', 'exists:employees,id'],
             'month' => ['required', 'date_format:Y-m-d'],
@@ -21,7 +25,7 @@ class SalaryAdvancedRequest extends FormRequest
             'amount' => ['required', 'numeric', 'gt:0'],
             'reason' => ['required', 'string'],
             'status' => ['nullable', Rule::in(['Pending', 'Approved', 'Rejected'])],
-            'remarks' => ['nullable', 'string'],
+            'rejectReason' => ['nullable', 'string'],
         ];
     }
 }

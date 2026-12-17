@@ -4,11 +4,12 @@ import axios from 'axios'
 import Avatar from 'primevue/avatar'
 import Divider from 'primevue/divider'
 import { usePendingLeavesCount } from '@/composables/usePendingLeavesCount'
+import {usePendingSalaryAdvancesCount} from "@/composables/usePendingSalaryAdvancesCount.js";
 import {
     LayoutDashboard,
     Users, KeyRound, Building2, BadgeCheck,
     Clock, CalendarDays, CalendarCheck, CreditCard, TrendingUp,
-    ChevronDown, LogOut,
+    ChevronDown, LogOut, Banknote,
 } from 'lucide-vue-next'
 
 const props = defineProps({
@@ -21,6 +22,7 @@ const props = defineProps({
 const emit = defineEmits(['open-password-modal', 'logged-out'])
 
 const { pendingCount } = usePendingLeavesCount()
+const { pendingSalaryAdvancesCount } = usePendingSalaryAdvancesCount()
 
 const openMenus = ref({
     Attendance: true,
@@ -93,6 +95,7 @@ const menuGroups = computed(() => [
         title: 'FINANCE',
         items: [
             { label: 'Payroll', to: '/payroll', icon: CreditCard },
+            { label: 'Salary Advances', to: '/salaryAdvanced', icon: Banknote },
         ],
     },
     {
@@ -211,6 +214,12 @@ const signOut = async () => {
                                 class="inline-flex h-7 min-w-7 shrink-0 items-center justify-center rounded-full bg-emerald-500 px-2 text-xs font-semibold leading-none text-white"
                             >
                                 {{ pendingCount }}
+                            </span>
+                            <span
+                                v-else-if="item.to === '/salaryAdvanced' && isAdmin"
+                                class="inline-flex h-7 min-w-7 shrink-0 items-center justify-center rounded-full bg-amber-500 px-2 text-xs font-semibold leading-none text-white"
+                            >
+                                {{ pendingSalaryAdvancesCount }}
                             </span>
                         </a>
                     </template>

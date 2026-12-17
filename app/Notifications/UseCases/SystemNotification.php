@@ -1,5 +1,6 @@
 <?php
 
+
 namespace App\Notifications\UseCases;
 
 use Illuminate\Bus\Queueable;
@@ -7,15 +8,22 @@ use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Notifications\Messages\BroadcastMessage;
 use Illuminate\Notifications\Notification;
 
-class SalaryAdvancedRequestedNotification extends Notification implements ShouldBroadcast
+class SystemNotification extends Notification implements ShouldBroadcast
 {
     use Queueable;
 
+    /**
+     * @param array<string, mixed> $data
+     */
     public function __construct(
-        public readonly int $salaryAdvancedId,
-        public readonly int $employeeId,
-        public readonly ?string $reason = null,
-    ) {}
+        public readonly string  $type,
+        public readonly string  $title,
+        public readonly string  $message,
+        public readonly ?string $url = null,
+        public readonly array   $data = [],
+    )
+    {
+    }
 
     /**
      * @return array<int, string>
@@ -44,9 +52,11 @@ class SalaryAdvancedRequestedNotification extends Notification implements Should
     private function payload(): array
     {
         return [
-            'salary_advanced_id' => $this->salaryAdvancedId,
-            'employee_id' => $this->employeeId,
-            'reason' => $this->reason,
+            'type' => $this->type,
+            'title' => $this->title,
+            'message' => $this->message,
+            'url' => $this->url,
+            'data' => $this->data,
         ];
     }
 }

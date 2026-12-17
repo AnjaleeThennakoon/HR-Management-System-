@@ -48,7 +48,7 @@ class StoreSalaryAdvancedInteractor
             'year' => $dto->year,
             'amount' => $dto->amount,
             'reason' => $dto->reason,
-            'remarks' => $dto->remarks,
+            'rejectReason' => $dto->rejectReason,
             'status' => $isAdmin ? ($dto->status ?? 'Pending') : 'Pending',
         ]);
 

@@ -17,7 +17,7 @@ readonly class SalaryAdvancedDTO
         public int|float|null $amount = null,
         public ?string $reason = null,
         public ?string $status = null,
-        public ?string $remarks = null,
+        public ?string $rejectReason = null,
         public ?string $approvedUser = null,
         public ?string $approvedAt = null,
         public ?array $employee = null,
@@ -36,7 +36,7 @@ readonly class SalaryAdvancedDTO
             amount: isset($validated['amount']) ? (float) $validated['amount'] : null,
             reason: isset($validated['reason']) ? (string) $validated['reason'] : null,
             status: isset($validated['status']) ? (string) $validated['status'] : null,
-            remarks: isset($validated['remarks']) ? (string) $validated['remarks'] : null,
+            rejectReason: isset($validated['rejectReason']) ? (string) $validated['rejectReason'] : null,
         );
     }
 
@@ -68,7 +68,7 @@ readonly class SalaryAdvancedDTO
             amount: $salaryAdvanced->amount !== null ? (float) $salaryAdvanced->amount : null,
             reason: $salaryAdvanced->reason !== null ? (string) $salaryAdvanced->reason : null,
             status: $salaryAdvanced->status !== null ? (string) $salaryAdvanced->status : null,
-            remarks: $salaryAdvanced->remarks !== null ? (string) $salaryAdvanced->remarks : null,
+            rejectReason: $salaryAdvanced->rejectReason !== null ? (string) $salaryAdvanced->rejectReason : null,
             approvedUser: $salaryAdvanced->user?->name ?? ($salaryAdvanced->approved_user !== null ? (string) $salaryAdvanced->approved_user : null),
             approvedAt: $salaryAdvanced->approved_at?->toDateTimeString(),
             employee: $employeeData,
@@ -86,7 +86,7 @@ readonly class SalaryAdvancedDTO
             'amount' => $this->amount,
             'reason' => $this->reason,
             'status' => $this->status,
-            'remarks' => $this->remarks,
+            'rejectReason' => $this->rejectReason,
             'approved_user' => $this->approvedUser,
             'approved_at' => $this->approvedAt,
         ];

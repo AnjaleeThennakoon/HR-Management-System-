@@ -21,7 +21,7 @@ class SalaryAdvancedFactory extends Factory
             'year' => now()->year,
             'amount' => 10000,
             'reason' => $this->faker->sentence(),
-            'remarks' => null,
+            'rejectReason' => null,
             'status' => 'Pending',
             'approved_user' => null,
             'approved_at' => null,

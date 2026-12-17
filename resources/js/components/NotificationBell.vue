@@ -1,41 +1,45 @@
 <script setup>
-import { ref, watch } from 'vue';
-import { Bell } from 'lucide-vue-next';
-import { useAdminLeaveNotifications } from '../composables/useAdminLeaveNotifications';
-
+import { ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
+import { Bell } from 'lucide-vue-next'
+import { useSystemNotifications } from '@/composables/useSystemNotifications'
 const props = defineProps({
     userId: {
         type: [Number, String],
         default: null,
     },
-});
+})
 
-const emit = defineEmits(['new-notification']);
-
-const isOpen = ref(false);
+const emit = defineEmits(['new-notification'])
+const router = useRouter()
+const isOpen = ref(false)
 
 const { latestNotification, notifications, unreadCount, markAllAsRead } =
-    useAdminLeaveNotifications(() => props.userId);
+    useSystemNotifications(() => props.userId)
 
 const toggleDropdown = () => {
-    isOpen.value = !isOpen.value;
+    isOpen.value = !isOpen.value
     if (isOpen.value) {
-        markAllAsRead();
+        markAllAsRead()
     }
-};
+}
+
+const handleSelectNotification = (item) => {
+    isOpen.value = false
+    if (item?.url) {
+        router.push(item.url)
+    }
+}
 
 watch(latestNotification, (item) => {
-    if (!item) return;
-    console.log('New leave request:', item);
-
-    const empLabel = item.employeeName || `Emp #${item.employeeId || ''}`.trim();
-    const leaveLabel = item.leaveId ? `Leave #${item.leaveId}` : 'New Leave';
+    if (!item) return
 
     emit('new-notification', {
-        title: `${leaveLabel} • ${empLabel}`,
-        message: item.reason || 'An employee submitted a new leave request.',
-    });
-});
+        title: item.title || 'New Notification',
+        message: item.message || '',
+        url: item.url || null,
+    })
+})
 </script>
 
 <template>
@@ -57,10 +61,10 @@ watch(latestNotification, (item) => {
 
         <div
             v-if="isOpen"
-            class="absolute right-0 mt-2 w-72 rounded-lg border border-blue-200 bg-white p-3 text-gray-800 shadow-lg z-50"
+            class="absolute right-0 mt-2 w-80 rounded-lg border border-blue-200 bg-white p-3 text-gray-800 shadow-lg z-50"
         >
             <div class="mb-2 flex items-center justify-between border-b pb-1.5">
-                <span class="text-xs font-semibold text-primary">Leave Notifications</span>
+                <span class="text-xs font-semibold text-primary">Notifications</span>
                 <button
                     type="button"
                     @click="isOpen = false"
@@ -76,14 +80,13 @@ watch(latestNotification, (item) => {
 
             <ul v-else class="max-h-60 space-y-2 overflow-y-auto">
                 <li
-                    v-for="(item, index) in notifications"
-                    :key="item.id || index"
-                    class="rounded-md bg-blue-50/70 p-2 text-xs border border-blue-100"
+                    v-for="item in notifications"
+                    :key="item.id"
+                    @click="handleSelectNotification(item)"
+                    class="rounded-md bg-blue-50/70 p-2 text-xs border border-blue-100 hover:bg-blue-100/70 transition-colors cursor-pointer"
                 >
-                    <p class="font-medium text-primary">
-                        Leave #{{ item.leaveId }} (Emp #{{ item.employeeId }})
-                    </p>
-                    <p class="mt-0.5 text-gray-600">{{ item.reason }}</p>
+                    <p class="font-medium text-primary">{{ item.title }}</p>
+                    <p class="mt-0.5 text-gray-600">{{ item.message }}</p>
                 </li>
             </ul>
         </div>

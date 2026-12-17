@@ -1,22 +1,26 @@
 import { onUnmounted, ref, toValue, watch } from 'vue'
 import axios from 'axios'
 
-export function useAdminLeaveNotifications(userIdSource) {
+export function useSystemNotifications(userIdSource) {
     const latestNotification = ref(null)
     const notifications = ref([])
     const unreadCount = ref(0)
 
     let activeChannel = null
 
-    const mapNotificationItem = (raw) => {
-        const data = raw?.data && typeof raw.data === 'object' ? raw.data : raw
+    const normalizeNotification = (raw) => {
+        const payload = raw?.data && typeof raw.data === 'object' ? raw.data : raw || {}
+        const nestedData = payload?.data && typeof payload.data === 'object' ? payload.data : {}
+
         return {
-            id: raw?.id || data?.id || `${Date.now()}-${Math.random()}`,
-            leaveId: data?.leave_id ?? data?.leaveId ?? '',
-            employeeId: data?.employee_id ?? data?.employeeId ?? '',
-            employeeName: data?.employee_name ?? data?.employeeName ?? '',
-            reason: data?.reason || 'New leave request submitted.',
-            createdAt: raw?.created_at || new Date().toISOString(),
+            id: raw?.id ?? payload?.id ?? `${Date.now()}-${Math.random()}`,
+            type: raw?.type ?? payload?.type ?? 'system_notification',
+            title: payload?.title ?? 'Notification',
+            message: payload?.message ?? payload?.reason ?? '',
+            url: payload?.url ?? nestedData?.url ?? null,
+            data: nestedData,
+            readAt: raw?.read_at ?? null,
+            createdAt: raw?.created_at ?? new Date().toISOString(),
         }
     }
 
@@ -27,11 +31,10 @@ export function useAdminLeaveNotifications(userIdSource) {
                 ? response.data
                 : (response.data.notifications || response.data.data || [])
 
-            notifications.value = list.map(mapNotificationItem)
+            notifications.value = list.map(normalizeNotification)
             unreadCount.value = response.data.unread_count
                 ?? list.filter((n) => !n.read_at).length
         } catch {
-            // /api/notifications route එක නැත්නම් live Echo channel එක විතරක් වැඩ කරයි
         }
     }
 
@@ -45,29 +48,29 @@ export function useAdminLeaveNotifications(userIdSource) {
     const subscribe = (id) => {
         cleanup()
 
-        console.log('[NOTIF DEBUG] userId:', id, '| window.Echo exists:', !!window.Echo)
-
         if (!id) {
+            notifications.value = []
+            unreadCount.value = 0
+            latestNotification.value = null
             return
         }
 
         fetchExistingNotifications()
 
         if (!window.Echo) {
-            console.warn('[NOTIF DEBUG] window.Echo is not defined!')
             return
         }
 
         const channelName = `App.Models.User.${id}`
         activeChannel = channelName
-        console.log('[NOTIF DEBUG] Subscribing to private channel:', channelName)
 
         window.Echo.private(channelName).notification((payload) => {
-            console.log('[NOTIF DEBUG] LIVE ECHO PAYLOAD RECEIVED:', payload)
-            const item = mapNotificationItem(payload)
+            const item = normalizeNotification(payload)
 
             latestNotification.value = item
-            notifications.value.unshift(item)
+            if (!notifications.value.some((existing) => existing.id === item.id)) {
+                notifications.value.unshift(item)
+            }
             unreadCount.value += 1
         })
     }
@@ -85,10 +88,12 @@ export function useAdminLeaveNotifications(userIdSource) {
     })
 
     const markAllAsRead = async () => {
+        const previousCount = unreadCount.value
         unreadCount.value = 0
         try {
             await axios.post('/api/notifications/read-all')
         } catch {
+            unreadCount.value = previousCount
         }
     }
 
@@ -97,5 +102,6 @@ export function useAdminLeaveNotifications(userIdSource) {
         notifications,
         unreadCount,
         markAllAsRead,
+        refreshNotifications: fetchExistingNotifications,
     }
 }

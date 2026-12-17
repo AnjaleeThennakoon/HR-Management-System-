@@ -7,11 +7,15 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 class ListSalaryAdvancedInteractor
 {
-    public function execute(?string $search = null, ?int $perPage = 15): LengthAwarePaginator
+    public function execute(?string $search = null, ?int $perPage = 15, ?int $employeeId = null): LengthAwarePaginator
     {
         $query = SalaryAdvanced::query()
             ->with(['employee', 'user.employee'])
             ->latest();
+
+        if ($employeeId !== null) {
+            $query->where('employee_id', $employeeId);
+        }
 
         if ($search !== null && $search !== '') {
             $query->where(function ($q) use ($search) {

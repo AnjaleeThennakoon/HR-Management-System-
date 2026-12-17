@@ -18,16 +18,17 @@ return new class extends Migration
             $table->foreignId('employee_id')
                 ->constrained('employees')
                 ->cascadeOnDelete();
-            $table->foreignId('user_id')
+            $table->foreignId('approved_user')
                 ->nullable()
                 ->constrained('users')
                 ->cascadeOnDelete();
 
+            $table->timestamp('approved_at')->nullable();
             $table->decimal('amount', 10, 2);
             $table->date('month');
             $table->Year('year');
             $table->text('reason');
-            $table->text('remarks')->nullable();
+            $table->text('rejectReason')->nullable();
             $table->enum('status', ['Pending', 'Approved', 'Rejected'])->default('Pending');
 
         });
